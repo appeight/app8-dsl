@@ -17,14 +17,18 @@ Text display component.
 
 ## Spans
 
-`spans` apply per-character-range style overrides on top of the base text style — for a colored keyword or a different font on one word, without splitting into sibling labels.
+`spans` apply per-character-range style overrides on top of the base text style — for a colored keyword or a different font on one word, without splitting into sibling labels. A span with a `symbol` instead puts a symbol inside the line of text — see [Inline symbols](#inline-symbols).
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `from` | number | Start index (inclusive, UTF-16 offset) |
-| `to` | number | End index (exclusive) |
+| `from` | number | Start index (inclusive, UTF-16 offset). Range spans |
+| `to` | number | End index (exclusive). Range spans |
 | `fontFamily` | string | Font family override for the range |
-| `color` | string | Hex color override for the range |
+| `color` | string | Hex color override for the range; on a symbol span, the symbol's color |
+| `symbol` | string/expression | SF Symbol name drawn inline at `at` (Android: SF → Material table). Makes the span a symbol span. An empty name (e.g. `"{{done ? 'checkmark' : ''}}"`) draws nothing. Since 0.7.20 |
+| `at` | number | Symbol spans: the UTF-16 offset of the text the symbol goes before. Default: the end of the text. Clamped to the text. Since 0.7.20 |
+| `scale` | number | Symbol spans: the symbol's point size as a multiple of the font size at its position. Default `1`. Since 0.7.20 |
+| `weight` | FontWeight | Symbol spans: the symbol's weight. Default: the weight of the font at its position. Since 0.7.20 |
 
 Out-of-range indices are clamped silently. For ASCII/BMP text the offsets match character positions.
 
@@ -41,6 +45,42 @@ Out-of-range indices are clamped silently. For ASCII/BMP text the offsets match 
   }
 }
 ```
+
+### Inline symbols
+
+A span with `symbol` draws an SF Symbol inside the text, as part of its line, the way an iOS text attachment with a symbol image does: it is sized to the text, takes the text's color, wraps and truncates with the text and is part of the label's size. Use it for a checkmark after "Added", a chevron after a link, a star before a rating, instead of an `icon` and a `label` in a stack, or a Unicode glyph the label's font may not have.
+
+<!-- @dsl-type: Component -->
+```json
+{
+  "type": "label",
+  "content": {
+    "properties": {
+      "text": "Added",
+      "spans": [
+        { "from": 0, "to": 5, "color": "#1E7D32" },
+        { "symbol": "checkmark", "at": 5 }
+      ]
+    },
+    "style": { "text": { "fontFamily": "Georgia", "fontSize": 15 } }
+  }
+}
+```
+
+| Rule | |
+|---|---|
+| Position | The symbol goes before the character at `at` (a UTF-16 offset in the text as displayed, after `{{expressions}}` and localization). `at` defaults to the end of the text; values below 0 are 0, values past the end are the end. Several symbols at one offset are drawn in the order of `spans`. Symbols do not move the offsets of other spans: `from`, `to` and `at` all count the text alone. |
+| Size | A symbol of point size `scale × font size`, where the font is the one at its position (the base text style, or a range span's font that covers the character before it). The default `scale: 1` is the size an SF Symbol configured with the text's font has: about as tall as the capitals. Android and the web renderer draw the Material Symbol in an em of `1.2 × scale × font size`, as for an [icon](icon.md) (a Material glyph fills about 5/6 of its em). Autoshrink scales symbols with the text. |
+| Vertical position | Centred on the text's capitals: the middle of the symbol is half the cap height above the baseline, for any `scale`. The line keeps the height it has without the symbol unless the symbol is taller than the line (a large `scale`). |
+| Color | The text color at its position (the base color, or a range span's `color` that covers the character before it); the span's own `color` wins. A symbol at offset 0 takes the style of the first character. |
+| Weight | The weight of the font at its position (`fontWeight` of the text style; a custom font's own weight), unless `weight` is set (`ultraLight` … `black`, as [FontWeight](../styles.md#fontweight-values)). |
+| Line breaking | A symbol is one unbreakable glyph. A line can break where the text can, and at a space next to a symbol; a symbol that touches a word (no space between) stays on that word's line. `numberOfLines`, `alignment`, `lineBreakMode` and truncation treat it as part of the text: a truncated line can cut it off like a letter. |
+| Text changes | The symbol is placed again, and the label measured again, whenever the text, the spans or the style change. `at` is clamped against the new text. |
+| Accessibility | Decorative: VoiceOver and TalkBack read the text without the symbol. Say it in the text when it matters. |
+| Unknown symbol | An SF Symbol the platform does not have (or, on Android, a name without a Material Symbol) draws nothing and logs a warning, as an `icon` does. |
+| Older engines | Engines before 0.7.20 ignore a symbol span (`value.ignored` for its missing `from`) and draw the text without it. |
+
+A symbol with no text around it (`"text": ""`) is a label that holds only the symbol, sized like text of its style.
 
 ## Style: LabelStyle
 
