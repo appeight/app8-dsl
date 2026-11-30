@@ -32,8 +32,6 @@ collection cell's root view.
 | `onPreviewTap` | Action[] | No | Runs when the preview is tapped (iOS commit). Usually a navigation to the full screen. Since 0.7.11 it runs as the preview starts to expand, and a navigation it starts skips its own transition: the expanding preview is the transition, and it dissolves straight into the new screen (as Mail and Photos open a previewed item). Before 0.7.11 the navigation ran after the expansion ended, with its own transition |
 | `isEnabled` | [boolean](variables.md#boolean-coercion)/expression | No | Default `true`. `false` turns the long press off |
 
-For a menu that opens on a tap and grows out of the component, see [menu.md](menu.md).
-
 The menu replaces a `longPress` action on the same component. If both are set,
 `contextMenu` wins and the engine logs `contextMenu.longPressIgnored`.
 
