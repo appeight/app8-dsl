@@ -88,9 +88,10 @@ The delete action on an item:
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `source` | string | `"cameraOrLibrary"` | `camera`, `library`, or `cameraOrLibrary`: a chooser (action sheet on iOS, bottom sheet on Android) with both. Where there is no camera, `cameraOrLibrary` opens the library directly |
+| `source` | string | `"cameraOrLibrary"` | `camera`, `library`, or `cameraOrLibrary`: a [chooser](#the-chooser) with both, a menu anchored to the tapped component. Where there is no camera, `cameraOrLibrary` opens the library directly |
 | `camera` | string | `"back"` | `back` or `front`: the camera that opens first. The user can still switch |
-| `aspectRatio` | number/expression | | Optional width ÷ height. The photo is center-cropped to it (`1` square, `0.75` portrait 3:4). Without it the photo keeps its shape |
+| `aspectRatio` | number/expression | | Optional width ÷ height. The photo is cropped to it (`1` square, `0.75` portrait 3:4), centred on the [subject](#subject) when one is found, else on the frame's centre. Without it the photo keeps its shape |
+| `subject` | string | | Optional: `hands`, `faces` or `salient`. The engine looks for it in the photo, centres the `aspectRatio` crop on it and returns where it is as `photo.focusX` / `photo.focusY`. See [Subject](#subject) |
 | `maxDimension` | number/expression | `1600` | Longest side in pixels after downscaling. Clamped to `256`…`4096`. Smaller photos are not enlarged |
 | `quality` | number/expression | `0.8` | JPEG quality, `0.1`…`1` |
 | `labels` | object | | Optional chooser texts (expressions): `camera` (default "Take Photo"), `library` ("Choose from Library"), `cancel` ("Cancel") |
@@ -108,6 +109,8 @@ The delete action on an item:
 | `photo.height` | number | Stored height in pixels |
 | `photo.createdAt` | string | When it was captured, ISO 8601 in UTC (`2026-11-18T09:41:00Z`). Formats with [`formatDate`](variables.md#date--time) |
 | `photo.source` | string | `camera` or `library`: where the user took it from |
+| `photo.focusX` | number/null | The [subject](#subject)'s centre in the stored photo, 0 (left) … 1 (right). `null` without `subject`, when nothing was found, or where the platform cannot look for it |
+| `photo.focusY` | number/null | The same, 0 (top) … 1 (bottom) |
 
 **The `error` object** (in `onError`):
 
@@ -136,6 +139,92 @@ Rules:
   typically 200–400 KB.
 - **Not uploaded.** Photos stay on the device. Nothing in the engine sends them
   anywhere.
+
+### The chooser
+
+`source: "cameraOrLibrary"` lets the user choose between the camera and the library.
+When the capture runs from a component's `tap` actions (a button, a tappable view),
+the chooser is a [menu](menu.md) **anchored to that component**: the tap opens a
+pull-down menu with "Take Photo" (`camera`) and "Choose from Library"
+(`photo.on.rectangle`), as a [`content.menu`](menu.md) would. Choosing an item runs the tap's actions with the capture set to that source;
+closing the menu runs the capture's `onCancel`.
+
+- The engine builds the anchored menu when the component's `tap` actions contain,
+  at their top level, a `capturePhoto` whose `source` is `cameraOrLibrary` or
+  missing. With more than one such capture, the first one is used.
+- The whole tap list runs when the user chooses, not when the menu opens: actions
+  before the capture in the list run then too.
+- The item titles come from `labels` (evaluated when the menu opens). The menu has
+  no Cancel row (a tap outside closes it), so `labels.cancel` only applies to the
+  free chooser.
+- A component that has its own enabled [`content.menu`](menu.md) keeps it: the capture then
+  runs from a menu item and uses the free chooser below.
+- Where there is no camera, there is no menu: the tap runs and the library opens
+  directly.
+
+Elsewhere (in `onAppear`, after a `request`, in an `if`, in a menu item, from a
+`contextMenu` item) there is no component to anchor to and the engine shows the
+free chooser: an action sheet on iOS, a bottom sheet on Android, the same per mode on
+the web renderer.
+
+A bundle can also build the menu itself with [`content.menu`](menu.md) and two items
+running `capturePhoto` with `source: "camera"` and `source: "library"`, to add more
+items (Remove Photo) or its own icons.
+
+### Subject
+
+`subject` asks the engine to find what the photo is of, on the device, after the
+capture:
+
+| `subject` | Finds | Focus point |
+|-----------|-------|-------------|
+| `hands` | Hands | Centre of the box around the fingertips and the last finger joints of every hand found |
+| `faces` | Faces | Centre of the box around every face found |
+| `salient` | What draws the eye (attention saliency) | Centre of the box around the salient regions |
+
+The engine looks in the downscaled photo before cropping. With `aspectRatio`, the
+crop keeps the focus point as close to the crop's centre as the photo's edges allow
+(a square crop of a landscape photo with hands at the top keeps the top of the
+frame). The returned `photo.focusX` / `photo.focusY` are measured in the stored
+(cropped) photo, ready for an image's [`focus`](components/image.md#focus):
+
+```json
+{
+  "type": "capturePhoto",
+  "source": "cameraOrLibrary",
+  "subject": "hands",
+  "aspectRatio": 1,
+  "onSuccess": {
+    "type": "insertArrayItem",
+    "variableName": "entries",
+    "index": 0,
+    "value": { "id": "{{photo.ref}}", "photo": "{{photo.ref}}", "fx": "{{photo.focusX}}", "fy": "{{photo.focusY}}" }
+  }
+}
+```
+
+```json
+{
+  "type": "image",
+  "content": {
+    "properties": { "url": "{{entry.photo}}", "focus": { "x": "{{entry.fx}}", "y": "{{entry.fy}}" } },
+    "style": { "contentMode": "scaleAspectFill" }
+  }
+}
+```
+
+Detection takes a fraction of a second and runs off the main thread; `onSuccess`
+runs after it. When nothing is found the photo is cropped on its centre and the
+focus is `null` (an image with a `null` focus centres, as without `focus`).
+
+| `subject` | iOS | Android | Web renderer |
+|-----------|-----|---------|--------------|
+| `hands` | Vision `VNDetectHumanHandPoseRequest` (fingertips, DIP joints and the thumb's IP joint, confidence ≥ 0.3; `null` in the simulator, whose Vision finds no hands) | `null` focus | `null` focus |
+| `faces` | Vision `VNDetectFaceRectanglesRequest` | `android.media.FaceDetector` (platform, no extra library; up to 640 px). It reports the eyes' midpoint and distance `d`; the face box is `2d` wide, from `d` above the eyes to `1.5d` below | `null` focus |
+| `salient` | Vision `VNGenerateAttentionBasedSaliencyImageRequest` | `null` focus | `null` focus |
+
+Where a subject is not supported the capture works as without `subject`: centre
+crop, `null` focus.
 
 ## `deletePhoto`
 
@@ -211,6 +300,8 @@ it is passed to the system camera app as a hint, which most camera apps follow.
 |------|------|-----|
 | `capturePhoto` / `deletePhoto`, their properties, `photo` and `error` objects, callbacks | DSL | What the app asks for and how it reacts is app logic: which camera, which crop, where the reference goes, what happens on refusal |
 | Reference format `photo://<id>` and that an `image` `url` accepts it | DSL | The bundle stores and passes references, so their shape is part of the contract; reusing `url` keeps every image style and template working, and older engines draw an empty image instead of failing |
+| Subject (`subject`), `photo.focusX` / `focusY` | DSL | Which subject matters is app logic (hands, a face); where it is comes back as plain numbers the bundle stores and passes to `image.focus` |
+| Finding the subject (Vision, platform face detector) | SDK | Detection APIs are per platform; a platform without one returns `null` and the bundle still works |
 | Camera and library UI, permission prompts, the chooser | SDK | System UI and the platform permission model differ per platform and must look native; the DSL only sees the result |
 | Downscale, crop, JPEG encode, metadata stripping | Both | The DSL sets the numbers (`maxDimension`, `aspectRatio`, `quality`) with safe defaults; the SDK does the image work with platform codecs |
 | File storage, id generation, resolving a reference to pixels | SDK | Paths and storage APIs are per platform and must stay hidden so bundles stay portable |
@@ -229,6 +320,10 @@ are tracked by release (see [VERSIONING](../VERSIONING.md)). What older engines 
 | iOS and Android 0.7.0 and 0.7.1 | Decoded as an [unknown action type](actions.md#unknown-action-types): one `Unknown action type … skipped` diagnostic, the rest of the list runs. A capture button does nothing | The value has `://`, so it is tried as a remote URL: the host data source has no such asset, the URL load fails, the image draws nothing (its background shows) |
 | iOS and Android before 0.7.0 | The screen fails to decode | As 0.7.0 |
 | Web renderer before 0.7.2 | Skipped (it has always skipped unknown types) | Not an `http(s)` URL or bundle asset: nothing is drawn |
+
+The anchored chooser, `subject` and `photo.focusX` / `focusY` arrive with **0.7.21**.
+Earlier engines show the free chooser, ignore `subject` (centre crop) and leave
+`photo.focusX` / `focusY` unset, so an image `focus` bound to them centres.
 
 Ship screens that capture only to hosts on 0.7.2 or later. Screens that only show
 photos are safe on 0.7.0 and 0.7.1 and degrade to empty images.
