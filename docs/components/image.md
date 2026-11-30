@@ -93,7 +93,7 @@ and it moves with the image when the frame or the focus changes (no animation).
 
 | Platform | Native |
 |----------|--------|
-| iOS | The image view draws the scaled image at the offset from the formula, clipped to its frame (corners and borders unchanged) |
+| iOS | The image view draws the scaled image at the offset from the formula, clipped to its frame (corners and borders unchanged). An image with an EXIF rotation is drawn upright first |
 | Android | `ContentScale.Crop` with an `Alignment` computed from the focus and the image's size |
 | Web renderer | `object-fit: cover` with `object-position` computed from the focus and the image's natural size |
 

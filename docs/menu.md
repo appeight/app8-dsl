@@ -1,8 +1,7 @@
 # Menu
 
 A tap on a component can open a **menu** anchored to it, instead of running a
-list of actions: the list of choices grows out of the control that was tapped
-and shrinks back into it. This is the native pull-down menu (`UIButton.menu` on
+list of actions: the list of choices opens at the control that was tapped. This is the native pull-down menu (`UIButton.menu` on
 iOS, `DropdownMenu` on Android). It is set with `content.menu` on a `button`,
 `view`, `stackView` or `image`, including a collection cell's root view.
 
@@ -77,7 +76,8 @@ nothing.
 - **All items hidden.** The tap opens nothing and runs nothing; `tap` analytics
   still fire.
 - **Closing.** Item actions start once the menu is closing. iOS and the web renderer
-  start them when the close animation ends; Android starts them as it begins
+  start them when the close animation ends (iOS waits at most 1 s; an unchosen
+  anchored chooser's `onCancel` runs 0.35 s after that); Android starts them as it begins
   (Material 3 does not report its end), which is safe for a camera, picker or
   navigation the action opens.
 
@@ -85,14 +85,14 @@ nothing.
 
 | Platform | Native |
 |----------|--------|
-| iOS | `button`: `UIButton.menu` with `showsMenuAsPrimaryAction = true`. Other components: a `UIContextMenuInteraction` that opens on a tap, without a preview, so the menu grows out of the component (the system pull-down look and motion; iOS 26 morphs the control into the menu). Items are `UIAction`s (`.destructive`, `.disabled`, `subtitle`) in one `UIMenu` whose title is `title`. The menu is rebuilt when it opens (`UIDeferredMenuElement.uncached`), so expressions are current |
+| iOS | `button`: `UIButton.menu` with `showsMenuAsPrimaryAction = true`. On iOS 26 the button morphs into its menu. Other components, and a button that also has a `contextMenu`: a clear `UIControl` behind the content whose menu the tap presents (`performPrimaryAction()`); the menu opens next to the component, without the morph. Items are `UIAction`s (`.destructive`, `.disabled`, `subtitle`) in one `UIMenu` whose title is `title`. The items are built when it opens, so expressions are current |
 | Android | A Material 3 `DropdownMenu` anchored to the component: below it when it fits, above it otherwise, aligned to its start edge. Items are `DropdownMenuItem`s with a leading icon; destructive items use the error color; `title` is a non-clickable header row |
 | Web | iOS mode: a popover anchored to the element with the iOS menu look (blurred light material, 13 pt corners, rows with trailing symbols, scale-in from the element). Android mode: the M3 menu (surface container, 4 dp corners, leading icons). Escape or a click outside closes it |
 
 ## Accessibility
 
-iOS: VoiceOver announces the component as a pop-up button ("Add photo, pop-up
-button"). Android: the component gets an `onClickLabel` ("Show menu") and the
+iOS: a plain button is the system's own menu button; other components get the button
+trait (UIKit has no public pop-up trait). Android: the component gets an `onClickLabel` ("Show menu") and the
 dropdown is a popup that TalkBack reads item by item.
 
 ## Versioning

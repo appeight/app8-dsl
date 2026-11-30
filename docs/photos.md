@@ -146,8 +146,7 @@ Rules:
 When the capture runs from a component's `tap` actions (a button, a tappable view),
 the chooser is a [menu](menu.md) **anchored to that component**: the tap opens a
 pull-down menu with "Take Photo" (`camera`) and "Choose from Library"
-(`photo.on.rectangle`) that grows out of the control, as a [`content.menu`](menu.md)
-would. Choosing an item runs the tap's actions with the capture set to that source;
+(`photo.on.rectangle`), as a [`content.menu`](menu.md) would. Choosing an item runs the tap's actions with the capture set to that source;
 closing the menu runs the capture's `onCancel`.
 
 - The engine builds the anchored menu when the component's `tap` actions contain,
@@ -220,7 +219,7 @@ focus is `null` (an image with a `null` focus centres, as without `focus`).
 
 | `subject` | iOS | Android | Web renderer |
 |-----------|-----|---------|--------------|
-| `hands` | Vision `VNDetectHumanHandPoseRequest` (tips and DIP joints, confidence ≥ 0.3) | `null` focus | `null` focus |
+| `hands` | Vision `VNDetectHumanHandPoseRequest` (fingertips, DIP joints and the thumb's IP joint, confidence ≥ 0.3; `null` in the simulator, whose Vision finds no hands) | `null` focus | `null` focus |
 | `faces` | Vision `VNDetectFaceRectanglesRequest` | `android.media.FaceDetector` (platform, no extra library; up to 640 px). It reports the eyes' midpoint and distance `d`; the face box is `2d` wide, from `d` above the eyes to `1.5d` below | `null` focus |
 | `salient` | Vision `VNGenerateAttentionBasedSaliencyImageRequest` | `null` focus | `null` focus |
 
