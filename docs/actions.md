@@ -598,7 +598,10 @@ variable in `onGranted` (see [variables.md → Persisted Variables](variables.md
 
 `capturePhoto` opens the camera or the photo library, stores the photo on the device
 and returns a `photo://` reference to keep in a persisted variable and show in an
-`image`; `deletePhoto` removes one. Full reference: [photos.md](photos.md).
+`image`; `deletePhoto` removes one. `cameraOrLibrary` started from a tap shows its
+chooser as a menu anchored to the tapped component; `subject` (`hands`, `faces`,
+`salient`) centres the crop on what the photo is of and returns `photo.focusX` /
+`photo.focusY`. Full reference, with every property: [photos.md](photos.md).
 
 ```json
 {
@@ -606,6 +609,7 @@ and returns a `photo://` reference to keep in a persisted variable and show in a
   "source": "camera",
   "camera": "front",
   "aspectRatio": 1,
+  "subject": "faces",
   "resultVariable": "avatar",
   "onCancel": [],
   "onError": { "type": "updateVariable", "variableName": "photoError", "value": "{{error.code}}" }

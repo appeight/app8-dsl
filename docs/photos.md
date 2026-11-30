@@ -155,8 +155,10 @@ closing the menu runs the capture's `onCancel`.
   missing. With more than one such capture, the first one is used.
 - The whole tap list runs when the user chooses, not when the menu opens: actions
   before the capture in the list run then too.
-- The item titles come from `labels` (evaluated when the menu opens).
-- A component that has its own [`content.menu`](menu.md) keeps it: the capture then
+- The item titles come from `labels` (evaluated when the menu opens). The menu has
+  no Cancel row (a tap outside closes it), so `labels.cancel` only applies to the
+  free chooser.
+- A component that has its own enabled [`content.menu`](menu.md) keeps it: the capture then
   runs from a menu item and uses the free chooser below.
 - Where there is no camera, there is no menu: the tap runs and the library opens
   directly.

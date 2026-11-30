@@ -41,7 +41,7 @@ above need no menu of their own.
 |----------|------|----------|-------------|
 | `title` | string/expression | No | A small header above the items |
 | `items` | MenuItem[] | Yes | Choices, top to bottom. When every item is hidden, a tap does nothing |
-| `isEnabled` | [boolean](variables.md#boolean-coercion)/expression | No | Default `true`. `false` turns the menu off: a tap runs the component's `tap` actions again |
+| `isEnabled` | [boolean](variables.md#boolean-coercion)/expression | No | Default `true`. `false` turns the menu off: a tap runs the component's `tap` actions again (and a `cameraOrLibrary` capture in them gets its [anchored chooser](photos.md#the-chooser)) |
 
 ### MenuItem
 
@@ -51,7 +51,7 @@ The same fields as a [context menu item](context-menu.md#contextmenuitem):
 |----------|------|----------|-------------|
 | `id` | string | No | Stable id. Default: the item's index |
 | `title` | string/expression | Yes | Item title |
-| `subtitle` | string/expression | No | Second line |
+| `subtitle` | string/expression | No | Second line (iOS and the web renderer's iOS mode: smaller secondary text; Android: a second, smaller line under the title in the same row) |
 | `icon` | string/expression | No | SF Symbol name (Android: SF → Material table) |
 | `destructive` | boolean | No | Red style |
 | `isEnabled` | [boolean](variables.md#boolean-coercion)/expression | No | Default `true` |
