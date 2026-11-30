@@ -72,6 +72,14 @@ nothing.
   opens, in the scope of the component (in a collection cell: `item`,
   `item.$index`).
 - **Disabled buttons.** A `button` with `isEnabled` false opens no menu.
+- **Collection cells.** A `menu` on a cell's root view takes the cell's tap: the
+  collection's `onItemTap` does not run for that tap.
+- **All items hidden.** The tap opens nothing and runs nothing; `tap` analytics
+  still fire.
+- **Closing.** Item actions start once the menu is closing. iOS and the web renderer
+  start them when the close animation ends; Android starts them as it begins
+  (Material 3 does not report its end), which is safe for a camera, picker or
+  navigation the action opens.
 
 ## Platform behavior
 

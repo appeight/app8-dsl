@@ -221,7 +221,7 @@ focus is `null` (an image with a `null` focus centres, as without `focus`).
 | `subject` | iOS | Android | Web renderer |
 |-----------|-----|---------|--------------|
 | `hands` | Vision `VNDetectHumanHandPoseRequest` (tips and DIP joints, confidence ≥ 0.3) | `null` focus | `null` focus |
-| `faces` | Vision `VNDetectFaceRectanglesRequest` | `android.media.FaceDetector` (platform, no extra library) | `null` focus |
+| `faces` | Vision `VNDetectFaceRectanglesRequest` | `android.media.FaceDetector` (platform, no extra library; up to 640 px). It reports the eyes' midpoint and distance `d`; the face box is `2d` wide, from `d` above the eyes to `1.5d` below | `null` focus |
 | `salient` | Vision `VNGenerateAttentionBasedSaliencyImageRequest` | `null` focus | `null` focus |
 
 Where a subject is not supported the capture works as without `subject`: centre
