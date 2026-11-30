@@ -33,7 +33,7 @@ A trigger may also list **multiple actions** to run in JSON order:
 
 | Trigger | Components | When Fired |
 |---------|------------|------------|
-| `tap` | Button, View | User taps. A `menu` on the same component replaces it ([menu.md](menu.md)) |
+| `tap` | Button, View | User taps |
 | `longPress` | Button, View | User long-presses. A `contextMenu` on the same component replaces it ([context-menu.md](context-menu.md)) |
 | `onTextChange` | TextField, TextView | Text value changes |
 | `onItemTap` | Collection | Collection item tapped |
@@ -598,10 +598,7 @@ variable in `onGranted` (see [variables.md → Persisted Variables](variables.md
 
 `capturePhoto` opens the camera or the photo library, stores the photo on the device
 and returns a `photo://` reference to keep in a persisted variable and show in an
-`image`; `deletePhoto` removes one. `cameraOrLibrary` started from a tap shows its
-chooser as a menu anchored to the tapped component; `subject` (`hands`, `faces`,
-`salient`) centres the crop on what the photo is of and returns `photo.focusX` /
-`photo.focusY`. Full reference, with every property: [photos.md](photos.md).
+`image`; `deletePhoto` removes one. Full reference: [photos.md](photos.md).
 
 ```json
 {
@@ -609,7 +606,6 @@ chooser as a menu anchored to the tapped component; `subject` (`hands`, `faces`,
   "source": "camera",
   "camera": "front",
   "aspectRatio": 1,
-  "subject": "faces",
   "resultVariable": "avatar",
   "onCancel": [],
   "onError": { "type": "updateVariable", "variableName": "photoError", "value": "{{error.code}}" }
