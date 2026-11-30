@@ -179,7 +179,7 @@ capture:
 
 | `subject` | Finds | Focus point |
 |-----------|-------|-------------|
-| `hands` | Hands, for example nails or rings | Centre of the box around the fingertips and the last finger joints of every hand found |
+| `hands` | Hands | Centre of the box around the fingertips and the last finger joints of every hand found |
 | `faces` | Faces | Centre of the box around every face found |
 | `salient` | What draws the eye (attention saliency) | Centre of the box around the salient regions |
 
@@ -197,7 +197,7 @@ frame). The returned `photo.focusX` / `photo.focusY` are measured in the stored
   "aspectRatio": 1,
   "onSuccess": {
     "type": "insertArrayItem",
-    "variableName": "scans",
+    "variableName": "entries",
     "index": 0,
     "value": { "id": "{{photo.ref}}", "photo": "{{photo.ref}}", "fx": "{{photo.focusX}}", "fy": "{{photo.focusY}}" }
   }
@@ -208,7 +208,7 @@ frame). The returned `photo.focusX` / `photo.focusY` are measured in the stored
 {
   "type": "image",
   "content": {
-    "properties": { "url": "{{scan.photo}}", "focus": { "x": "{{scan.fx}}", "y": "{{scan.fy}}" } },
+    "properties": { "url": "{{entry.photo}}", "focus": { "x": "{{entry.fx}}", "y": "{{entry.fy}}" } },
     "style": { "contentMode": "scaleAspectFill" }
   }
 }
@@ -301,7 +301,7 @@ it is passed to the system camera app as a hint, which most camera apps follow.
 |------|------|-----|
 | `capturePhoto` / `deletePhoto`, their properties, `photo` and `error` objects, callbacks | DSL | What the app asks for and how it reacts is app logic: which camera, which crop, where the reference goes, what happens on refusal |
 | Reference format `photo://<id>` and that an `image` `url` accepts it | DSL | The bundle stores and passes references, so their shape is part of the contract; reusing `url` keeps every image style and template working, and older engines draw an empty image instead of failing |
-| Subject (`subject`), `photo.focusX` / `focusY` | DSL | Which subject matters is app logic (nails, a face); where it is comes back as plain numbers the bundle stores and passes to `image.focus` |
+| Subject (`subject`), `photo.focusX` / `focusY` | DSL | Which subject matters is app logic (hands, a face); where it is comes back as plain numbers the bundle stores and passes to `image.focus` |
 | Finding the subject (Vision, platform face detector) | SDK | Detection APIs are per platform; a platform without one returns `null` and the bundle still works |
 | Camera and library UI, permission prompts, the chooser | SDK | System UI and the platform permission model differ per platform and must look native; the DSL only sees the result |
 | Downscale, crop, JPEG encode, metadata stripping | Both | The DSL sets the numbers (`maxDimension`, `aspectRatio`, `quality`) with safe defaults; the SDK does the image work with platform codecs |

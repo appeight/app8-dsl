@@ -76,7 +76,7 @@ A 4:3 landscape photo with the subject near its top left corner, in a square fra
 {
   "type": "image",
   "content": {
-    "properties": { "url": "{{scan.photo}}", "focus": { "x": 0.15, "y": 0.2 } },
+    "properties": { "url": "{{entry.photo}}", "focus": { "x": 0.15, "y": 0.2 } },
     "style": { "contentMode": "scaleAspectFill" },
     "layout": { "width": 160, "height": 160 }
   }
