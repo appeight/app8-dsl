@@ -525,7 +525,7 @@ Present a native alert.
 |----------|------|-------------|
 | `alertTitle` | string | Alert title |
 | `alertMessage` | string | Alert body text |
-| `alertActions` | AlertAction[] | Buttons (`title`, `style`, optional nested `action`) |
+| `alertActions` | AlertAction[] | Buttons (`title`, `style`, optional `action`: one action or a list, run in order) |
 
 `style` is one of `default`, `cancel`, `destructive`.
 
