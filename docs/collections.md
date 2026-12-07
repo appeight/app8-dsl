@@ -238,11 +238,108 @@ Scrolling a self-sizing grid tracks the finger 1:1:
 | Android | Row measured at the tallest item, then every item measured again at that height |
 | Web | Same as Android |
 
+### Flow
+
+> Since 0.7.25 on iOS and Android. Engines up to 0.7.24 do not know `"flow"`:
+> they drop the value with a `value.ignored` warning and lay the collection out
+> as a vertical list, one item per line.
+
+Items as wide as their content, placed left to right (in the layout direction)
+and wrapped onto the next line when the next item does not fit. For option chips
+built from data: sizes, colours, tags, filters. The collection does not scroll
+sideways.
+
+```json
+{
+  "layout": {
+    "type": "flow",
+    "itemSpacing": 8,
+    "lineSpacing": 8,
+    "lineAlignment": "leading",
+    "contentInsets": { "left": 16, "right": 16 }
+  }
+}
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `type` | string | | `"flow"` |
+| `itemSpacing` | number | `0` | Space between items on the same line |
+| `lineSpacing` | number | `itemSpacing` | Space between lines |
+| `lineAlignment` | string | `"leading"` | Where each line sits across the collection: `"leading"`, `"center"` or `"trailing"` |
+| `itemHeight` | number | | Fixed item height (items self-size their height without it) |
+| `estimatedItemWidth` | number | | First guess for an item's width before it is measured |
+| `estimatedItemHeight` | number | | First guess for an item's height before it is measured |
+| `contentInsets` | object | | Padding around each section's items: `top`, `left`, `bottom`, `right` |
+| `showsScrollIndicator` | boolean | `true` | Show or hide the vertical scroll indicator |
+
+- **Item width** comes from the item's constraints, as for
+  [items sized to content](#items-sized-to-content): pin the label to the cell's
+  leading and trailing edges with the insets as constants. An item wider than
+  the line (the collection's width minus `left` and `right` insets) is capped
+  at the line's width; a label in it then wraps or truncates by its
+  `numberOfLines`.
+- **Item height** is `itemHeight`, or the item's own height from its
+  constraints. A line is as tall as its tallest item; items sit at the top of
+  their line. Give chips one height (the same template, or `itemHeight`) for even
+  lines.
+- **Lines.** Items are placed in data order; one that does not fit after the last
+  item on the line starts the next line. `lineAlignment` puts the spare room of
+  each line after (`"leading"`), on both sides of (`"center"`) or before
+  (`"trailing"`) its items.
+- **Sections** (`groupBy`, `sectionDefinitions`) each start on a new line, below
+  their header; `contentInsets` apply to every section.
+- **Height.** Inside a vertical `scrollView` without a height of its own, or with
+  `scrollEnabled: false`, the collection is as tall as its lines and the views
+  around it move when the items change (see [Sizing to Content](#sizing-to-content)).
+  With a height of its own it scrolls vertically inside it.
+- **Right-to-left.** Lines start at the leading edge in the layout direction:
+  the right edge in right-to-left languages. `left` / `right` insets are the
+  leading / trailing insets, as for the other layouts.
+- Selection, item taps, `isHidden` and reuse work as in the other layouts. The
+  flow applies to the collection's own `layout`; `sectionLayouts` and
+  `defaultSectionLayout` do not take `"flow"`.
+
+A chip template for it: a `view` with corner radius 18 and `height` 36, a label
+pinned 14 pt from its leading and trailing edges, centred vertically,
+`numberOfLines: 1`.
+
+<!-- @dsl-type: Component -->
+```json
+{
+  "type": "collection",
+  "id": "sizeOptions",
+  "content": {
+    "properties": { "data": "{{sizes}}" },
+    "layout": { "type": "flow", "itemSpacing": 8, "lineSpacing": 8, "estimatedItemWidth": 56, "itemHeight": 36 },
+    "template": {
+      "type": "view",
+      "content": {
+        "style": { "material": [{ "fill": { "solid": "#F2F2F7" } }, { "corner": { "radius": 18 } }] },
+        "children": [
+          {
+            "type": "label",
+            "content": {
+              "properties": { "text": "{{item.title}}", "numberOfLines": 1 },
+              "layout": { "constraints": [
+                { "type": "leading", "target": "superview", "constant": 14 },
+                { "type": "trailing", "target": "superview", "constant": -14 },
+                { "type": "centerY", "target": "superview" }
+              ] }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
+```
+
 ---
 
 ## Sizing to Content
 
-A vertical or grid collection that does **not scroll itself** is as tall as its
+A vertical, grid or flow collection that does **not scroll itself** is as tall as its
 content. Its items self-size from their constraints (no `itemHeight` needed), and
 the collection's height is the sum of its rows, spacing, section headers and
 footers, and vertical `contentInsets`. This is how a short list or grid sits inside
