@@ -14,6 +14,8 @@ Practical guidance for building correct, polished, and performant collection scr
 | Full-screen paged slides / onboarding | `horizontal` | `pagingStyle: "paging"`, `itemWidth` = screen width |
 | Centered carousel with peek | `horizontal` | `pagingStyle: "pagingCentered"`, `contentInsets`, `itemWidth` < screen width |
 | Chat / reverse-chronological | `vertical` + `inverted: true` | `contentInsets` for breathing room |
+| Option chips from data that wrap (sizes, colours, tags, filters) | `flow` | `itemSpacing`, `lineSpacing`, `itemHeight`, `lineAlignment` |
+| One scrolling row of chips | `horizontal` | `itemWidth: "auto"`, `itemHeight` |
 
 **Rule:** Never use `vertical` for a carousel — it fights UIKit's compositing model and breaks momentum scrolling.
 
@@ -109,6 +111,28 @@ Omit `itemHeight` and let the template define its own height via constraints. Al
 ```
 
 Set this to the typical height of most items. An accurate estimate improves scroll performance — the collection view uses it to pre-calculate content size before all cells are rendered.
+
+### Chips that wrap
+
+Chips (sizes, colours, tags) hug their label, sit side by side and break onto the
+next line when the next one does not fit. Pick the form by where the chips come
+from:
+
+| Chips | Use | Why |
+|-------|-----|-----|
+| From data (a variable or datasource array) | collection, `layout.type: "flow"` | One template, one item per element, selection and reuse built in |
+| A fixed set written in the screen JSON | `stackView` with `axis: "horizontal"`, `wrap: true` | No data needed; children can differ |
+
+```json
+"layout": { "type": "flow", "itemSpacing": 8, "lineSpacing": 8, "itemHeight": 36, "estimatedItemWidth": 56 }
+```
+
+The chip template pins its label to the cell's leading and trailing edges (14 pt),
+`numberOfLines: 1`, so each chip is as wide as its text. A horizontal stack without
+`wrap` squeezes every chip into one row, and a vertical stack puts one chip per
+line: neither wraps. See [Flow](collections.md#flow) and
+[StackView · Wrapping](components/stack-view.md#wrapping). Engines up to 0.7.24 show
+a `flow` collection as a vertical list and a `wrap` stack as one row.
 
 ---
 
@@ -402,3 +426,4 @@ For chat-style lists where the most recent item appears at the bottom, set `inve
 | Section header without a `height` constraint | Always give headers a fixed `height` |
 | `pagingEnabled: true` or `snapToItem: true` | Use `pagingStyle` (`"paging"` or `"pagingCentered"`) instead — these legacy flags are accepted but deprecated |
 | Same scroll direction in nested collections | Inner collection direction must differ from outer |
+| Chips in a horizontal stack or a vertical list, expecting them to wrap | `flow` collection for data, `stackView` with `wrap: true` for a fixed set |
