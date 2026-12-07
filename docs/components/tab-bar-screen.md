@@ -85,7 +85,7 @@ haptic and the tab accessibility traits: only its drawing changes.
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `variant` | string | `system` | `system`: the platform bar (iOS `UITabBar`, Android Material 3 navigation bar). `text`: labels only, no icons, a thin bar. |
-| `background` | string / style id | `glass` | `glass`: the platform material (iOS 26 glass, Material 3 surface container). `solid`: the screen's background colour. Or the id of a fill / material style entity. |
+| `background` | string / style id | `glass` | `glass`: the platform material (iOS 26 glass, Material 3 surface container), pinned light or dark by the screen's `style.glassAppearance` (see [Glass appearance](#glass-appearance)). `solid`: the screen's background colour. `edgeEffect` (since 0.7.24): no fill; the items sit over the platform's bottom scroll-edge effect in its automatic style (see [Edge effect background](#edge-effect-background)). A hex colour (`#000000`). Or the id of a fill / material style entity. |
 | `selection` | string | `capsule` | How the selected tab shows (`text` variant and `component` bars): `capsule` (a pill behind the label that slides between items), `underline` (a 2 pt bar under the label that slides), `box` (a rectangle behind the label that slides), `opacity` (no shape: the selected label at full opacity, the others at `unselectedOpacity`, cross-fading). |
 | `text` | text style ref | platform | Label style (`{ "id": "<text style>" }` or inline), so the bar can use the brand's type. |
 | `selectedText` | text style ref | `text` | Label style of the selected tab. |
@@ -127,6 +127,55 @@ height, labels in white, the selected one at full opacity, badges inline:
 with `badgeColor: "#FFFFFF"` and `badgeTextColor: "#000000"` so badges read on
 the dark bar. `shape: "edge"` makes the same bar a full-width stripe flush with
 the bottom edge.
+
+### Glass appearance
+
+> Since 0.7.24 for engine-drawn bars on iOS and Android. Up to 0.7.23 iOS
+> pinned only the system bar, and Android ignored the pin.
+
+A tab bar screen's `content.style.glassAppearance` (`auto`, `light`, `dark`;
+[styles](../styles.md#adaptive-glass-glassappearance)) pins the tab bar's glass.
+It applies to every bar whose `background` is `glass` (or `edgeEffect`): the
+platform bar, a text or component bar inside it, and an engine-drawn bar (an
+`edge` stripe). Pinned, the bar draws its glass in that appearance (iOS 26
+light or dark Liquid Glass, earlier iOS a light or dark thin blur, Android the
+light or dark colour scheme's surface container), and its default label,
+indicator and badge colours are the ones for that appearance: white labels on
+dark glass in a light app. Colours the bar sets itself (`text` styles with a
+`color`, `tintColor`, `unselectedColor`) stay as authored. `solid`, hex and
+style backgrounds are the app's own and ignore the pin.
+
+```json
+"style": { "glassAppearance": "dark" },
+"barStyle": { "variant": "text", "shape": "edge", "background": "glass", "selection": "opacity" }
+```
+
+### Edge effect background
+
+> Since 0.7.24 on iOS and Android. Engines up to 0.7.23 read an unknown
+> background as a style id and draw no fill.
+
+`background: "edgeEffect"` draws no fill of its own. The bar's items sit over
+the platform's bottom scroll-edge effect in its automatic style, as the
+navigation bar does with `topEdgeEffect: "automatic"` and a screen's
+`bottomBar` with its `edgeEffect` ([navigation](../navigation.md#bottom-bar)).
+The bar is engine-drawn (like any non-glass background), so `shape`, `height`,
+`cornerRadius`, `bottomOffset` and `sideInset` apply. It works for text bars
+and component bars (`barStyle.component`).
+
+| Platform | `edgeEffect` |
+|----------|--------------|
+| iOS 26 | No fill. The tab screens' main scroll views get UIKit's bottom `UIScrollEdgeEffect` in its `automatic` style, and the bar is the edge element of the selected tab's, so the progressive blur shows under the items as content scrolls under them |
+| iOS 18 to 25 | The toolbar look: transparent while the scroll content ends above the bar, the system chrome material while content is under it |
+| Android | Transparent at rest, `surfaceContainer` once the selected tab's content scrolls under the bar (animated, no shadow), the same rule as `bottomBar` |
+
+A tab screen with its own `bottomBar` keeps that bar's edge effect. With
+`style.glassAppearance` pinned, the items' default colours (and Android's
+surface) follow the pin.
+
+```json
+"barStyle": { "variant": "text", "background": "edgeEffect", "selection": "capsule" }
+```
 
 ### Custom bar component
 

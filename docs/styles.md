@@ -559,7 +559,7 @@ cross-fade and enough hysteresis not to flicker while a photo passes under it.
 This applies to regular glass (`glass: "normal"`, the tab bar, floating
 controls); `glass: "clear"` keeps its dimmed look over any content, as iOS 26
 clear glass does. To pin it, set `glassAppearance` on the view's `style`, or on a tab bar
-screen's `content.style` for the tab bar. (`navigationBar.glassAppearance` pins
+screen's `content.style` for the tab bar (the platform bar and, since 0.7.24, engine-drawn bars with a `glass` or `edgeEffect` background: their glass and default label colours; see [tab bar screen](components/tab-bar-screen.md#glass-appearance)). (`navigationBar.glassAppearance` pins
 the bar's glass items on the web; native navigation bars use the system's
 adaptive glass.)
 
