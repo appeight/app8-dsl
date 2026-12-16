@@ -241,6 +241,7 @@ A new DSL feature lands only when both columns are filled (see
 | `groupRows(list, key)` (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#grouprows) |
 | Live constraint constants (0.7.27) | ✓ (0.7.27) | planned | See [layout.md](layout.md#live-constants). Earlier engines drop a constraint whose constant reads more than `screen` |
 | Text field `characters`, `advanceWhenFull`, `onSubmit`, `isEnabled` as an expression (0.7.27) | ✓ (0.7.27) | planned | See [text-field.md](components/text-field.md#input-rules). `maxLength` alone no longer moves the focus; earlier engines ignore the new keys |
+| Text field `spellCheck`, `textInsets` (0.7.27) | ✓ (0.7.27) | planned | See [text-field.md](components/text-field.md#text-insets). iOS 17+ also hides the inline prediction. Earlier engines check spelling and keep `style.padding` |
 | Input fixes: `onEvent` action lists, `focus` by an id unique on the screen, bound text written before actions, `dismissKeyboardOnTap: false`, short material layers, names not given show nothing (0.7.27) | ✓ (0.7.27) | planned | See [releases/0.7.27.md](../releases/0.7.27.md) |
 | `app.platforms` floors | planned | planned | DSL 1.1 |
 

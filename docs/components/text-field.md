@@ -22,6 +22,8 @@ Single-line text input.
 | `properties.characters` | string | | The characters that may be typed or pasted, as a regex character class (`"0-9"`, `"[A-Z ]"`); others are left out |
 | `properties.allowedCharacters` | string | | Regex pattern matched against each insertion (typed character or pasted text); an insertion with no match is refused. Prefer `characters` |
 | `properties.clearButtonMode` | ClearButtonMode | `never` | When the clear (✕) button shows |
+| `properties.spellCheck` | boolean | true | Spell checking. `false` also switches off autocorrection and the prediction bar above the keyboard |
+| `properties.textInsets` | object | | `leading`, `trailing`, `top`, `bottom`: where the text starts and ends inside the field, numbers or expressions followed live. See [Text insets](#text-insets) |
 | `properties.isHidden` | [boolean](../variables.md#boolean-coercion)/expression | | Hide component; see [Visibility](../components.md#visibility) |
 
 ## ClearButtonMode Values
@@ -176,6 +178,61 @@ new screens use `onSubmit`.
       "advanceWhenFull": true
     },
     "layout": { "width": 44, "height": 52 }
+  }
+}
+```
+
+## Spell check
+
+`"spellCheck": false` is for text that is not prose: codes, names of things, tags, search
+terms. The field shows no spelling marks, does not autocorrect and the keyboard has no
+prediction bar (iOS: `spellCheckingType`, `autocorrectionType` and `inlinePredictionType`
+off; web: `spellcheck`, `autocorrect` and `autocomplete` off). `autocorrection` alone keeps
+the prediction bar.
+
+## Text insets
+
+`textInsets` sets where the text starts and ends inside the field. Each edge given wins over
+`style.padding` for that edge (12 points leading and trailing by default); an expression
+follows its variables while the field is on screen. Use it when something is laid over the
+field, such as a chip at its leading end or a button at its trailing end, so the text stops
+before it and scrolls under nothing.
+
+```json
+{
+  "type": "view",
+  "id": "tagRow",
+  "content": {
+    "layout": { "leading": 16, "trailing": -16, "height": 44 },
+    "children": [
+      {
+        "type": "textField",
+        "id": "tagField",
+        "content": {
+          "properties": {
+            "placeholder": "Add a tag",
+            "bindVariable": "tagText",
+            "spellCheck": false,
+            "textInsets": { "leading": 12, "trailing": "{{tagText == '' ? 12 : 44}}" }
+          },
+          "style": {
+            "material": [ { "fill": { "solid": "#F2F2F7" } }, { "corner": { "radius": 10 } } ]
+          },
+          "layout": { "top": 0, "bottom": 0, "leading": 0, "trailing": 0 }
+        }
+      },
+      {
+        "type": "button",
+        "id": "addTag",
+        "content": {
+          "properties": { "text": "Add", "isHidden": "{{tagText == ''}}" },
+          "layout": {
+            "trailing": -4, "width": 36, "height": 36,
+            "constraints": [ { "type": "centerY", "target": "superview" } ]
+          }
+        }
+      }
+    ]
   }
 }
 ```
