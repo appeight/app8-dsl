@@ -267,7 +267,12 @@ Fully spelled out:
   - a number → absolute points;
   - `"NN%"` → fraction of the available area (container minus safe area minus `margin`);
   - `"fill"` → fill the available axis;
-  - `{ "ratio": k }` → **(height only)** `k ×` the resolved width — an aspect lock.
+  - `{ "ratio": k }` → **(height only)** `k ×` the resolved width — an aspect lock;
+  - `"content"` → **(height only)** as tall as the presented screen's content, up to
+    `maxHeight`. See [Height from the content](#height-from-the-content). Since 0.7.27.
+- **`maxHeight`** — with `height: "content"`: the most the card grows to, points or
+  `"NN%"` of the available height. Default: the available height (the safe area less the
+  margins).
 - **`align`** — which edge the box anchors to; the cross axis always centers.
   `center` centers both. `bottom` makes a sheet; `top` a banner.
 - **`margin`** — inset from the available area (a single number or per-edge).
@@ -292,6 +297,73 @@ same path.
 
 A `presentation` block can be attached to **any** modal preset (`scale`, `cover`, …),
 not just `popup`/`sheet` — those two are just curated defaults.
+
+### Dimming as a material
+
+> Since 0.7.27 on iOS and the web renderer. Android: planned. Older engines draw the
+> `color` (black without one).
+
+`dimming.material` draws a [material](styles.md) behind the card instead of the flat
+colour: a gradient that darkens toward the bottom, a blur of the screen behind, or both.
+It fades in and out exactly as the colour does, to `opacity`.
+
+```json
+{
+  "type": "navigation",
+  "nextScreen": "taskSummary",
+  "transition": {
+    "preset": "popup",
+    "dimming": {
+      "opacity": 1,
+      "material": [
+        { "id": "dimBlur", "type": "visualEffect", "content": { "blurRadius": 6 } },
+        { "id": "dimShade", "type": "fill", "content": { "gradient": {
+          "start": { "x": 0.5, "y": 0, "color": "#00000022" }, "end": { "x": 0.5, "y": 1, "color": "#000000AA" } } } }
+      ]
+    }
+  }
+}
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `material` | Material | | Layers as in a view's `style.material` (fills, gradients, blur), written inline. Drawn instead of `color` |
+| `color` | hex | `#000000` | The flat colour, used when there is no `material` |
+| `opacity` | number | `0.4` | The dimming's opacity when it has faded in; the material's own alphas count too |
+| `dismissOnTap` | boolean | `true` | A tap on the dimming closes the modal |
+
+A material that is not a list of layers is ignored and the colour draws.
+
+### Height from the content
+
+> Since 0.7.27 on iOS and the web renderer. Android: planned. Older engines do not know
+> `"content"` and open the card at the preset's height (a popup: 0.62 × its width).
+
+`height: "content"` makes the card as tall as what the screen shows: a short message gets
+a short card, a long list a tall one.
+
+```json
+{
+  "type": "navigation",
+  "nextScreen": "eventDetails",
+  "transition": {
+    "preset": "popup",
+    "presentation": { "width": "90%", "height": "content", "maxHeight": "80%" }
+  }
+}
+```
+
+- The height is measured as a self-sizing list row is: the screen is laid out at the card's
+  width and its constraints decide the height. Pin the last child to the screen's bottom
+  (with the gap you want under it), as in a row template. Children pinned only by their top
+  do not make the card taller.
+- The card stops at `maxHeight` (default: the safe area less the margins). Longer content is
+  cut off, unless it sits in a scroll view or a collection: such a view counts with the
+  height of its content, then gets less room and scrolls.
+- The card follows the content while it is open: when text, a hidden child or a list's data
+  changes its height, the card moves to the new height as a sheet changes detent (a spring of
+  about 0.4 s without bounce). Centred cards stay centred, `bottom` sheets keep their bottom.
+- Works with every `align` and with an [anchored popup](#anchored-popup).
 
 ### Anchored popup
 
