@@ -109,7 +109,7 @@ settles on the tab where the finger lifts. A tap on a tab still selects it.
   "id": "slidingBar",
   "type": "view",
   "content": {
-    "layout": { "top": 0, "leading": 12, "trailing": 12, "bottom": 0 },
+    "layout": { "top": 0, "leading": 12, "trailing": -12, "bottom": 0 },
     "gestures": {
       "pan": {
         "onChanged": [

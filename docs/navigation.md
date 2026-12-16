@@ -93,14 +93,14 @@ at a tab, a banner or a small player.
         "id": "tipText",
         "content": {
           "properties": { "text": "Swipe along the bar to switch lists" },
-          "layout": { "bottom": 110, "leading": 24, "trailing": 72 }
+          "layout": { "bottom": -110, "leading": 24, "trailing": -72 }
         }
       },
       {
         "type": "view",
         "id": "tipClose",
         "content": {
-          "layout": { "bottom": 104, "trailing": 16, "width": 44, "height": 44 },
+          "layout": { "bottom": -104, "trailing": -16, "width": 44, "height": 44 },
           "actions": { "tap": [{ "type": "updateVariable", "variableName": "showTip", "value": false }] }
         }
       }
