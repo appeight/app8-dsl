@@ -423,7 +423,7 @@ expression and follow it live.
 
 > **Live search**: `includes(name, query)` returns `true` when `query` is empty, so a filter expression like `{{filter(items, includes(lowercase(item.name), lowercase(query)))}}` shows everything until the user starts typing.
 
-> **`match()` & regex safety**: `match` returns a boolean (not the matched text). Patterns are bounded in length and screened for catastrophic-backtracking shapes (e.g. `(a+)+`) — a rejected or non-matching pattern simply returns `false`.
+> **`match()` & regex safety**: `match` returns a boolean (not the matched text). Patterns are bounded in length and screened for catastrophic-backtracking shapes (e.g. `(a+)+`) — a rejected or non-matching pattern simply returns `false`. Authoring tools warn about a literal pattern that is refused (nested repeats such as `(a+)+` or `([a-z]+)*`, or longer than 200 characters).
 
 ### Array Functions
 
@@ -443,6 +443,7 @@ expression and follow it live.
 | `sort(array, ascending)` | Sorted; pass `false` for descending | `{{sort(scores, false)}}` |
 | `sortBy(array, key)` | Objects sorted by the value at `key` (a dot path such as `'price.amount'`), ascending. See [sortBy](#sortby) | `{{sortBy(products, 'price')}}` |
 | `sortBy(array, key, ascending)` | Same; pass `false` for descending | `{{sortBy(products, 'name', false)}}` |
+| `groupRows(array, key)` | Objects grouped by the value of the field `key`: a list of `{ "key": …, "items": […] }` in order of first appearance. See [groupRows](#grouprows). Since 0.7.27 | `{{groupRows(tasks, 'day')}}` |
 | `reverse(array)` | Reversed copy | `{{reverse(items)}}` |
 | `slice(array, start)` | Sub-array from `start` to end | `{{slice(items, 1)}}` |
 | `slice(array, start, end)` | Sub-array `[start, end)` | `{{slice(items, 0, 3)}}` |
@@ -473,6 +474,28 @@ expression and follow it live.
   directions.
 - An `array` that is not an array returns it unchanged; elements that are not objects count
   as missing.
+
+#### groupRows
+
+`groupRows(array, key)` groups an array of objects by one field, for a list of
+sections drawn by a nested `repeat` or a collection of groups:
+
+```json
+{
+  "variables": {
+    "taskGroups": { "type": "array", "computed": "{{groupRows(tasks, 'day')}}" }
+  }
+}
+```
+
+With `tasks` = `[{ "day": "Mon", "title": "Plan" }, { "day": "Tue", "title": "Call" }, { "day": "Mon", "title": "Review" }]`
+it gives `[{ "key": "Mon", "items": [Plan, Review] }, { "key": "Tue", "items": [Call] }]`.
+
+- Groups come in the order their key first appears; items keep their order.
+- `key` is a field name. Keys compare as `uniqueBy` compares them: `1` and `"1"` are
+  different keys; elements without the field (or not objects) share one group with key `null`.
+- An `array` that is not an array gives `[]`.
+- Engines before 0.7.27 do not know `groupRows`: the expression fails and the value stays empty.
 
 ### Higher-Order Array Functions
 

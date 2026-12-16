@@ -254,7 +254,7 @@ For complex layouts, use explicit constraints.
 | `type` | Attribute | Yes | Attribute to constrain |
 | `target` | Target | No | What to constrain to. **Omit** for a self-dimension constraint (only valid when `type` is `width` or `height`) |
 | `attribute` | Attribute | No | Target's attribute (defaults to same as `type`). See [Attribute pairs](#attribute-pairs) |
-| `constant` | number | No | Offset value |
+| `constant` | number / expression / object | No | Offset value. An expression follows its variables live; `{ "value": …, "animation": … }` animates a change. See [Live constants](#live-constants) |
 | `multiplier` | number | No | Multiplies the target's attribute (default 1): a dimension scales the target's dimension; on a position (edges, centres) it scales the target's position measured in the superview's bounds. See [Multipliers on positions](#multipliers-on-positions) |
 | `op` | Relation | No | Relation between the two sides: `"="` (default), `"<="`, `">="` |
 | `priority` | Priority | No | Constraint priority (default: required). See [Priorities](#priorities) |
@@ -378,6 +378,41 @@ A priority value is either a **named** string or a **raw number**:
 { "type": "height", "constant": 50, "priority": "defaultHigh" }
 { "type": "height", "constant": 50, "priority": 500 }
 ```
+
+### Live constants
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines
+> take only expressions over `screen` (worked out once, see
+> [Numbers that follow the screen](variables.md)) and drop a constraint whose
+> constant reads anything else.
+
+A `constant` may be an expression over any variable in scope. The constraint
+follows it: when a variable changes, the view moves (and the views constrained
+to it move with it). A change applies at once; wrap the value with an
+`animation` to animate it, as for [per-property animations](animations.md#per-property-animations):
+
+```json
+{
+  "type": "view",
+  "id": "progressMarker",
+  "content": {
+    "layout": {
+      "constraints": [
+        { "type": "leading", "target": "superview", "constant": { "value": "{{progress * 300}}", "animation": { "duration": 0.3, "curve": "easeOut" } } },
+        { "type": "top", "target": "superview", "constant": "{{expanded ? 120 : 64}}" },
+        { "type": "width", "constant": 12 },
+        { "type": "height", "constant": 12 }
+      ]
+    }
+  }
+}
+```
+
+- The value is a number of points. An expression that gives no number keeps the
+  last value (0 at first).
+- The first layout never animates. With reduced motion a change applies at once.
+- Inside a list cell or a section header the expression reads the cell's `item` or
+  the header's `section`.
 
 ### Self-Dimension Constraints
 

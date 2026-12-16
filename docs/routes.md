@@ -37,7 +37,7 @@ app) and navigation inside the app (the [`openRoute`](#openroute) action).
 | `popToRoot` | boolean | `false` | Pop the stack (of `tab`, or of the screen on top) to its root screen |
 | `push` | Push[] | | Screens to push, in order, on that stack |
 | `present` | Present | | A screen to present modally |
-| `action` | Action / Action[] | | Actions to run after the navigation above, with `route` in scope |
+| `action` | Action / Action[] | | Actions to run once the navigation above has settled, on the screen it opened, with `route` in scope. See [What a route does](#what-a-route-does) |
 
 A route needs at least one of `tab`, `popToRoot`, `push`, `present` and
 `action`. A route with both `push` and `present` presents over the pushed
@@ -96,7 +96,23 @@ When a link opens through a route, the engine works in this order:
 2. Selects `tab`.
 3. Pops to the root, when `popToRoot` is set.
 4. Pushes the `push` screens, then presents `present`.
-5. Runs `action`.
+5. Runs `action`, once the screen the route opened is in place (its push or
+   presentation has finished). The action runs on that screen, so it can show a
+   dialogue over it or set its variables.
+
+```json
+{
+  "routes": [
+    {
+      "path": "/settings/notifications",
+      "tab": "settings",
+      "popToRoot": true,
+      "push": [ { "screen": "notificationSettings" } ],
+      "action": { "type": "showAlert", "alertTitle": "Turn on reminders?", "alertActions": [ { "title": "Not now", "style": "cancel" } ] }
+    }
+  ]
+}
+```
 
 The result arrives as one move: only the last visible step is animated. The
 modal is closed and the tab switched without animation when a push or a
