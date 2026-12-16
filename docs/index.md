@@ -171,6 +171,7 @@ A minimal app with one screen and a button:
 | `textView` | Multi-line text input | [components/text-view.md](components/text-view.md) |
 | `toggle` | On/off switch | [components/toggle.md](components/toggle.md) |
 | `slider` | Numeric slider | [components/slider.md](components/slider.md) |
+| `webView` | A web page inside the screen (0.7.27) | [components/web-view.md](components/web-view.md) |
 | `picker` | Single-choice menu / segmented control | [components/picker.md](components/picker.md) |
 | `datePicker` | Date / time selector | [components/date-picker.md](components/date-picker.md) |
 
