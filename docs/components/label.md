@@ -24,6 +24,7 @@ Text display component.
 | `from` | number | Start index (inclusive, UTF-16 offset). Range spans |
 | `to` | number | End index (exclusive). Range spans |
 | `fontFamily` | string | Font override for the range: a font name as in a text style's `fontFamily`, at the label's font size. A name the app does not have changes nothing. The line grows to the tallest font in it. The web renderer draws it since 0.7.27 |
+| `kerning` | `auto` / `none` | Range spans: the font's pair kerning in the range, over the text style's (see [Kerning](../styles.md#kerning)). Since 0.7.27 |
 | `color` | string | Hex color override for the range; on a symbol span, the symbol's color |
 | `symbol` | string/expression | SF Symbol name drawn inline at `at` (Android: SF → Material table). Makes the span a symbol span. An empty name (e.g. `"{{done ? 'checkmark' : ''}}"`) draws nothing. Since 0.7.20 |
 | `at` | number | Symbol spans: the UTF-16 offset of the text the symbol goes before. Default: the end of the text. Clamped to the text. Since 0.7.20 |

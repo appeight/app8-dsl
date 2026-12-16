@@ -761,6 +761,7 @@ Typography styling for text content.
 | `color` | Color | | Text color |
 | `lineHeight` | LineHeight | | Line height |
 | `letterSpacing` | LetterSpacing \| number | | Letter spacing (kerning, in points) |
+| `kerning` | `auto` / `none` | `auto` | The font's pair kerning: `none` switches it off. See [Kerning](#kerning). Since 0.7.27 |
 | `numberOfLines` | number | 0 | Max lines (0 = unlimited) |
 | `lineBreakMode` | LineBreakMode | `truncateTail` | How text wraps/truncates on overflow |
 | `underline` | boolean | false | Draw a single underline under the text, exactly as wide as the text (see [Underline](#underline)) |
@@ -921,6 +922,33 @@ Object form, or a bare number shorthand for fixed spacing in points:
 ```json
 "letterSpacing": -1.5
 ```
+
+### Kerning
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines
+> kern the text.
+
+Fonts move some pairs of letters closer (pair kerning, as "Ta" or "AV"). `auto`
+(default) keeps it; `none` draws every letter at its own advance, as a design
+tool shows text with kerning off. A 13 pt "Talent management" is about 1 pt
+wider with `none`.
+
+```json
+{
+  "type": "label",
+  "id": "unkernedTitle",
+  "content": {
+    "properties": { "text": "Talent management" },
+    "style": { "text": { "fontSize": 13, "kerning": "none" } }
+  }
+}
+```
+
+- Works on labels, buttons, text fields and text views, and on a label's range
+  spans (`kerning` on a span, [label.md](components/label.md#spans)).
+- A `letterSpacing` wins: with one set, the spacing is drawn and `kerning` changes
+  nothing. `letterSpacing: 0` keeps its meaning.
+- iOS: an explicit `.kern` of 0. Web: `font-kerning: none`.
 
 ### Complete Example
 
