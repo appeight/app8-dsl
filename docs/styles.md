@@ -392,6 +392,13 @@ A `material` entity's `content` is an array of layers, and **each layer is itsel
 
 The per-style sections below show only the layer `content` shape — wrap each as a Style Entity when used.
 
+Layers are drawn in array order, later ones above earlier ones, whatever their
+type: a `fill` listed after a glass `visualEffect` lies over the glass. A
+`shadow` is cast behind the shape, so shadows are drawn under every other layer
+wherever they are listed. The first `corner` applies to every layer. Children
+are drawn above the whole material. (Up to 0.7.26 the web renderer drew effects
+above every fill and outline.)
+
 ### Layer Types
 
 - `fill` - Background fill: solid, gradient or [image](#image-fill)
@@ -568,6 +575,7 @@ Blur and glass effects.
 | `container` | boolean | iOS 26 glass only. When `true`, the owning view's content renders *inside* the glass (`UIVisualEffectView.contentView`) so it refracts/morphs with the glass, and the glass is made interactive. Default `false` — glass is a background layer with content layered above it. No effect on blur or below iOS 26. |
 | `blurRadius` | number | Blur of exactly this radius in points (0 to 30), without a tint, instead of a system style. See [Blur Radius](#blur-radius). Since 0.7.26 |
 | `taper` | string | With `blurRadius`: the edge where the blur has gone to nothing: `top`, `bottom`, `leading` or `trailing`. Since 0.7.26 |
+| `tint` | Color | With `glass`: a colour laid over the glass. See [Glass tint](#glass-tint). Since 0.7.27 |
 
 ### Blur Radius
 
@@ -623,6 +631,50 @@ and the glass becomes touch-interactive. All of the view's children move togethe
   }
 }
 ```
+
+### Glass tint
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines
+> draw the glass without the tint.
+
+`tint` colours a glass layer, the way the system tints a glass control. Use a
+colour with alpha: the glass still shows what is behind it through the tint.
+
+```json
+{
+  "style": {
+    "material": [
+      { "id": "g", "type": "visualEffect", "content": { "glass": "clear", "tint": "#1F3A5F59" } },
+      { "id": "c", "type": "corner", "content": { "radius": "capsule" } }
+    ]
+  }
+}
+```
+
+| Platform | Tint |
+|----------|------|
+| iOS 26 | `UIGlassEffect.tintColor`: the system blends the colour into the glass, under its rim and highlights |
+| iOS 18 to 25 | The glass fallback (a thin blur) with the colour over it |
+| Web | The same order: the blurred backdrop, the glass's own wash, the tint, then the rim |
+
+The tint takes the same values as other colours: hex, a themed colour, a colour
+style id or a [colour expression](#color-expressions). It works with
+`container: true` (the content sits over the tint) and with `glassAppearance`
+(a pinned appearance keeps the author's tint). A tint on a `blur` or
+`blurRadius` effect is ignored: put a `fill` over the blur instead.
+
+### Glass shadow
+
+Glass casts a wide, soft shadow, `glass: "clear"` as much as `glass: "normal"`:
+on iOS 26 the system draws it, and the web renderer draws the same shadow (a
+36-point blur, 9 points down, about 7.5% black, measured on a 350 × 64 capsule
+over a light grey). It lies under every other layer of the material. A
+`shadow` layer of your own is drawn as well, under the glass.
+
+The web renderer since 0.7.27 also draws the glass itself as measured on iOS
+26 (a light blur, a 60% white wash, a faint rim), within 2.6% tone of iOS on
+that capsule over light and photo-like backdrops. Before, it drew a stronger
+blur, a darker shadow and a brighter rim.
 
 ### Adaptive glass (`glassAppearance`)
 
