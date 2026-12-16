@@ -153,7 +153,7 @@ A new DSL feature lands only when both columns are filled (see
 | `picker` | ✓ | ✓ | `menu`: pop-up button + Material 3 exposed dropdown menu; `segmented`: Material 3 segmented buttons |
 | `datePicker` | ✓ | ✓ | `compact`: pills opening the Material 3 date / time picker dialogs; `inline`: Material 3 `DatePicker`; `wheels`: snapping wheel columns |
 | `activityIndicator` | ✓ | ✓ | Android: Material 3 `CircularProgressIndicator` at the iOS sizes (20pt, 37pt `large`), gray by default |
-| `shimmer` | ✓ | ✓ | Same sweep on both: 0 → 30% → 0% white band, linear, `duration` (1.5s) |
+| `shimmer` | ✓ | ✓ | Same sweep on both: 0 → 30% → 0% white band, linear, `duration` (1.5s). Web drew no sweep on the `shimmer` component before 0.7.27 |
 | `video` | ✓ | ✓ | Android: Media3 ExoPlayer; same events, marks, posters and end behaviors |
 | `native` (host module, props, events → actions with `event`, `native.<module>.<event>` on the bus, `fallback`) | ✓ | ✓ | Android: `App8Config(nativeComponents = …)` with `App8NativeComponent`. Web renderer: `registerNativeComponent` |
 | `native` visibility (iOS `isVisible` / `onVisibilityChange`, Android `isVisible`, `appear` / `disappear` actions) | ✓ | ✓ | Visible only on the topmost presented screen of the selected tab, in the foreground, on screen and not hidden; `true` after the appear transition, `false` when a disappear transition starts. Web renderer: `visible` (`live` deprecated). DSL 0.6.3 |
@@ -235,6 +235,8 @@ A new DSL feature lands only when both columns are filled (see
 | Modal `dimming.material` (0.7.27) | ✓ (0.7.27) | planned | See [transitions.md](transitions.md#dimming-as-a-material). Earlier engines draw the colour |
 | Actions `copyToClipboard`, `share`, `wait` (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#copy-to-clipboard). Web: `navigator.clipboard`, `navigator.share` (else the link is copied). Earlier engines skip them |
 | App overlay `level: belowModals` (0.7.27) | ✓ (0.7.27) | planned | See [navigation.md](navigation.md#overlay-level). Earlier engines draw the overlay above modals |
+| View style `cutouts` (0.7.27) | ✓ (0.7.27) | planned | See [styles.md](styles.md#cutouts). Earlier engines draw the whole view |
+| Shimmer `target: content` (0.7.27) | ✓ (0.7.27) | planned | See [shimmer.md](components/shimmer.md#target). Earlier engines light the whole box |
 | `app.platforms` floors | planned | planned | DSL 1.1 |
 
 Exact Android chrome numbers (heights, paddings, icon sizes, motion) and their

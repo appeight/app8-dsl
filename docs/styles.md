@@ -994,6 +994,7 @@ View transformations.
 | `contentMode` | ContentMode |
 | `transform` | Transform |
 | `edgeFade` | EdgeFade |
+| `cutouts` | Cutout[] |
 
 ### Edge Fade
 
@@ -1022,6 +1023,52 @@ Sides: `top`, `bottom`, `leading`, `trailing`. Each takes:
 | `length` | number | | Points over which the content goes from clear to opaque |
 | `inset` | number | `0` | Clear points between the edge and the start of the fade |
 | `safeArea` | boolean | `true` | Start from the safe area instead of the view's edge |
+
+### Cutouts
+
+`cutouts` on a `view` cuts shapes out of it: its material, its shadow and its
+children are not drawn there, so what is behind the view shows through. A
+typical use is a row of overlapping round pictures, each with a clear ring cut
+where the next one lies over it.
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines
+> draw the whole view.
+
+```json
+{
+  "type": "view",
+  "id": "avatarFrame",
+  "content": {
+    "layout": { "width": 40, "height": 40 },
+    "style": {
+      "material": [
+        { "id": "avatarFill", "type": "fill", "content": { "solid": "#D9DEE8" } },
+        { "id": "avatarCorner", "type": "corner", "content": { "radius": "capsule" } }
+      ],
+      "cutouts": [
+        { "shape": "circle", "x": 28, "y": -3, "width": 46, "height": 46 }
+      ]
+    }
+  }
+}
+```
+
+Each cut takes:
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `shape` | `circle` / `rect` | `rect` | A circle (an ellipse when `width` and `height` differ) or a rectangle |
+| `x`, `y` | number / expression | `0` | The cut's top-left corner in the view's points; it may lie partly outside the view |
+| `width`, `height` | number / expression | | The cut's size. A cut without a size is left out |
+| `corner` | number / expression | `0` | `rect`: corner radius |
+
+- The view's shadow is cast by the shape without the cuts (iOS); on the web the
+  shadow is cut where the cuts are.
+- Expressions read the view's scope (an `item` in a list cell) and are worked
+  out when the view lays out.
+- With an `edgeFade` on the same view the fade wins and the cuts are not drawn.
+- Overlapping cuts make one hole on iOS; on the web two cuts that overlap fill
+  each other in where they overlap, so keep cuts apart.
 
 ### ContentMode Values
 

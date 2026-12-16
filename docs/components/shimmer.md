@@ -9,6 +9,7 @@ A skeleton-loading container that sweeps a shimmering gradient across its childr
 | `properties.isAnimating` | [boolean](../variables.md#boolean-coercion)/expression | `false` | Whether the shimmer sweep is active. Accepts an expression, e.g. `"{{isLoading}}"` |
 | `properties.duration` | number | `1.5` | Seconds for one shimmer pass |
 | `properties.direction` | Direction | `leftToRight` | Sweep direction |
+| `properties.target` | `box` / `content` | `box` | What the sweep lights: the whole box, or only the children's own pixels. See [Target](#target). Since 0.7.27 |
 | `children` | Component[] | | Placeholder components the shimmer is applied over |
 | `properties.isHidden` | [boolean](../variables.md#boolean-coercion)/expression | | Hide component; see [Visibility](../components.md#visibility) |
 
@@ -19,6 +20,54 @@ A skeleton-loading container that sweeps a shimmering gradient across its childr
 | `leftToRight` | Left → right (default) |
 | `rightToLeft` | Right → left |
 | `topToBottom` | Top → bottom |
+
+## Target
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines
+> light the whole box.
+
+`box` (default) sweeps the band across the whole shimmer, the empty space between
+the placeholders included. `content` lights only the children's own pixels: the
+band passes over the placeholder shapes and the space between them stays plain.
+Use `content` when the shimmer lies on a coloured or photo background.
+
+```json
+{
+  "type": "shimmer",
+  "id": "rowSkeleton",
+  "content": {
+    "properties": { "isAnimating": "{{isLoading}}", "target": "content" },
+    "layout": { "leading": 16, "trailing": 16, "top": 16, "height": 48 },
+    "children": [
+      {
+        "type": "view",
+        "id": "rowSkeletonDot",
+        "content": {
+          "layout": { "leading": 0, "top": 0, "width": 48, "height": 48 },
+          "style": { "material": [
+            { "id": "dotFill", "type": "fill", "content": { "solid": "#E5E5EA" } },
+            { "id": "dotCorner", "type": "corner", "content": { "radius": "capsule" } }
+          ] }
+        }
+      },
+      {
+        "type": "view",
+        "id": "rowSkeletonLine",
+        "content": {
+          "layout": { "leading": 64, "top": 17, "width": 160, "height": 14 },
+          "style": { "material": [
+            { "id": "lineFill", "type": "fill", "content": { "solid": "#E5E5EA" } },
+            { "id": "lineCorner", "type": "corner", "content": { "radius": 7 } }
+          ] }
+        }
+      }
+    ]
+  }
+}
+```
+
+The children's pixels are taken when the sweep starts and when the shimmer
+changes size or its variables change (iOS); the web renderer follows them live.
 
 ## How to Use It
 
