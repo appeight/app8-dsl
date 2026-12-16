@@ -160,7 +160,7 @@ notification) to the engine:
 |----------|-----|
 | iOS | `app8.open(link: URL) -> Bool` |
 | Android | planned |
-| Web renderer | `runtime.open(link: string): boolean`; the dev page `/dev/sim?…&link=/items/42` starts with the link |
+| Web renderer | `runtime.open(link: string): boolean` |
 
 It returns `true` when a route matched (also when the link waits, see
 [Links that wait](#links-that-wait)), `false` otherwise. The link may be:
