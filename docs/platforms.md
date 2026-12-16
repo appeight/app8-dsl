@@ -222,6 +222,14 @@ A new DSL feature lands only when both columns are filled (see
 | `routes`, `linkHosts`, `openRoute`, `openURL` into the app, host `open(link:)` (0.7.27) | ✓ (0.7.27) | planned | See [routes.md](routes.md). Earlier engines ignore routes and skip `openRoute` |
 | `interactive.settle` (0.7.27) | ✓ (0.7.27) | planned | See [transitions.md](transitions.md#interactive-dismiss--pop). Earlier engines settle over the rest of the animation |
 | `fill.image` in materials (0.7.27) | ✓ (0.7.27) | planned | See [styles.md](styles.md#image-fill). Earlier engines draw nothing for the layer |
+| Glass `tint` (0.7.27) | ✓ (0.7.27) | planned | See [styles.md](styles.md#glass-tint). Earlier engines draw the glass without the colour |
+| `selectTab` `reselect` (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#select-tab). Earlier engines do nothing on the selected tab |
+| Tab `isHidden` (0.7.27) | ✓ (0.7.27) | planned | See [tab-bar-screen.md](components/tab-bar-screen.md#hidden-tabs). Earlier engines show every tab |
+| `tabTransition` (0.7.27) | ✓ (0.7.27) | planned | See [tab-bar-screen.md](components/tab-bar-screen.md#tab-transition). Earlier engines change tabs at once on iOS; Android keeps its fade through |
+| Pan `onBegan` / `onChanged` / `onEnded` (0.7.27) | ✓ (0.7.27) | planned | See [gestures.md](gestures.md#pan-actions). Earlier engines only write the pan's variables |
+| `screen.sensorHousing` (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#sensor-housing). Earlier engines leave it empty |
+| App `overlay` (0.7.27) | ✓ (0.7.27) | planned | See [navigation.md](navigation.md#app-overlay). Earlier engines leave it out |
+| Anchored popup (`presentation.anchor`, `onFailure`) (0.7.27) | ✓ (0.7.27) | planned | See [transitions.md](transitions.md#anchored-popup). Earlier engines open a centred popup |
 | `app.platforms` floors | planned | planned | DSL 1.1 |
 
 Exact Android chrome numbers (heights, paddings, icon sizes, motion) and their
