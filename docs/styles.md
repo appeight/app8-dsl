@@ -347,9 +347,9 @@ custom background.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `url` | string/expression | | Remote image URL, as an `image` component's `url` |
-| `asset` | string/expression | | Local asset name, as an `image` component's `asset` |
-| `name` | string/expression | | Asset name or URL for an explicit `type`, as an `image` component's `name` |
+| `url` | string | | Remote image URL, as an `image` component's `url` |
+| `asset` | string | | Local asset name, as an `image` component's `asset` |
+| `name` | string | | Asset name or URL for an explicit `type`, as an `image` component's `name` |
 | `type` | string | | `remoteAsset` or `localAsset`, inferred when absent ([image source](components/image.md#image-source)) |
 | `contentMode` | ContentMode | `scaleAspectFill` | How the picture fills the layer: `scaleAspectFill`, `scaleAspectFit`, `scaleToFill`, `center` and the pinned values `top`, `bottom`, `left`, `right`, `topLeft`, `topRight`, `bottomLeft`, `bottomRight` ([values](#contentmode-values)) |
 
@@ -359,6 +359,7 @@ custom background.
   it, one listed before shows through where the picture is transparent or
   does not reach (`scaleAspectFit`).
 - While the picture loads, and when it cannot load, the layer draws nothing.
+- Sources are plain values, not expressions.
 - A fill has one of `solid`, `gradient` and `image`; with several, `solid`
   wins, then `gradient`.
 - Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier

@@ -32,7 +32,7 @@ app) and navigation inside the app (the [`openRoute`](#openroute) action).
 |----------|------|---------|-------------|
 | `path` | string | required | The path pattern, see [Paths](#paths) |
 | `condition` | [boolean](variables.md#boolean-coercion)/expression | | Over app variables (and `route`). False: the route is skipped and the next one is tried, unless `pending` |
-| `pending` | boolean | `false` | With `condition`: when the condition is false, keep the link and open it through this route once the condition becomes true. See [Links that wait](#links-that-wait) |
+| `pending` | boolean | `false` | When the route does not apply now (its `condition` is false, or its `tab` is not on screen), keep the link and open it through this route once it applies. See [Links that wait](#links-that-wait) |
 | `tab` | string | | The `id` of a tab of the tab bar on screen to select |
 | `popToRoot` | boolean | `false` | Pop the stack (of `tab`, or of the screen on top) to its root screen |
 | `push` | Push[] | | Screens to push, in order, on that stack |
@@ -119,10 +119,12 @@ A link can arrive before the app can show it: at launch, before the first
 screen is up, or while the user is not signed in yet.
 
 - A link that arrives before the app has started is kept and opened as soon
-  as the first screen is shown.
-- A route with `"pending": true` and a false `condition` keeps the link. When
-  the condition becomes true (the engine checks it whenever an app variable
-  changes, and when the flow changes), the link opens through that route.
+  as the first screen is shown. Before the app's description has loaded,
+  `open` cannot match it yet and returns `true`.
+- A route with `"pending": true` that does not apply yet (a false `condition`,
+  or a `tab` that is not on screen) keeps the link. When it applies (the engine
+  checks whenever an app variable changes, and when the flow changes), the
+  link opens through that route.
 - Only the newest link waits: a later link that matches a route replaces it,
   whether it opens at once or waits too.
 
