@@ -10,7 +10,7 @@ Layout defines component position and size using dimension properties or explici
     "width": 200,
     "height": 50,
     "leading": 20,
-    "trailing": 20,
+    "trailing": -20,
     "top": 100,
     "bottom": null,
     "ignoresSafeArea": false,
@@ -24,7 +24,7 @@ Layout defines component position and size using dimension properties or explici
 | Field | Description |
 |-------|-------------|
 | `width`, `height` | Dimension shorthand. See [Dimensions](#dimensions). |
-| `leading`, `trailing`, `top`, `bottom` | Edge inset shorthand to parent. See [Position Properties](#position-properties). |
+| `leading`, `trailing`, `top`, `bottom` | Edge shorthand to parent: the constant of an edge constraint, so an inset is negative for `trailing` and `bottom`. See [Position Properties](#position-properties). |
 | `ignoresSafeArea` | When true, `top` is measured from the screen edge instead of the safe area. |
 | `constraints` | Array of explicit constraints. See [Constraints](#constraints). |
 | `contentHuggingPriority` | Per-axis hugging priority (resistance to growing past intrinsic). See [Hugging & Compression Resistance](#hugging--compression-resistance). |
@@ -86,30 +86,33 @@ the phone, read [`screen.width`](variables.md#reserved-screen-size).
 
 ## Position Properties
 
-Position relative to parent view.
+Position relative to the parent view. Each property is the constant of a
+constraint from the component's edge to the same edge of its parent
+(`component.edge = parent.edge + value`), as in [Constraints](#constraints):
 
 | Property | Description |
 |----------|-------------|
-| `leading` | Distance from left edge |
-| `trailing` | Distance from right edge |
-| `top` | Distance from top edge |
-| `bottom` | Distance from bottom edge |
+| `leading` | Offset of the leading edge from the parent's leading edge; positive moves it in |
+| `trailing` | Offset of the trailing edge from the parent's trailing edge; an inset is negative (`-16` keeps it 16 points in) |
+| `top` | Offset of the top edge from the parent's top edge (the safe area's unless `ignoresSafeArea`); positive moves it down |
+| `bottom` | Offset of the bottom edge from the parent's bottom edge; an inset is negative (`-20` keeps it 20 points above) |
 
 > **Note:** For centering, use constraints with `centerX` and `centerY` attributes. See [Constraints](#constraints) section.
 
 ### Horizontal Centering
 
-Set both `leading` and `trailing` to the same value:
+Insets the same on both sides, with the width left to them:
 
 ```json
 {
   "layout": {
     "leading": 20,
-    "trailing": 20,
-    "width": 200
+    "trailing": -20
   }
 }
 ```
+
+A fixed width is centred with a `centerX` constraint instead.
 
 ### Full Width with Margins
 
@@ -117,7 +120,7 @@ Set both `leading` and `trailing` to the same value:
 {
   "layout": {
     "leading": 16,
-    "trailing": 16
+    "trailing": -16
   }
 }
 ```
@@ -128,7 +131,7 @@ Set both `leading` and `trailing` to the same value:
 {
   "layout": {
     "leading": 20,
-    "trailing": 20,
+    "trailing": -20,
     "top": 100,
     "height": 50
   }
@@ -141,8 +144,8 @@ Set both `leading` and `trailing` to the same value:
 {
   "layout": {
     "leading": 20,
-    "trailing": 20,
-    "bottom": 20,
+    "trailing": -20,
+    "bottom": -20,
     "height": 50
   }
 }
@@ -437,7 +440,7 @@ This pins `self.height == safeCard.height @ required`. Combined with content-dri
       { "type": "top", "target": "sibling(titleLabel)", "attribute": "bottom", "constant": 16 }
     ],
     "leading": 20,
-    "trailing": 20
+    "trailing": -20
   }
 }
 ```
@@ -451,7 +454,7 @@ This pins `self.height == safeCard.height @ required`. Combined with content-dri
       { "type": "bottom", "target": "keyboard", "constant": -16 }
     ],
     "leading": 20,
-    "trailing": 20,
+    "trailing": -20,
     "height": 50
   }
 }
@@ -814,7 +817,7 @@ For buttons pinned to the bottom of a screen, prefer [`bottomBar`](navigation.md
 {
   "layout": {
     "leading": 16,
-    "trailing": 16,
+    "trailing": -16,
     "top": 16
   }
 }
@@ -828,7 +831,7 @@ For buttons pinned to the bottom of a screen, prefer [`bottomBar`](navigation.md
     "constraints": [
       { "type": "centerX", "target": "superview" }
     ],
-    "bottom": 40,
+    "bottom": -40,
     "width": 200,
     "height": 50
   }
@@ -846,7 +849,7 @@ For buttons pinned to the bottom of a screen, prefer [`bottomBar`](navigation.md
       "content": {
         "layout": {
           "leading": 20,
-          "trailing": 20,
+          "trailing": -20,
           "top": 100,
           "height": 50
         }
@@ -861,7 +864,7 @@ For buttons pinned to the bottom of a screen, prefer [`bottomBar`](navigation.md
             { "type": "top", "target": "sibling(emailField)", "attribute": "bottom", "constant": 16 }
           ],
           "leading": 20,
-          "trailing": 20,
+          "trailing": -20,
           "height": 50
         }
       }
@@ -874,7 +877,7 @@ For buttons pinned to the bottom of a screen, prefer [`bottomBar`](navigation.md
             { "type": "top", "target": "sibling(passwordField)", "attribute": "bottom", "constant": 24 }
           ],
           "leading": 20,
-          "trailing": 20,
+          "trailing": -20,
           "height": 50
         }
       }
@@ -895,7 +898,7 @@ For buttons pinned to the bottom of a screen, prefer [`bottomBar`](navigation.md
         { "type": "bottom", "target": "keyboard", "constant": -20 }
       ],
       "leading": 20,
-      "trailing": 20,
+      "trailing": -20,
       "height": 50
     }
   }

@@ -571,7 +571,7 @@ Blur and glass effects.
 | Property | Type | Description |
 |----------|------|-------------|
 | `blur` | BlurStyle | Background blur style |
-| `glass` | GlassStyle | Glass effect |
+| `glass` | string | Glass effect: `"normal"` (regular glass) or `"clear"`. `"regular"` is read as `"normal"` since 0.7.27 (iOS drew a plain blur for it before); lint flags it |
 | `container` | boolean | iOS 26 glass only. When `true`, the owning view's content renders *inside* the glass (`UIVisualEffectView.contentView`) so it refracts/morphs with the glass, and the glass is made interactive. Default `false` — glass is a background layer with content layered above it. No effect on blur or below iOS 26. |
 | `blurRadius` | number | Blur of exactly this radius in points (0 to 30), without a tint, instead of a system style. See [Blur Radius](#blur-radius). Since 0.7.26 |
 | `taper` | string | With `blurRadius`: the edge where the blur has gone to nothing: `top`, `bottom`, `leading` or `trailing`. Since 0.7.26 |
