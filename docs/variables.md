@@ -226,6 +226,7 @@ and what reads it updates when the window changes size.
 | `screen.width` | width of the window |
 | `screen.height` | height of the window |
 | `screen.safeArea.top`, `.bottom`, `.left`, `.right` | the window's safe area: what the status bar and the home indicator cover. Navigation bars and tab bars do not count |
+| `screen.sensorHousing.x`, `.y`, `.width`, `.height` | the box of the camera housing at the top of the screen (the Dynamic Island or the notch); zeros without one. See [Sensor housing](#sensor-housing). Since 0.7.27 |
 
 ```json
 "height": "{{ screen.width * 0.6 }}"
@@ -234,6 +235,48 @@ and what reads it updates when the window changes size.
 
 An app variable named `screen` takes its place. Prefer constraints and
 percentages where they express the same layout.
+
+### Sensor housing
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier
+> engines resolve it to nothing.
+
+`screen.sensorHousing` is the box of the camera and sensor housing at the top
+of the screen, in the window's points: the Dynamic Island, or the notch. It is
+all zeros on a screen without one (a home button phone, an iPad) and in a
+window wider than tall. Use it to place something beside or under the housing:
+
+```json
+"layout": { "top": "{{ screen.sensorHousing.y + screen.sensorHousing.height + 8 }}", "centerX": 0 }
+```
+
+It reads in [numbers that follow the screen](#numbers-that-follow-the-screen)
+like the rest of `screen`.
+
+The engine works it out from public facts only: the window's size and its top
+safe area. A known screen takes its row in this table:
+
+| Window (points) | Safe area top | y | width | height |
+|-----------------|---------------|---|-------|--------|
+| 375 × 812 | 50 | 0 | 174 | 37.33 |
+| 390 × 844 | 47 | 0 | 161.33 | 33.67 |
+| 428 × 926 | 47 | 0 | 161.33 | 33.67 |
+| 393 × 852 | 59 | 11.33 | 125 | 36.67 |
+| 430 × 932 | 59 | 11.33 | 125.33 | 36.67 |
+| 402 × 874 | 62 | 14 | 125.33 | 36.67 |
+| 440 × 956 | 62 | 14 | 125.33 | 36.67 |
+| 420 × 912 | 68 | 20 | 125.33 | 36.67 |
+
+Any other window is estimated from its top safe area: under 30 points there
+is no housing; from 30 to 54 a notch 162 points wide, `safe area top − 13`
+tall, at the top; from 55 a Dynamic Island 125.33 × 36.67 points whose top is
+`safe area top − 48`. The housing is centred across the width in every case:
+`x` is `(screen.width − width) / 2`.
+
+Phones that share a window size and safe area are not told apart, so a model
+whose housing differs from the others of its size gets the row above (the
+notch of the first 390 × 844 phones was wider; a later 402 × 874 phone has a
+narrower island). The web renderer uses the simulated device's own housing.
 
 ### Numbers that follow the screen
 
