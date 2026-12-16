@@ -938,9 +938,39 @@ open a place in the app in one move. See [routes.md](routes.md).
 
 ---
 
+## Modal over a modal
+
+A screen shown as a modal (a sheet, a full-screen modal, a popup or a sheet transition) can
+present another modal: a picker sheet over an editor, a confirmation popup over a sheet. The
+new one opens over the one on top and the one under it stays as it is. `dismiss` closes the
+top one only, and the screen under it takes the navigation that follows in the same action
+list. A route closes every modal, as it closes one ([what a route does](routes.md#what-a-route-does)).
+Pushes inside a modal stay in that modal. Before 0.7.27 iOS did not open a modal from a
+modal (nothing happened).
+
+```json
+{
+  "type": "button",
+  "id": "pickDate",
+  "content": {
+    "properties": { "text": "Due date" },
+    "layout": { "leading": 16, "trailing": -16, "height": 44 },
+    "actions": {
+      "tap": {
+        "type": "navigation",
+        "nextScreen": "dueDatePicker",
+        "presentation": "sheet",
+        "detents": ["medium"]
+      }
+    }
+  }
+}
+```
+
 ## Dismissing Modals
 
-Close modal screens (sheet, fullScreen, formSheet, pageSheet).
+Close the modal on top (sheet, fullScreen, formSheet, pageSheet, popup); a modal under it
+stays open.
 
 ```json
 {
