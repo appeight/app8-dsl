@@ -838,6 +838,14 @@ Or by index:
 
 ---
 
+## Links (routes)
+
+`routes` in `app.json` maps paths to tabs, pushed and presented screens, so
+web links, notifications and the [`openRoute`](actions.md#open-route) action
+open a place in the app in one move. See [routes.md](routes.md).
+
+---
+
 ## Dismissing Modals
 
 Close modal screens (sheet, fullScreen, formSheet, pageSheet).

@@ -562,6 +562,23 @@ Open a URL. `url` supports expressions.
 | `url` | string/expression | | URL to open |
 | `urlPresentation` | string | `external` | `external` (system handler), `sheet`, or `fullScreen` (in-app Safari) |
 
+An `http` or `https` URL whose host is in the app's `linkHosts` and whose path
+matches one of its [`routes`](routes.md) opens that route inside the app
+instead (since 0.7.27). Every other URL opens as described above.
+
+### Open Route
+
+Navigate by one of the app's [`routes`](routes.md), as a link to that path
+would.
+
+```json
+{ "type": "openRoute", "path": "/items/{{item.id}}" }
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `path` | string/expression | Path, with an optional query string. A path no route matches does nothing |
+
 ### Request Notification Permission
 
 Ask the user for permission to send notifications (the system prompt), then run

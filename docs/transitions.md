@@ -76,7 +76,8 @@ A `transition` value can be written four ways — identical to the
   "raise": "incoming",            // z-order: "incoming" (default) | "outgoing" — see Layering
 
   "dimming":     { "color": "#000000", "opacity": 0.4, "dismissOnTap": true },  // modal backdrop (optional)
-  "interactive": { "enabled": true, "edge": "trailing", "threshold": 0.3, "velocity": 800 },
+  "interactive": { "enabled": true, "edge": "trailing", "threshold": 0.3, "velocity": 800,
+                   "settle": { "duration": 0.15, "curve": "easeOut" } },   // settle: see Interactive dismiss / pop
 
   "presentation": { /* modal-only: sized popup / sheet container — see below */ }
 }
@@ -454,6 +455,25 @@ card sits exactly under the gesture. On release it settles with a single, monoto
 clean release). A dismiss or pop that a button or a backdrop tap starts is not
 driven by a finger and plays the transition's own `animation`, spring included, as
 the forward transition does. Up to 0.7.25 iOS settled it with the ease-in-out too.
+
+**Settle.** `settle` in `interactive` sets how a finger-driven pop or
+dismiss finishes once the finger lifts, and how a cancelled one returns:
+
+```jsonc
+"interactive": { "enabled": true, "edge": "bottom", "settle": { "duration": 0.15, "curve": "easeOut" } }
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `duration` | number | | Seconds for the rest of the way, whatever is left: a release at 90% and one at 20% both take this long |
+| `curve` | string | `easeInOut` | `linear`, `easeIn`, `easeOut` or `easeInOut`, the [animation](animations.md) curve names |
+| `cubicBezier` | number[4] | | A custom curve, as in an animation. Wins over `curve` |
+
+Without `settle` the release settles as described above: an ease-in-out over
+the rest of the `animation` duration. A `settle` without `duration` keeps that
+time and changes only the curve. `settle` does
+not apply to a pop or dismiss that a button or a backdrop tap starts. Since
+0.7.27; earlier engines ignore it.
 
 **Sized sheets** (the `sheet`/`popup` presets, or any modal with a `presentation`
 block anchored `bottom`/`top`) are driven from the *frame*, so dragging toward the

@@ -219,6 +219,9 @@ A new DSL feature lands only when both columns are filled (see
 | `screen.width`, `screen.height`, `screen.safeArea`; `width` and `height` expressions on every component; numbers that follow the screen (0.7.26) | ✓ (0.7.26) | planned | See [variables.md](variables.md#reserved-screen-size) |
 | Picker `showsCheckmark`, selected option's `icon` on the closed button (0.7.26) | ✓ (0.7.26) | planned | See [picker.md](components/picker.md#option-icons) |
 | App `background` behind every screen (0.7.26) | ✓ (0.7.26) | planned | See [navigation.md](navigation.md#app-background). Earlier engines leave it out |
+| `routes`, `linkHosts`, `openRoute`, `openURL` into the app, host `open(link:)` (0.7.27) | ✓ (0.7.27) | planned | See [routes.md](routes.md). Earlier engines ignore routes and skip `openRoute` |
+| `interactive.settle` (0.7.27) | ✓ (0.7.27) | planned | See [transitions.md](transitions.md#interactive-dismiss--pop). Earlier engines settle over the rest of the animation |
+| `fill.image` in materials (0.7.27) | ✓ (0.7.27) | planned | See [styles.md](styles.md#image-fill). Earlier engines draw nothing for the layer |
 | `app.platforms` floors | planned | planned | DSL 1.1 |
 
 Exact Android chrome numbers (heights, paddings, icon sizes, motion) and their

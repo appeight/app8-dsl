@@ -297,7 +297,7 @@ evaluates to one, like the color fields above:
 
 ## Fill
 
-Background fill - solid color or gradient.
+Background fill - solid color, gradient or image.
 
 ### Solid Fill
 
@@ -331,6 +331,39 @@ Background fill - solid color or gradient.
 | `end` | Vertex | End point and color |
 | `middlePoints` | MiddlePoint[] | Optional intermediate colors |
 
+### Image Fill
+
+A picture as a fill layer: a paper texture behind a screen, a photo behind a
+section card. It works wherever a material does: on views, in section cards,
+in the [app background](navigation.md#app-background) and in bars with a
+custom background.
+
+<!-- @dsl-skip: fill fragment -->
+```json
+{
+  "image": { "asset": "paper", "contentMode": "scaleAspectFill" }
+}
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `url` | string/expression | | Remote image URL, as an `image` component's `url` |
+| `asset` | string/expression | | Local asset name, as an `image` component's `asset` |
+| `name` | string/expression | | Asset name or URL for an explicit `type`, as an `image` component's `name` |
+| `type` | string | | `remoteAsset` or `localAsset`, inferred when absent ([image source](components/image.md#image-source)) |
+| `contentMode` | ContentMode | `scaleAspectFill` | How the picture fills the layer: `scaleAspectFill`, `scaleAspectFit`, `scaleToFill`, `center` and the pinned values `top`, `bottom`, `left`, `right`, `topLeft`, `topRight`, `bottomLeft`, `bottomRight` ([values](#contentmode-values)) |
+
+- The picture is clipped to the layer's shape: the material's `corner` rounds
+  it like a solid fill.
+- Layers stack as usual: a solid or gradient fill listed after the image tints
+  it, one listed before shows through where the picture is transparent or
+  does not reach (`scaleAspectFit`).
+- While the picture loads, and when it cannot load, the layer draws nothing.
+- A fill has one of `solid`, `gradient` and `image`; with several, `solid`
+  wins, then `gradient`.
+- Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier
+  engines draw nothing for the layer.
+
 ---
 
 ## Material
@@ -360,7 +393,7 @@ The per-style sections below show only the layer `content` shape — wrap each a
 
 ### Layer Types
 
-- `fill` - Background fill
+- `fill` - Background fill: solid, gradient or [image](#image-fill)
 - `corner` - Corner radius
 - `outline` - Border/stroke
 - `shadow` - Drop shadow

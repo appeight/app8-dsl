@@ -160,6 +160,51 @@ Modules usually need data the engine does not have (an auth token, an upload end
 
 ---
 
+## Links
+
+An app with [`routes`](routes.md) opens links into its own screens. The host
+receives the link (a universal link, its URL scheme, a notification) and hands
+it to the engine, which matches it against the routes:
+
+| Platform | Call |
+|----------|------|
+| iOS | `let opened = app8.open(link: url)` |
+| Android | planned |
+| Web | `runtime.open(link)` |
+
+The result is `true` when a route matched. A link handed over before the app
+has started is kept and opened with the first screen. Links that the app's own
+buttons open (`openRoute`, an `openURL` to one of its `linkHosts`) need no host
+work. See [what a link may do](routes.md#what-a-link-may-do).
+
+### A host that shows several apps
+
+A host app that loads several App8 apps owns the URL scheme and the web links
+itself. It passes the app's own link as a query parameter:
+
+```
+host://open?app=<app id>&link=<percent-encoded path or URL>
+```
+
+For example `host://open?app=tasks&link=%2Fitems%2F42`. The host reads `app`,
+loads and starts that app, then calls `open(link:)` with the decoded `link`.
+Routes then work as in an app of its own; the app's `linkHosts` and routes are
+unchanged.
+
+```swift
+func handle(_ url: URL) async {
+    let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+    guard let appId = query.first(where: { $0.name == "app" })?.value else { return }
+    let app8 = try await showApp(appId)          // the host's own loading
+    if let link = query.first(where: { $0.name == "link" })?.value,
+       let target = URL(string: link) {
+        app8.open(link: target)
+    }
+}
+```
+
+---
+
 ## Photos
 
 The [`capturePhoto`](photos.md) action uses the system camera and photo library. On
@@ -219,4 +264,5 @@ The host owns the active locale. `getTranslations()` supplies the bundle once at
 - [prefabs.md](prefabs.md) — feature packages and the native modules they require
 - [analytics.md](analytics.md) — analytics events and handler wiring
 - [localization.md](localization.md) — translation bundle and locale resolution
+- [routes.md](routes.md) — links into the app
 - [variables.md](variables.md) — `source` bindings and datasource-backed variables
