@@ -13,12 +13,14 @@ Single-line text input.
 | `properties.textContentType` | TextContentType | | Autofill hint |
 | `properties.returnKeyType` | ReturnKeyType | `default` | Return key label |
 | `properties.isSecure` | boolean | false | Password field |
-| `properties.isEnabled` | boolean | true | Whether the field is editable |
+| `properties.isEnabled` | boolean/expression | true | Whether the field takes changes; see [Disabled while focused](#disabled-while-focused) |
 | `properties.autocapitalization` | Autocap | `sentences` | Auto-capitalization |
 | `properties.autocorrection` | boolean | true | Auto-correction |
-| `properties.maxLength` | number | | Max character count |
-| `properties.inputMask` | string | | Regex pattern the input must match to be accepted |
-| `properties.allowedCharacters` | string | | Regex pattern; characters outside it are rejected |
+| `properties.maxLength` | number | | Max character count; a change that would go over is refused |
+| `properties.advanceWhenFull` | boolean | false | With `maxLength`: the next field takes the focus once the text is full |
+| `properties.inputMask` | string | | Digit mask: `#` takes one digit, every other character is written as is (`"(###) ###-####"`). See [Input rules](#input-rules) |
+| `properties.characters` | string | | The characters that may be typed or pasted, as a regex character class (`"0-9"`, `"[A-Z ]"`); others are left out |
+| `properties.allowedCharacters` | string | | Regex pattern matched against each insertion (typed character or pasted text); an insertion with no match is refused. Prefer `characters` |
 | `properties.clearButtonMode` | ClearButtonMode | `never` | When the clear (✕) button shows |
 | `properties.isHidden` | [boolean](../variables.md#boolean-coercion)/expression | | Hide component; see [Visibility](../components.md#visibility) |
 
@@ -109,6 +111,80 @@ Single-line text input.
 |---------|------|
 | `focus` | Field gains focus |
 | `blur` | Field loses focus |
+
+## Actions
+
+| Trigger | When |
+|---------|------|
+| `onTextChange` | Each change; `$value` holds the new text |
+| `onSubmit` | Return on the keyboard |
+| `tap` | Return on the keyboard, after `onSubmit` (not a tap on the field) |
+
+On Return the text is written into `bindVariable` first, then `onSubmit` runs, then the
+field's `tap` actions, then the keyboard closes unless one of the actions moved the focus
+(`focusNext`, `focus`). `tap` on Return is kept for apps written before `onSubmit` (0.7.27);
+new screens use `onSubmit`.
+
+```json
+{
+  "type": "textField",
+  "id": "taskTitle",
+  "content": {
+    "properties": {
+      "placeholder": "New task",
+      "bindVariable": "newTask",
+      "returnKeyType": "done"
+    },
+    "layout": { "leading": 16, "trailing": -16, "height": 44 },
+    "actions": {
+      "onSubmit": [
+        { "type": "appendToArray", "variableName": "tasks", "value": "{{newTask}}" },
+        { "type": "updateVariable", "variableName": "newTask", "value": "" }
+      ]
+    }
+  }
+}
+```
+
+## Input rules
+
+- `characters` is a regex character class, written bare (`"0-9A-F"`) or in brackets
+  (`"[0-9A-F]"`). Each typed or pasted character outside it is left out; a paste of
+  `"12-34"` into a field with `"0-9"` gives `"1234"`. An invalid class is ignored.
+- `inputMask` is a digit mask, not a pattern: each `#` takes the next digit, the other
+  characters are written in between, and characters that are not digits are dropped. The
+  variable holds the formatted text (`"(555) 123-4567"`). Typing stops at the mask's end.
+- `maxLength` refuses a change that would make the text longer. With `"advanceWhenFull": true`
+  the next field on the screen takes the focus once the text reaches `maxLength`, as
+  one-time-code boxes do. Engines before 0.7.27 moved the focus for every field with a
+  `maxLength`; a code field that relied on it sets `advanceWhenFull`.
+- `allowedCharacters` (older) matches its regex against the whole insertion, so a list of
+  characters written as text (`"0123456789"`) matches nothing typed one by one. Use
+  `characters` instead.
+
+```json
+{
+  "type": "textField",
+  "id": "codeBox1",
+  "content": {
+    "properties": {
+      "bindVariable": "code1",
+      "keyboardType": "numberPad",
+      "textContentType": "oneTimeCode",
+      "maxLength": 1,
+      "characters": "0-9",
+      "advanceWhenFull": true
+    },
+    "layout": { "width": 44, "height": 52 }
+  }
+}
+```
+
+## Disabled while focused
+
+`isEnabled` takes a boolean or an expression and follows it. When it turns false on the
+field that has the focus, the field keeps the focus and the keyboard and refuses every change;
+it takes the disabled look once it loses the focus. Before 0.7.27, iOS closed the keyboard.
 
 ## Example
 

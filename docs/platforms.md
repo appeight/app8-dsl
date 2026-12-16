@@ -240,6 +240,8 @@ A new DSL feature lands only when both columns are filled (see
 | Text style and span `kerning: none` (0.7.27) | ✓ (0.7.27) | planned | See [styles.md](styles.md#kerning). Earlier engines kern the text |
 | `groupRows(list, key)` (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#grouprows) |
 | Live constraint constants (0.7.27) | ✓ (0.7.27) | planned | See [layout.md](layout.md#live-constants). Earlier engines drop a constraint whose constant reads more than `screen` |
+| Text field `characters`, `advanceWhenFull`, `onSubmit`, `isEnabled` as an expression (0.7.27) | ✓ (0.7.27) | planned | See [text-field.md](components/text-field.md#input-rules). `maxLength` alone no longer moves the focus; earlier engines ignore the new keys |
+| Input fixes: `onEvent` action lists, `focus` by an id unique on the screen, bound text written before actions, `dismissKeyboardOnTap: false`, short material layers, names not given show nothing (0.7.27) | ✓ (0.7.27) | planned | See [releases/0.7.27.md](../releases/0.7.27.md) |
 | `app.platforms` floors | planned | planned | DSL 1.1 |
 
 Exact Android chrome numbers (heights, paddings, icon sizes, motion) and their
@@ -318,7 +320,7 @@ system owns follows the platform:
 |---|---|---|
 | Keyboard | `keyboardType` → `UIKeyboardType` | `keyboardType` → IME keyboard type (`numberPad` → number, `decimalPad` → decimal, `URL`/`webSearch` → URI, `phonePad` → phone, `emailAddress` → email) |
 | Return key | `returnKeyType` | IME action (`next`, `done`, `go`/`join`/`route`/`continue` → go, `search`/`google`/`yahoo` → search, `send`) |
-| Return pressed | `tap` actions, then the field resigns | Same; focus stays wherever the actions moved it |
+| Return pressed | The text is written, `onSubmit` then `tap` actions, then the field resigns | Same; focus stays wherever the actions moved it |
 | Autofill | `textContentType` | Android autofill content types (`username`, `password`, `newPassword`, `oneTimeCode` → SMS OTP, names, address, card, birth date) |
 | Secure entry | Dots | Dots (password transformation) |
 | Clear button | `clearButtonMode` | Same modes, drawn like the iOS button |

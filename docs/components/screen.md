@@ -16,7 +16,7 @@ Top-level container for a screen.
 | `additionalSafeAreaInsets` | EdgeInsets | Extra safe area insets applied to the screen — see [layout.md](../layout.md#additional-safe-area-insets-screen-level) |
 | `hidesTabBar` | boolean | Hide the tab bar when this screen is pushed |
 | `swipeBackEnabled` | boolean | Allow the interactive swipe-back (edge-pan pop) gesture while this screen is on top (default `true`). Set `false` for a forward-only screen — see [navigation.md — Disabling swipe-back](../navigation.md#disabling-swipe-back) |
-| `dismissKeyboardOnTap` | boolean | Dismiss keyboard when tapping outside inputs (default `true`) |
+| `dismissKeyboardOnTap` | boolean | Dismiss keyboard when tapping outside inputs (default `true`). `false` keeps the keyboard up on a tap outside the fields (iOS before 0.7.27 closed it all the same) |
 | `userInterfaceStyle` | string | `"light"` or `"dark"`: this screen's appearance, whatever the app's. Absent: the screen follows the app. See [Light and dark](#light-and-dark) below. Since 0.7.10 |
 
 ## Navigation Bar

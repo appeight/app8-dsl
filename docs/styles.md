@@ -44,6 +44,31 @@ The short form (no `"type"`) is preferred for pointers. `"type"` may still be in
 
 When `content` is absent, the engine treats the entity as a pointer and resolves it by `id` from the shared styles.
 
+### Short material layers
+
+In a `material` list, a layer may also be written with its type as its only key, without
+`id`, `type` or `content`: `{ "fill": { "solid": "#F5F5F5" } }` is the same layer as
+`{ "id": "…", "type": "fill", "content": { "solid": "#F5F5F5" } }`. This works for `fill`,
+`outline`, `shadow`, `corner` and `visualEffect`, in base styles and states. Engines before
+0.7.27 drew nothing for such a layer.
+
+```json
+{
+  "type": "view",
+  "id": "noteCard",
+  "content": {
+    "style": {
+      "material": [
+        { "fill": { "solid": "#F5F5F5" } },
+        { "corner": { "radius": 12 } },
+        { "outline": { "lineWidth": 1, "fill": { "solid": "#D1D1D6" } } }
+      ]
+    },
+    "layout": { "leading": 16, "trailing": -16, "height": 80 }
+  }
+}
+```
+
 ### Required Fields
 
 | Field | Required | Description |

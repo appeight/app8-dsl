@@ -488,7 +488,13 @@ See [states.md](states.md) for state definitions.
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `target` | string | Component ID to focus |
+| `target` | string | The id of a text field or text view on the same screen, or a path of ids (`"card.email"`) when the id is used more than once |
+
+The id is looked up on the whole screen, not only under the component whose action runs: a
+button outside the field's container can focus it. A path names the field's containers
+from any of them down, or from the screen. When no field or more than one field matches, the
+action does nothing (the engines log it). Before 0.7.27, iOS looked up an id only among the
+children of the acting component.
 
 ### Focus Next
 
@@ -980,6 +986,23 @@ Screen lifecycle and timer events.
     {
       "event": "eventType",
       "action": { }
+    }
+  ]
+}
+```
+
+`action` is one action or a list of actions run in order, as on every trigger. Engines before
+0.7.27 dropped an `onEvent` whose `action` was a list on iOS, without a message.
+
+```json
+{
+  "onEvent": [
+    {
+      "event": "appear",
+      "action": [
+        { "type": "updateVariable", "variableName": "isLoading", "value": true },
+        { "type": "executeFunction", "function": "loadData" }
+      ]
     }
   ]
 }

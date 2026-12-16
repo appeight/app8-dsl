@@ -915,6 +915,11 @@ Parameters are available as regular variables:
 "hidden": "{{!showHeader}}"
 ```
 
+A label whose text reads a name that is not defined anywhere, such as a parameter the
+`navigation` action did not pass, shows nothing in its place: `"Due {{dueDate}}"` reads
+`Due `. Other errors in the expression (a syntax error) still show the text as written.
+Before 0.7.27 the label showed the raw `{{dueDate}}`.
+
 ---
 
 ## Variable Binding
@@ -948,6 +953,11 @@ The variable must be declared at the screen level:
 ```
 
 Any label that references `{{email}}` updates live as the user types.
+
+A text field or text view writes its text into the variable 50 ms after the last
+keystroke, and at once before any action runs (a tap on a button, Return, `onSubmit`) and
+when it loses focus: an action always reads what is in the field. Before 0.7.27, iOS wrote
+it only after the 50 ms, and an action run within them read the text as it was before.
 
 ### Map Output Bindings
 
