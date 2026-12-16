@@ -380,8 +380,9 @@ match key, or an `index` out of range, makes the action a no-op.
 ### Array action rules
 
 These rules hold for `appendToArray`, `insertArrayItem`, `upsertArrayItem`,
-`removeArrayItem` and `incrementArrayItem`:
+`removeArrayItem`, `incrementArrayItem` and `patchArrayItem`:
 
+- On a [query variable](operations.md#changing-items) they change the array in its `data`.
 - A variable whose value is `null` (or not set yet) counts as an empty array.
 - `matchBy` keys compare the same way in every array action: equal strings, equal
   numbers or equal booleans match.

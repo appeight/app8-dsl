@@ -212,6 +212,13 @@ A new DSL feature lands only when both columns are filled (see
 | Inline symbols in `label` text (`spans` with `symbol`, `at`, `scale`, `weight`) (0.7.20) | ✓ (0.7.20) | ✓ (0.7.20) | iOS: `NSTextAttachment` with the SF Symbol at `scale ×` the font's point size, centred on the cap height. Android: the mapped Material Symbol drawn as a glyph of the bundled symbol font in the text, em `1.2 × scale ×` the font size. Web renderer: an inline SVG (SF Symbol outline in iOS mockups, Material Symbol in Android ones). See [label.md](components/label.md#inline-symbols) |
 | Wrapping `stackView` (`wrap`, `lineSpacing`, `lineAlignment` on a horizontal stack) (0.7.25) | ✓ (0.7.25) | ✓ (0.7.25) | See [stack-view.md](components/stack-view.md#wrapping). Earlier engines ignore the three properties and keep one row |
 | `flow` collection layout (`itemSpacing`, `lineSpacing`, `lineAlignment`, self-sizing items that wrap) (0.7.25) | ✓ (0.7.25) | ✓ (0.7.25) | See [collections.md](collections.md#flow). Earlier engines drop the unknown type and draw a vertical list |
+| `app.operations`, `query` variables, `runOperation`, `reloadQuery`, `loadMore`, `patchArrayItem` (0.7.26) | ✓ (0.7.26) | planned | See [operations.md](operations.md). Earlier engines leave a query variable empty and skip the actions |
+| Collection `query`, `loadingState` / `errorState` shown by the query, `pagination.screens`, `changes` (0.7.26) | ✓ (0.7.26) | planned | See [collections.md](collections.md#animated-changes). Earlier engines replace the rows without animation |
+| Sections: `background`, `groupBy` in `sectionDefinitions`, `itemWidth: "auto"` and `"fill"` in section layouts (0.7.26) | ✓ (0.7.26) | planned | See [collections.md](collections.md#section-backgrounds) |
+| `edgeFade`, `visualEffect.blurRadius` and `taper`, `corner.corners`, `symbolWeight` (0.7.26) | ✓ (0.7.26) | planned | See [styles.md](styles.md#edge-fade) |
+| `screen.width`, `screen.height`, `screen.safeArea`; `width` and `height` expressions on every component; numbers that follow the screen (0.7.26) | ✓ (0.7.26) | planned | See [variables.md](variables.md#reserved-screen-size) |
+| Picker `showsCheckmark`, selected option's `icon` on the closed button (0.7.26) | ✓ (0.7.26) | planned | See [picker.md](components/picker.md#option-icons) |
+| App `background` behind every screen (0.7.26) | ✓ (0.7.26) | planned | See [navigation.md](navigation.md#app-background). Earlier engines leave it out |
 | `app.platforms` floors | planned | planned | DSL 1.1 |
 
 Exact Android chrome numbers (heights, paddings, icon sizes, motion) and their

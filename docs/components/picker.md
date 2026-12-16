@@ -12,6 +12,7 @@ A single-choice selector. Renders as a tap-to-open menu (`UIMenu`) or an inline 
 | `properties.bindKey` | string/expression | | With an `object` variable in `bindVariable`: the key the selection is written under, e.g. `"{{item.handle}}"`. One map holds a choice per item |
 | `properties.displayMode` | DisplayMode | `menu` | `menu` or `segmented` |
 | `properties.placeholder` | string | | Text shown in `menu` mode when nothing is selected |
+| `properties.showsCheckmark` | boolean | `true` | `menu` mode: marks the selected option in the open menu. `false` leaves the mark out. Since 0.7.26 |
 | `properties.isEnabled` | [boolean](../variables.md#boolean-coercion)/expression | `true` | Whether the picker accepts input |
 | `properties.isHidden` | [boolean](../variables.md#boolean-coercion)/expression | | Hide component; see [Visibility](../components.md#visibility) |
 
@@ -45,6 +46,26 @@ selected option. The choice is written back on selection.
 
 The button hugs its content: label width plus `indicatorSpacing` plus the
 symbol. Leading-aligned in its frame.
+
+### Option Icons
+
+In the open menu an option's `icon` stands before its label. Since 0.7.26 the
+selected option's `icon` also takes the place of the indicator on the closed
+button, in the indicator's size and color. An empty `indicator` (`""`) shows
+neither. Up to 0.7.25 the button always shows `indicator`.
+
+```json
+{
+  "properties": {
+    "options": [
+      { "value": "newest", "label": "Newest", "icon": "arrow.down.circle.fill" },
+      { "value": "popular", "label": "Most popular", "icon": "star.fill" }
+    ],
+    "bindVariable": "sortOrder",
+    "showsCheckmark": false
+  }
+}
+```
 
 ## Style: PickerStyle
 

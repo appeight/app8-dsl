@@ -167,9 +167,9 @@ scrolls when the chips are wider than the screen.
 - The height is `itemHeight` (or `"fill"`), as for any horizontal collection (100 without it).
 - `itemSpacing`, `contentInsets`, `pagingStyle: "continuous"` and
   `currentPageVariable` work as usual.
-- It applies to a collection whose own `layout` is horizontal. Horizontal
-  sections in `sectionLayouts` keep their fixed item size (`"auto"` there is the
-  default 120).
+- It works for a collection whose own `layout` is horizontal and, since 0.7.26,
+  for horizontal sections in `defaultSectionLayout` and `sectionLayouts`. Up to
+  0.7.25 `"auto"` in a section is the default width, 120.
 
 ```json
 {
@@ -444,6 +444,44 @@ Use `defaultSectionLayout` or `sectionLayouts` inside `properties` to give each 
 | `defaultSectionLayout` | Layout | Fallback layout applied to all sections (overridden per-section by `sectionLayouts`) |
 | `sectionLayouts` | object | Per-section layout overrides keyed by `groupBy` value or `SectionDefinition.key` |
 
+### Section Backgrounds
+
+> Since 0.7.26 on iOS and the web renderer; Android is planned. Earlier engines
+> draw the items without the card.
+
+A section layout with `background` draws one card behind all items of the
+section, as in a grouped settings list. The card scrolls with the items and
+grows and shrinks with them. The section header stays above the card.
+
+```json
+{
+  "properties": {
+    "data": "{{events}}",
+    "groupBy": "item.month",
+    "defaultSectionLayout": {
+      "type": "vertical",
+      "contentInsets": { "left": 36, "right": 36, "top": 16, "bottom": 16 },
+      "background": {
+        "style": {
+          "material": [
+            { "fill": { "solid": "#F2F2F7" } },
+            { "corner": { "radius": 20, "curve": "continuous" } }
+          ]
+        },
+        "padding": { "top": 16, "left": 16, "bottom": 16, "right": 16 }
+      }
+    }
+  }
+}
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `background.style` | ViewStyle | Look of the card: `material` and `alpha`, as on a `view` |
+| `background.padding` | EdgeInsets | How far the card reaches beyond the items on each side. Leave room for it in the section's `contentInsets` |
+
+A section with no items draws no card.
+
 ---
 
 ## Style
@@ -641,16 +679,99 @@ Each entry in `sectionDefinitions`:
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `key` | string | Unique section key (used to match `sectionLayouts` and `sectionHeaders`) |
+| `key` | string | Unique section key (used to match `sectionLayouts` and `sectionHeaders`). Since 0.7.26 it may be an expression, such as `"items-{{tab}}"` |
 | `data` | expression | Variable expression for this section's data. The section rebuilds when any variable the expression reads changes, e.g. both `allProducts` and `wishlist` in `{{filter(allProducts, wishlist.includes(item.handle))}}`, and items leave the list when the array shrinks |
 | `templateName` | string | Name of the registered template to use for items in this section |
 | `templateKey` | string | Item property path for heterogeneous templates within this section |
+| `groupBy` | string | Since 0.7.26. Splits this definition into one section for each value, e.g. `"item.month"`. See below |
+
+### Groups inside a Definition
+
+> Since 0.7.26 on iOS and the web renderer; Android is planned. Earlier engines
+> keep the definition as one section.
+
+A definition with `groupBy` becomes several sections, one for each value, in
+the order in which the values first appear. Use it for a list with fixed parts
+above grouped rows:
+
+```json
+{
+  "properties": {
+    "sectionDefinitions": [
+      { "key": "summary", "data": "{{[totals]}}", "templateName": "summaryRow" },
+      { "key": "months", "data": "{{events}}", "templateName": "eventRow", "groupBy": "item.month" }
+    ]
+  }
+}
+```
+
+- In a header, `section.key` is the group's value.
+- `sectionHeaders` and `sectionLayouts` are looked up by the group's value first,
+  then by the definition's `key`. Then the default header or layout applies. So
+  `"sectionLayouts": { "months": … }` sets the layout of every month.
+
+### Empty Sections
+
+A section with no items and no header takes no space: its `contentInsets` do not
+count either.
+
+---
+
+## Animated Changes
+
+> Since 0.7.26 on iOS and the web renderer. Android: planned. Older engines show the new
+> state without animation.
+
+With `changes`, a change of the data animates: each item keeps its cell, so rows enter,
+leave and move to their new place.
+
+```json
+{ "properties": { "data": "{{tasks}}", "changes": { "itemId": "id" } } }
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `itemId` | string | `"id"` | Item key that identifies an item. Items without it are identified by their position |
+| `position` | expression | | A number: where the shown content sits among its siblings, usually the index of the selected tab |
+| `duration` | number | `0.3` | Seconds |
+
+A list with tabs in its scrolling content gives the tab's section a key that depends on the
+tab. Selecting another tab then replaces that section, and the sections around it stay.
+With `position`, the old section leaves and the new one enters sideways: from the trailing
+edge when `position` grew, from the leading edge when it became smaller. Only a section
+replaced by one with another key slides; rows that change inside a section with the same key
+enter and leave in place.
+
+```json
+{
+  "properties": {
+    "changes": { "itemId": "id", "position": "{{tab == 'open' ? 0 : 1}}" },
+    "sectionDefinitions": [
+      { "key": "tabs", "data": "{{tabs}}", "templateName": "tab" },
+      { "key": "tasks-{{tab}}", "data": "{{tab == 'open' ? open.data : done.data}}", "templateName": "task" }
+    ],
+    "sectionLayouts": {
+      "tabs": { "type": "horizontal", "itemHeight": 35 },
+      "tasks-open": { "type": "vertical" },
+      "tasks-done": { "type": "vertical" }
+    }
+  }
+}
+```
+
+The first items appear without animation, as does every change when the user has asked the
+system for less motion, and a change that puts the kept sections in another order.
 
 ---
 
 ## Empty / Loading / Error States
 
 Provide component trees to display when the collection is empty, loading, or in an error state.
+The state view replaces the list and is laid out in the collection's frame.
+
+`emptyState` shows when `data` is an empty array. `loadingState` and `errorState` need to
+know how the call went, so they show for a collection of a
+[query](operations.md#queries-in-collections).
 
 ```json
 {
@@ -804,6 +925,8 @@ The value written is the vertical (or horizontal) content offset in points, adju
 
 ### Pull to Refresh
 
+A list of a [query](operations.md#queries-in-collections) reloads it and needs no action.
+
 ```json
 {
   "properties": {
@@ -817,13 +940,15 @@ The value written is the vertical (or horizontal) content offset in points, adju
 
 ### Pagination
 
-Trigger a load-more action when the user scrolls within `threshold` items of the end.
+Load more when the user scrolls near the end. A list of a
+[query](operations.md#queries-in-collections) loads its next page; `onLoadMore` runs as
+well, or alone for a list of `data`.
 
 ```json
 {
   "properties": {
     "pagination": {
-      "threshold": 5
+      "screens": 1
     }
   },
   "actions": {
@@ -834,7 +959,9 @@ Trigger a load-more action when the user scrolls within `threshold` items of the
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `threshold` | number | `5` | Number of items from the end that triggers `onLoadMore` |
+| `screens` | number | | How near the end loading starts, in heights of the collection: `1` is one screen before the end. Since 0.7.26 |
+| `threshold` | number | `5` | The older measure, used without `screens`: items from the end, counted as 44 pt each |
+| `enabled` | boolean | `true` | `false` turns loading more off. Up to 0.7.25 the iOS engine loaded more only with an explicit `true` |
 
 ---
 

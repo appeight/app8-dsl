@@ -21,6 +21,7 @@ Variables hold dynamic data. Expressions evaluate to values at runtime.
 | `type` | VariableType | Yes | Data type |
 | `initialValue` | any | No | Initial value |
 | `computed` | string | No | Expression for computed variables |
+| `query` | object | No | Live result of an [operation](operations.md#queries), with its loading and error status |
 | `source` | string | No | Datasource path to load value from (e.g. `"datasources/listings"`) |
 | `schema` | string | No | Datasource path documenting the expected object shape for nav params |
 | `preview` | VariablePreview | No | Sample value used only during standalone `renderScreen()` — never in production flows |
@@ -211,6 +212,72 @@ without hard-coding pixel sizes. Notes:
 - Geometry-driven expressions re-resolve on variable changes and, for layout
   `width`/`height`, on resize. Other geometry-dependent properties update on the
   next variable change.
+
+### Reserved `screen` size
+
+> Since 0.7.26 on iOS and the web renderer; Android is planned. Earlier engines
+> resolve it to nothing.
+
+`screen` holds the size of the app's window in points. It can be read anywhere,
+and what reads it updates when the window changes size.
+
+| Reference | Value |
+|-----------|-------|
+| `screen.width` | width of the window |
+| `screen.height` | height of the window |
+| `screen.safeArea.top`, `.bottom`, `.left`, `.right` | the window's safe area: what the status bar and the home indicator cover. Navigation bars and tab bars do not count |
+
+```json
+"height": "{{ screen.width * 0.6 }}"
+"width": "{{ screen.width < 380 ? 140 : 160 }}"
+```
+
+An app variable named `screen` takes its place. Prefer constraints and
+percentages where they express the same layout.
+
+### Numbers that follow the screen
+
+> Since 0.7.26 on iOS and the web renderer; Android is planned. Earlier engines
+> drop the number.
+
+Layout and style properties that are plain numbers also take an expression when
+it reads nothing but `screen`. This suits an app that uses tighter spacing or
+smaller text on small phones:
+
+```json
+"constraints": [
+  { "type": "top", "target": "superview", "constant": "{{ screen.height < 700 ? 16 : 24 }}" }
+]
+```
+
+To scale a whole app, compute one app variable from `screen` and use it in these
+numbers:
+
+```json
+"variables": {
+  "unit": { "type": "number", "computed": "{{ screen.height < 700 ? 0.85 : 1 }}" }
+}
+```
+
+```json
+"contentInsets": { "top": "{{ 20 * unit }}", "left": "{{ 16 * unit }}" }
+```
+
+It works in screens, components and styles, for these properties. The engine finds them by
+name, in every object of a screen, component or style, wherever the object sits:
+
+| Group | Properties |
+|-------|------------|
+| Position | `leading`, `trailing`, `top`, `bottom`, `left`, `right`, `constant`, `inset`, `separatorInset`, `length` |
+| Spacing | `spacing`, `itemSpacing`, `lineSpacing`, `indicatorSpacing` |
+| Sizes | `itemWidth`, `itemHeight`, `estimatedItemWidth`, `estimatedItemHeight`, `estimatedWidth`, `estimatedHeight`, `size`, `indicatorSize`, `lineWidth`, `columns` |
+| Text | `fontSize`, `symbolFontSize`, `lineHeight`, `letterSpacing`, `numberOfLines` |
+| Shape | `radius`, `cornerRadius`, `blurRadius` |
+
+The engine works these numbers out when it loads the document, so an expression
+here cannot read other variables, `item` or `view`. On iOS an open screen keeps
+its numbers when the window changes size. `width` and `height` take any
+expression and follow it live.
 
 ---
 

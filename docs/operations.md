@@ -1,0 +1,232 @@
+# Operations and Queries
+
+An **operation** is one API call, described once for the whole app: its URL, its
+inputs, its result and how it pages. A **query** is a variable that holds the live
+result of an operation, with its loading and error status. A collection pointed at a
+query shows loading, empty and error states, refreshes and loads more by itself.
+
+> Since 0.7.26 on iOS and the web renderer. Android: planned. An older engine ignores
+> `operations` and `query` (the variable stays empty) and skips the actions on this page.
+
+Use [`request`](actions.md#request) for a one-off call written where it is used. Use an
+operation when more than one place makes the call, when a list pages, or when a screen
+shows the call's status.
+
+## Defining operations
+
+Operations are a map under `app.operations` in `app.json`.
+
+```json
+{
+  "app": {
+    "variables": { "apiBase": { "type": "string", "initialValue": "https://api.example.com/v1" } },
+    "operations": {
+      "listMembers": {
+        "method": "POST",
+        "url": "{{apiBase}}/members/list",
+        "body": { "team": "{{params.team}}", "limit": "{{page.size}}", "cursor": "{{page.cursor}}" },
+        "result": "{{response.body.items}}",
+        "paging": { "size": 20, "next": "{{response.body.cursor}}" },
+        "itemId": "id"
+      },
+      "setMemberMuted": {
+        "method": "POST",
+        "url": "{{apiBase}}/members/mute",
+        "body": { "id": "{{params.id}}", "muted": "{{params.muted}}" }
+      }
+    }
+  }
+}
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `method` | string | `"GET"` | `GET`, `POST`, `PUT`, `PATCH` or `DELETE` |
+| `url` | string/expression | | Absolute `https://` or `http://` URL |
+| `headers` | object | | Header names and values. Values accept expressions |
+| `body` | any | | JSON body. Expressions resolve at any depth. Not sent with `GET` |
+| `result` | expression | `"{{response.body}}"` | The part of the response that is the result. For a paged operation: the array of one page |
+| `paging` | object | | Makes the operation paged, see [Paging](#paging) |
+| `itemId` | string | `"id"` | Key that identifies an item of an array result. An item already in the list is not added again by a later page |
+
+Expressions in an operation read these names and the app's variables, never a screen's
+variables, so a call means the same wherever it is used:
+
+| Name | Description |
+|------|-------------|
+| `params` | The inputs given by the query or the `runOperation` action |
+| `page` | Paged operations: `page.cursor` (`null` for the first page), `page.size`, `page.index` (0-based) |
+| `response` | In `result` and `paging.next`: `{ status, body, headers }`, as for [`request`](actions.md#request) |
+
+Every call goes through the host's
+[`prepareRequest`](host-integration.md#http-requests-from-the-dsl) hook, with the same
+timeout, success and error rules as `request`. The host adds credentials there.
+
+### Paging
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `size` | number | `20` | Value of `page.size` |
+| `next` | expression | | The cursor of the next page, read from a page's response. `null`, missing or an empty string: that was the last page |
+
+## Queries
+
+A variable with `query` runs an operation and holds its result.
+
+```json
+{
+  "variables": {
+    "team": { "type": "string" },
+    "members": {
+      "type": "object",
+      "query": { "operation": "listMembers", "params": { "team": "{{team}}" } }
+    }
+  }
+}
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `operation` | string | | Name of the operation |
+| `params` | object | | Inputs. Values accept expressions over the variable's scope |
+| `load` | string | `"auto"` | `"auto"`: load when the screen is created, and again when a param changes. `"manual"`: load only on [`reloadQuery`](#reloadquery) |
+
+The variable's value is an object:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `data` | any | The result; for a paged operation the items of all loaded pages. `null` until the first success |
+| `status` | string | `"idle"` (manual, not run yet), `"loading"`, `"loaded"` or `"failed"`. Describes the first page only |
+| `isLoading` | boolean | The first page is loading and there is no data to show |
+| `isRefreshing` | boolean | A reload is running while `data` still shows the previous result |
+| `isLoadingMore` | boolean | A later page is loading |
+| `hasMore` | boolean | The last page gave a cursor |
+| `error` | object | `{ status, body }` of the last failure, else `null` |
+
+- **Changed params** start over: `data` becomes `null` and the first page loads. An
+  answer to the old params that arrives later is dropped.
+- **A failed first page** sets `status` to `"failed"`. A failed refresh keeps `data` and
+  sets `error`. A failed later page keeps `data`, `hasMore` and the cursor, so the next
+  scroll tries again.
+- A query is a screen or app variable. It lives as long as its scope; a screen that is
+  removed drops its answers.
+
+### Changing items
+
+The [array actions](actions.md#array-action-rules) work on a query variable: they change
+the array in its `data` and leave its status alone.
+
+```json
+{ "type": "removeArrayItem", "variableName": "members", "matchBy": "id", "value": "{{item.id}}" }
+```
+
+[`patchArrayItem`](#patcharrayitem) changes some fields of one item.
+
+## Query actions
+
+### runOperation
+
+Run an operation once, for a change such as muting a member.
+
+```json
+{
+  "type": "runOperation",
+  "operation": "setMemberMuted",
+  "params": { "id": "{{item.id}}", "muted": true },
+  "onSuccess": { "type": "patchArrayItem", "variableName": "members", "matchBy": "id", "value": "{{item.id}}", "set": { "muted": "{{result.muted}}" } },
+  "onError": { "type": "haptic", "hapticStyle": "error" }
+}
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `operation` | string | Name of the operation |
+| `params` | object | Inputs. Values accept expressions |
+| `resultVariable` | string | Optional. Receives the result (not the whole response) after a success |
+| `onSuccess` | Action / Action[] | Runs after a 2xx response, with `result` and `response` in scope |
+| `onError` | Action / Action[] | Runs after any failure, with `response` in scope |
+
+It is asynchronous and follows the [`request`](actions.md#request) lifetime rule. A paged
+operation returns its first page.
+
+### patchArrayItem
+
+Change some fields of the matching items and keep the others.
+
+```json
+{
+  "type": "patchArrayItem",
+  "variableName": "members",
+  "matchBy": "id",
+  "value": "{{item.id}}",
+  "set": { "muted": true }
+}
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `variableName` | string | Array variable or query variable |
+| `matchBy` | string | Object key that identifies items |
+| `value` | any/expression | The key value. Every item whose key equals it is changed |
+| `set` | object | Fields to write. Values accept expressions at any depth |
+
+No match, or a `null` key: nothing changes.
+
+### reloadQuery
+
+Load a query's first page again. `data` stays until the new answer replaces it.
+
+```json
+{ "type": "reloadQuery", "variableName": "members" }
+```
+
+### loadMore
+
+Load a query's next page. Nothing happens while a page is loading or when `hasMore` is
+false.
+
+```json
+{ "type": "loadMore", "variableName": "members" }
+```
+
+## Queries in collections
+
+`query` in a collection's properties names a query variable and replaces `data`. It may be
+an expression that gives the name, for lists behind tabs:
+`"query": "{{tab == 'mine' ? 'myMembers' : 'members'}}"`.
+
+```json
+{
+  "type": "collection",
+  "content": {
+    "properties": { "query": "members", "pullToRefresh": true, "pagination": { "screens": 1 } },
+    "layout": { "type": "vertical", "itemSpacing": 10 },
+    "template": { "type": "label", "content": { "properties": { "text": "{{item.name}}" } } },
+    "loadingState": { "type": "view", "content": { "children": [] } },
+    "emptyState": { "type": "label", "content": { "properties": { "text": "No members yet" } } },
+    "errorState": { "type": "label", "content": { "properties": { "text": "Could not load" } } }
+  }
+}
+```
+
+With `pagination`, the next page loads when the end of the list is near. That includes
+a page too short to fill the list: the next one is asked for at once. That immediate load
+happens only for lists fed by a `query` that scroll vertically.
+
+| Query | Shown |
+|-------|-------|
+| `isLoading` | `loadingState`; without one, an empty list (never `emptyState`) |
+| `failed`, no data | `errorState`; without one, `emptyState` |
+| Loaded, no items | `emptyState` |
+| Loaded, with items | The items |
+
+- `pullToRefresh` reloads the query; the control spins until the answer arrives. An
+  `onRefresh` action runs as well.
+- `pagination` loads the next page near the end of the list. An `onLoadMore` action runs
+  as well.
+- `groupBy` and templates work as with `data`.
+- With [`sectionDefinitions`](collections.md#multiple-independent-sections) the sections
+  supply the items and `query` only drives refresh and paging. The state views are not
+  used; give a section its own data for an empty message, for example
+  `"data": "{{members.status == 'loaded' && members.data.length == 0 ? [{}] : []}}"`.
+  This keeps a header or a tab row in the same scrolling list.
