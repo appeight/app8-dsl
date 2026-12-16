@@ -293,6 +293,62 @@ same path.
 A `presentation` block can be attached to **any** modal preset (`scale`, `cover`, …),
 not just `popup`/`sheet` — those two are just curated defaults.
 
+### Anchored popup
+
+Since 0.7.27. A sized modal with an `anchor` sits beside a component on the
+screen or a tab of the tab bar instead of in the middle: a tip that explains a
+button, a short menu under a field. A pointer can point at the anchor.
+
+```jsonc
+{ "type": "navigation", "nextScreen": "tasksTip",
+  "transition": { "preset": "popup", "presentation": {
+    "anchor": { "tab": "tasks" },              // or { "component": "addButton" }
+    "edge": "top",                             // the card sits above the anchor
+    "spacing": 6,
+    "margin": 16,
+    "width": 240, "height": 96,
+    "corner": 16,
+    "pointer": { "width": 18, "height": 9, "radius": 2 },
+    "lift": true
+  } },
+  "onFailure": { "type": "updateVariable", "variableName": "tipShown", "value": false } }
+```
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `anchor` | `{ component }` or `{ tab }` | | What the card points at: a component by its `id` (the topmost one drawn, when a list repeats it), or a tab of the tab bar on screen by its `id`. Both may be expressions, resolved in the action's scope |
+| `edge` | `top` / `bottom` | `top` | Which side of the anchor the card sits on |
+| `spacing` | number | 8 | Points between the anchor and the tip of the pointer (the card's edge without a pointer) |
+| `margin` | number / object | 16 | The least distance from the card to the screen edges, inside the safe area. Without an anchor `margin` keeps its usual meaning and default (0) |
+| `pointer` | `{ width, height, radius }` | none | A triangle from the card toward the anchor's middle: `width` of its base (16), `height` (8), `radius` rounding its tip (2). It is drawn in the card's own fill and casts the card's `shadow` with it |
+| `lift` | boolean | `false` | The anchor stays above the dimming and can be tapped: the tap closes the popup and then goes on to the anchor (a tab is selected, the component's `tap` actions run) |
+
+Rules:
+- `width` and `height` size the card as for any sized modal; `align` does not
+  apply. The card is centred on the anchor, then moved inside the margins; the
+  pointer keeps pointing at the anchor's middle but never enters the card's
+  rounded corners.
+- The pointer's room is part of the popup: the screen inside it is inset by the
+  pointer's height on that side, like a safe area, so its content stays in the card.
+- **The anchor must be on screen.** A component that is not drawn (hidden, in
+  another tab, scrolled out of the screen) or a tab that is hidden or whose bar
+  is not shown leaves the popup closed, logs a warning, and runs the action's
+  `onFailure`.
+- The anchor's place is measured when the popup opens. The popup does not
+  follow the anchor if it moves later.
+- A tab anchor of a bar drawn by a [component](components/tab-bar-screen.md)
+  is the tab's equal share of the bar. To point at a part of such a bar, give
+  that part an `id` and anchor the `component`.
+- No new action: an anchored popup is a `navigation` with a modal transition.
+  It closes the way every popup does: a tap on the dimming (`dismissOnTap`), a
+  `dismiss` action, or a tap on a lifted anchor.
+
+| Platform | Anchored popup |
+|----------|----------------|
+| iOS | Since 0.7.27 |
+| Android | Planned |
+| Web renderer | Since 0.7.27 |
+
 ---
 
 ## Shared-element transitions (zoom & composite)
