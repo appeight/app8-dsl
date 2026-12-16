@@ -240,6 +240,8 @@ A new DSL feature lands only when both columns are filled (see
 | Text style and span `kerning: none` (0.7.27) | ✓ (0.7.27) | planned | See [styles.md](styles.md#kerning). Earlier engines kern the text |
 | `groupRows(list, key)` (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#grouprows) |
 | Live constraint constants (0.7.27) | ✓ (0.7.27) | planned | See [layout.md](layout.md#live-constants). Earlier engines drop a constraint whose constant reads more than `screen` |
+| Collection `layout.type: "masonry"` (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md#masonry). Older engines draw a vertical list |
+| Horizontal `itemHeight: "tallest"`, `itemAlignment` (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md#tallest-item) |
 | `app.platforms` floors | planned | planned | DSL 1.1 |
 
 Exact Android chrome numbers (heights, paddings, icon sizes, motion) and their

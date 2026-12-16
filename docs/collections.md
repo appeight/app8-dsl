@@ -138,7 +138,8 @@ Horizontally scrolling list.
 | `type` | string | | `"horizontal"` |
 | `itemSpacing` | number | `0` | Space between items |
 | `itemWidth` | number / `"fill"` / `"auto"` | | Fixed item width. `"fill"`: the collection's width minus horizontal insets. `"auto"`: each item is as wide as its content (see [Items sized to content](#items-sized-to-content)) |
-| `itemHeight` | number / `"fill"` | | Fixed item height. `"fill"`: each item is as tall as the collection's frame minus vertical insets (a full-screen pager) |
+| `itemHeight` | number / `"fill"` / `"tallest"` | | Fixed item height. `"fill"`: each item is as tall as the collection's frame minus vertical insets (a full-screen pager). `"tallest"`: the list is as tall as its tallest item (see [Tallest item](#tallest-item)) |
+| `itemAlignment` | string | `"top"` | With `itemHeight: "tallest"`: where a shorter item sits: `"top"`, `"center"`, `"bottom"` or `"stretch"` |
 | `estimatedItemWidth` | number | | First guess for `itemWidth: "auto"` items before they are measured. Without `itemWidth` it also turns on sizing to content (the form engines before 0.7.9 understand) |
 | `rows` | number | `1` | Number of rows in a multi-row horizontal carousel |
 | `pagingStyle` | string | `"continuous"` | `"continuous"` (free scroll), `"paging"` (page by item width), `"pagingCentered"` (page with centered item) |
@@ -185,6 +186,46 @@ scrolls when the chips are wider than the screen.
 
 A chip template for it: a label pinned 14 pt from the cell's leading and
 trailing edges and centred vertically; the cell's corner radius 18.
+
+#### Tallest item
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Older engines
+> do not know `"tallest"` and use the default height (100 for a horizontal
+> collection, 160 for a horizontal section).
+
+`itemHeight: "tallest"` makes a horizontal list as tall as its tallest item, for
+rails of cards whose titles wrap to different numbers of lines. Each item keeps
+its own height; `itemAlignment` places the shorter ones.
+
+- All loaded items are measured at the item width, not only the visible ones, so
+  the list does not change height while it scrolls. It grows when a new page
+  brings a taller item, and never shrinks.
+- `itemAlignment`: `"top"` (default), `"center"`, `"bottom"`, or `"stretch"`: every
+  item takes the list's height (an item with a fixed height keeps it).
+- Works for a collection whose own `layout` is horizontal (the collection is as
+  tall as the item plus the top and bottom `contentInsets` when its own layout
+  leaves the height open) and for horizontal sections in `sectionLayouts` and
+  `defaultSectionLayout`.
+- A template with a fixed height in its own `layout` wins over `"tallest"`.
+
+<!-- @dsl-type: Component -->
+```json
+{
+  "type": "collection",
+  "id": "taskRail",
+  "content": {
+    "properties": {
+      "data": "{{tasks}}",
+      "layout": { "type": "horizontal", "itemWidth": 160, "itemHeight": "tallest", "itemAlignment": "top", "itemSpacing": 12, "contentInsets": { "left": 16, "right": 16 } }
+    },
+    "layout": { "top": 0, "leading": 0, "trailing": 0 },
+    "template": {
+      "type": "label",
+      "content": { "properties": { "text": "{{item.title}}", "numberOfLines": 0 } }
+    }
+  }
+}
+```
 
 ### Grid
 
@@ -334,6 +375,56 @@ pinned 14 pt from its leading and trailing edges, centred vertically,
   }
 }
 ```
+
+### Masonry
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Older engines
+> do not know `"masonry"` and lay the collection out as a vertical list.
+
+Columns of items at their own heights, for boards of cards or photos of
+different shapes. Each item, in data order, goes to the column that is
+shortest so far (the left one on a tie) and keeps its natural height at the
+column width.
+
+<!-- @dsl-type: Component -->
+```json
+{
+  "type": "collection",
+  "id": "board",
+  "content": {
+    "properties": {
+      "data": "{{notes}}",
+      "layout": { "type": "masonry", "columns": "{{screen.width > 600 ? 3 : 2}}", "itemSpacing": 10, "lineSpacing": 10, "contentInsets": { "left": 16, "right": 16 } }
+    },
+    "layout": { "top": 0, "leading": 0, "trailing": 0, "bottom": 0 },
+    "template": {
+      "type": "label",
+      "content": { "properties": { "text": "{{item.text}}", "numberOfLines": 0 } }
+    }
+  }
+}
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `type` | string | | `"masonry"` |
+| `columns` | number / expression | `2` | Number of columns |
+| `itemSpacing` | number | `0` | Space between columns |
+| `lineSpacing` | number | `0` | Space between the items of a column |
+| `balance` | string | `"height"` | What "shortest" counts: `"height"` (item heights and the gaps between them) or `"items"` (item heights only; with it, items can land in other columns than with `"height"`) |
+| `singleItem` | string | `"column"` | A section with one item: `"column"` (one column wide) or `"fill"` (as wide as the list) |
+| `estimatedItemHeight` | number | `100` | Height of an item not measured yet |
+| `contentInsets` | object | | Padding around content: `top`, `left`, `bottom`, `right` |
+
+- The column width is the line (the width inside the left and right insets)
+  minus the spacing, split evenly and rounded down to the device pixel.
+- Natural heights are measured as for [self-sizing grid rows](#self-sizing-grid-rows)
+  and remembered by item identity. Items load near the viewport first.
+- An appended page never moves items that are already placed: placement only
+  depends on the items before.
+- Section headers, pagination, pull to refresh, animated changes, `scrollToItem`
+  and `defer` work as for the grid. `masonry` also works in `sectionLayouts` and
+  `defaultSectionLayout`.
 
 ---
 
