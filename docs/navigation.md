@@ -317,6 +317,7 @@ drag between them. Each entry is one of:
 | `"large"` | System full-height detent. |
 | a number, e.g. `320` | Custom detent at a fixed height in points. |
 | `"NN%"`, e.g. `"60%"` | Custom detent at a fraction of the largest available height. |
+| `"content"` | As tall as the screen's content, up to the largest height; it follows the content while open. See [Sheet as tall as its content](#sheet-as-tall-as-its-content). |
 
 ```json
 { "type": "navigation", "nextScreen": "peer", "presentation": "pageSheet",
@@ -329,6 +330,25 @@ drag indicator (it's shown by default). For a fully custom-styled bottom card (y
 own size, corner radius, shadow, and dismiss animation) use the engine-driven
 [`sheet` transition preset](transitions.md#sized-modal-presentation-popups--sheets)
 instead.
+
+### Sheet as tall as its content
+
+`"content"` in `detents` makes the sheet as tall as the presented screen's content,
+measured as a popup with `height: "content"` measures it
+([height from the content](transitions.md#height-from-the-content)): the screen's children
+and their constraints to the bottom decide, a scroll view or a vertical list counts with its
+content, and the sheet stops at the largest height (the content then scrolls). While the
+sheet is open it follows its content: rows that appear or a text that grows move the sheet
+as it moves between detents. The bottom safe area is added below, as for every custom
+detent. With other detents (`["content", "large"]`) the content height is one of them.
+
+```json
+{ "type": "navigation", "nextScreen": "taskActions", "presentation": "sheet",
+  "detents": ["content"] }
+```
+
+The web renderer opens a sheet at its first detent in points, or at its content, as iOS
+does. Before 0.7.27 it opened a sheet with a number as its detent at the full height.
 
 ### Full Screen Modal
 
@@ -960,7 +980,7 @@ modal (nothing happened).
         "type": "navigation",
         "nextScreen": "dueDatePicker",
         "presentation": "sheet",
-        "detents": ["medium"]
+        "detents": ["content"]
       }
     }
   }

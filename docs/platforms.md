@@ -186,6 +186,7 @@ A new DSL feature lands only when both columns are filled (see
 | `button` system styles `glass`, `prominentGlass` | ✓ | planned | Android draws glass with blur + tint |
 | `material.visualEffect` blur | ✓ | planned | |
 | Sheet `detents` `medium`, `large`, number, `NN%` | ✓ | planned | Android bottom sheet anchors |
+| Sheet detent `content` (0.7.27) | ✓ (0.7.27) | planned | See [navigation.md](navigation.md#sheet-as-tall-as-its-content). iOS: a custom detent measured like a popup with `height: "content"`, invalidated on each layout. Web renderer: the first detent in points or the content opens at its height (numbers opened full height before). Earlier engines open such a sheet large |
 | Modal over a modal (0.7.27) | ✓ (0.7.27) | planned | See [navigation.md](navigation.md#modal-over-a-modal). Earlier iOS engines do not open a modal from a modal |
 | `openURL` presentation `sheet` | ✓ | planned | Custom Tabs |
 | `haptic` styles | ✓ | planned | Nearest `HapticFeedbackConstants` |
