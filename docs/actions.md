@@ -76,6 +76,7 @@ A trigger may also list **multiple actions** to run in JSON order:
 | `params` | object | | Parameters to pass |
 | `presentation` | Presentation | `push` | Presentation style |
 | `transition` | Transition | | Custom screen transition — see [transitions.md](transitions.md) |
+| `onFailure` | Action / Action[] | | Runs when the screen cannot open: an [anchored popup](transitions.md#anchored-popup) whose anchor is not on screen. Since 0.7.27 |
 
 ### Presentation Styles
 
@@ -195,6 +196,23 @@ By index:
   "type": "selectTab",
   "tabIndex": 2
 }
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `tabId` | string / expression | The tab's `id` |
+| `tabIndex` | number / expression | The tab's position among the tabs shown (hidden tabs do not count, see [hidden tabs](components/tab-bar-screen.md#hidden-tabs)) |
+| `reselect` | boolean | When the tab is already selected, do what a repeated tap on the platform bar does: pop the tab to its root, else scroll its screen to the top ([reselecting](navigation.md#reselecting-the-selected-tab)). Default `false`: selecting the selected tab does nothing. Since 0.7.27 |
+
+A `selectTab` to a hidden tab, or to a tab the tab bar does not have, does
+nothing. Engines up to 0.7.26 ignore `reselect`.
+
+A custom tab bar ([`barStyle.component`](components/tab-bar-screen.md#custom-bar-component))
+gives its items `reselect: true` so a second tap on a tab behaves as on the
+system bar:
+
+```json
+{ "type": "selectTab", "tabId": "{{item.id}}", "reselect": true }
 ```
 
 ---

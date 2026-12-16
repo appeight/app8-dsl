@@ -61,6 +61,69 @@ of a section layout's `background` without `padding`: a `style` with a
 
 ---
 
+## App overlay
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier
+> engines ignore the key.
+
+`overlay` in `app.json` names a component in `components/` that is drawn above
+everything the app shows: every screen, the tab bar, sheets and other modals.
+Use it for something that floats over the whole app, such as a tip that points
+at a tab, a banner or a small player.
+
+```json
+{
+  "title": "Tasks",
+  "overlay": "tipLayer",
+  "variables": {
+    "showTip": { "type": "boolean", "initialValue": true, "persist": true }
+  }
+}
+```
+
+```json
+{
+  "id": "tipLayer",
+  "type": "view",
+  "content": {
+    "properties": { "isHidden": "{{!showTip}}" },
+    "children": [
+      {
+        "type": "label",
+        "id": "tipText",
+        "content": {
+          "properties": { "text": "Swipe along the bar to switch lists" },
+          "layout": { "bottom": 110, "leading": 24, "trailing": 72 }
+        }
+      },
+      {
+        "type": "view",
+        "id": "tipClose",
+        "content": {
+          "layout": { "bottom": 104, "trailing": 16, "width": 44, "height": 44 },
+          "actions": { "tap": [{ "type": "updateVariable", "variableName": "showTip", "value": false }] }
+        }
+      }
+    ]
+  }
+}
+```
+
+- The component fills the window; its layout is relative to the window and
+  its safe area. A component without layout fills it.
+- Its expressions read the app's variables. Set `isHidden` to show it only
+  when it is needed.
+- Touches pass through it to what is under it, except on its parts that react
+  to touches: a part with a `tap` or `longPress` action, a `gestures.pan`, a
+  button, a text field or a scroll view. Text, images and empty space let the
+  touch through.
+- It stays in place while screens push, tabs change and modals open and
+  close. System alerts and the keyboard are drawn above it.
+- `{ "component": "tipLayer" }` is the same as `"tipLayer"`. Any other value is
+  no overlay.
+
+---
+
 ## Flows
 
 Flows are navigation containers with independent stacks.
@@ -793,6 +856,7 @@ Tab-based navigation using TabBarScreen.
 | `screen` | string | Screen ID to display |
 | `badge` | string | System badge on the tab item; usually an expression over app variables, e.g. `"{{sum(map(cart, item.quantity))}}"`. Empty or `0` hides it |
 | `badgeColor` | Color | This tab's badge background. Overrides the bar's `badgeColor` |
+| `isHidden` | boolean / expression | Leaves the tab out of the bar while true, live ([hidden tabs](components/tab-bar-screen.md#hidden-tabs)). Since 0.7.27 |
 
 ### TabBarScreen Properties
 
@@ -804,6 +868,7 @@ Tab-based navigation using TabBarScreen.
 | `unselectedColor` | Color | Gray | Unselected tab color |
 | `badgeColor` | Color | System red | Badge background on every tab. iOS `UITabBarItem.badgeColor`; Android `Badge(containerColor)` |
 | `badgeTextColor` | Color | White | Badge text color. iOS `setBadgeTextAttributes(_:for:)` (normal and selected); Android `Badge(contentColor)` |
+| `tabTransition` | TabTransition | `none` | `fade` cross-fades the content on a tab change ([tab transition](components/tab-bar-screen.md#tab-transition)). Since 0.7.27 |
 
 ### Reselecting the selected tab
 
@@ -817,6 +882,11 @@ Tapping the tab that is already selected follows each platform's convention:
 | iOS | `UITabBarControllerDelegate.tabBarController(_:shouldSelect:)` on the selected tab: `popToRootViewController(animated:)`, else `setContentOffset(-adjustedContentInset.top, animated: true)` |
 | Android | Navigation bar item tapped while selected: pop the tab's back stack to its root, else `animateScrollToItem(0)` / `animateScrollTo(0)` on the screen's main list |
 | Web | Same as Android: pop to root, else smooth `scrollTo({ top: 0 })` on the screen's main scroller |
+
+Bars the app draws itself (a [`barStyle.component`](components/tab-bar-screen.md#custom-bar-component))
+get the same behaviour with `selectTab` and `reselect: true` (since 0.7.27, see
+[select tab](actions.md#select-tab)). A text bar (`barStyle.variant: "text"`)
+reselects as the platform bar does.
 
 ### Programmatic Tab Selection
 
@@ -876,6 +946,16 @@ navigation-stack root ("back to list") by adding `toRoot`:
 ```
 
 ---
+
+## Swipe back
+
+A pushed or presented screen goes back with a drag from its leading edge.
+A drag toward the trailing side that starts within 20 points of the leading
+screen edge always belongs to the swipe back, even when it starts on content
+that pans sideways: a horizontal rail or pager, a horizontal scroll view, or
+a view with `gestures.pan`. Such content keeps every drag that starts further
+in, and every drag on a root screen. Before 0.7.27 that content took a drag
+that started a few points from the edge, and the screen did not go back.
 
 ## Disabling swipe-back
 

@@ -14,6 +14,7 @@ Tab-based navigation container.
 | `badgeTextColor` | Color | Badge text (default white) |
 | `selectionIndicatorColor` | Color | Platform bar only: the selected item's highlight (iOS 26 glass bar selection, Android Material 3 indicator pill, web in both modes). Any colour, alpha included (`#00000014`, `rgba(...)`). Default: black at 10% opacity on a light bar, white at 10% on a dark bar. A `barStyle` bar keeps its own `indicatorColor`. Since 0.7.9 |
 | `barStyle` | BarStyle | Optional: draw the bar differently or replace it with a component template. See [Bar style](#bar-style). Without it the platform bar is drawn (default). Since 0.7.8. |
+| `tabTransition` | TabTransition | How the content changes when another tab is selected: `{ "type": "fade", "animation": { … } }`. Default: at once. See [Tab transition](#tab-transition). Since 0.7.27 |
 | `properties.isHidden` | [boolean](../variables.md#boolean-coercion)/expression | Hide component; see [Visibility](../components.md#visibility) |
 
 ## Tab Structure
@@ -26,6 +27,7 @@ Tab-based navigation container.
 | `screen` | string | Screen ID to display |
 | `badge` | string/expression | Badge value; empty or `0` hides it |
 | `badgeColor` | Color | This tab's badge background |
+| `isHidden` | [boolean](../variables.md#boolean-coercion)/expression | Leaves the tab out of the bar, live. See [Hidden tabs](#hidden-tabs). Since 0.7.27 |
 
 ## Example
 
@@ -49,6 +51,60 @@ Tab-based navigation container.
   }
 }
 ```
+
+## Hidden tabs
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines
+> show every tab.
+
+`isHidden` on a tab leaves it out of the bar while it is true. It is usually an
+expression over app variables and follows them live:
+
+```json
+"tabs": [
+  { "id": "home", "label": "Home", "icon": "house", "screen": "homeScreen" },
+  { "id": "team", "label": "Team", "icon": "person.2", "screen": "teamScreen", "isHidden": "{{!isMember}}" },
+  { "id": "settings", "label": "Settings", "icon": "gearshape", "screen": "settingsScreen" }
+]
+```
+
+- The platform bar and engine-drawn bars (text bars, component bars, flat
+  bars) lay out the tabs shown, each in an equal slot, as if the hidden ones
+  were not declared.
+- A hidden tab keeps its navigation stack: shown again, it is where it was.
+- Hiding the selected tab selects the first tab shown. `initialTab` naming a
+  hidden tab starts on the first tab shown.
+- `selectTab` to a hidden tab does nothing; `tabIndex` counts the tabs shown.
+  A [route](../routes.md) whose `tab` is hidden does not match, like a route
+  whose condition is false.
+- A component bar's `tabs` lists the tabs shown, `index` and `selectedIndex`
+  count them.
+- When every tab is hidden, the first tab stays.
+
+## Tab transition
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines
+> switch at once (Android: its own fade through).
+
+`tabTransition` sets how the content changes when another tab is selected:
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `type` | string | `none` | `none`: the new tab shows at once, as before. `fade`: the old tab's content fades out over the new one |
+| `animation` | [Animation](../animations.md) | 0.2 s `easeOut` | Duration and curve of the fade, as elsewhere (`duration`, `curve`, `cubicBezier`, `spring`, or `{ "id": … }` from the registry) |
+
+```json
+"tabTransition": { "type": "fade", "animation": { "duration": 0.25, "curve": "easeOut" } }
+```
+
+- The new tab is on screen from the first frame; the fade never delays it.
+  A tab whose screen is not built yet shows as soon as it is.
+- A second tab change during a fade starts from what is on screen: the earlier
+  fade goes on, the content that was showing fades out over the new tab.
+- With the system's reduce motion setting (iOS Reduce Motion, the browser's
+  `prefers-reduced-motion`), tabs change at once.
+- The bar is not part of the fade; its selection moves as usual. A
+  [route](../routes.md) changes tabs at once.
 
 ### Selection indicator colour
 
@@ -190,12 +246,19 @@ scope:
 | `selectedIndex` | its index |
 | `selectionProgress` | fractional index that animates from the old index to the new one (0.3 s cubic ease-out), for an indicator the template moves itself (`transformTranslateX`) |
 
+The list holds the tabs shown ([hidden tabs](#hidden-tabs) are left out).
+
 Items select a tab with `selectTab` (below); give them `accessibility.traits: ["tab"]` so they read as tabs.
 
 ### Selecting a tab
 
 Items select a tab with the existing [`selectTab`](../actions.md#select-tab)
-action: `{ "type": "selectTab", "tabId": "{{item.id}}" }` (or `tabIndex`).
+action: `{ "type": "selectTab", "tabId": "{{item.id}}" }` (or `tabIndex`). Add
+`"reselect": true` so a tap on the selected tab pops it to its root or scrolls
+it to the top, as the platform bar does.
+
+A bar component can also follow the finger: a [pan with actions](../gestures.md#a-selection-that-follows-the-finger)
+on the bar selects the tab under the finger while it moves.
 
 ### Example
 
