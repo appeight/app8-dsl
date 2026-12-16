@@ -32,6 +32,33 @@ Navigation controls flow between screens using flows, push/pop, modals, and tabs
 | `screens` | Screen definitions by ID |
 | `templates` | Reusable component templates |
 
+## App background
+
+`background` in `app.json` is drawn once behind every screen. It has the shape
+of a section layout's `background` without `padding`: a `style` with a
+`material` and an optional `alpha`, inline or a pointer to a shared material.
+
+```json
+{
+  "title": "MyApp",
+  "background": { "style": { "material": { "id": "appBackground" } } },
+  "navigation": { "startFlow": "main", "flows": [ { "id": "main", "startScreen": "home" } ] }
+}
+```
+
+- A screen without its own background (`properties.backgroundColor` or a
+  `style.material` fill on the screen) is clear, so the app background shows
+  through it. A screen with its own background covers it.
+- It stays still while screens move: in pushes and pops, tab switches and
+  custom transitions only the screens move or fade over it. A transition that
+  fades a screen (an `opacity` keyframe) shows the app background through it,
+  not black.
+- A screen that presents a modal keeps it behind. A modal draws its own copy
+  behind its screens, which moves with the modal.
+- A screen drawn alone, as in a preview, shows the app background behind it.
+- Without `background` nothing changes. Since 0.7.26; earlier engines leave it
+  out.
+
 ---
 
 ## Flows

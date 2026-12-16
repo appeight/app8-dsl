@@ -64,6 +64,9 @@ Three types of dimension values:
 }
 ```
 
+A percentage of the parent's size. The long form is `{ "type": "fraction", "value": 0.8 }`.
+iOS reads the percentage form since 0.7.26; use the long form for older engines.
+
 ### Expression Dimensions
 
 ```json
@@ -74,6 +77,10 @@ Three types of dimension values:
   }
 }
 ```
+
+Expressions work for `width` and `height` of every component since 0.7.26. Up to
+0.7.25 iOS resolved them only for `view` and ignored them elsewhere. To size by
+the phone, read [`screen.width`](variables.md#reserved-screen-size).
 
 ---
 

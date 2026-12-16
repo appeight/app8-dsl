@@ -417,6 +417,9 @@ Drop shadow as an array of layers.
 | `opacity` | number | 1.0 | Shadow opacity |
 | `isHollow` | boolean | false | Hollow shadow (cutout) |
 
+`shadow` in a material layer is the list itself, as in the examples below. Up to
+0.7.25 iOS dropped this form without a message and drew no shadow.
+
 ### Offset Structure
 
 ```json
@@ -464,6 +467,7 @@ Corner radius configuration.
 |----------|------|---------|-------------|
 | `radius` | number \| string \| object | | Corner radius — see [Radius](#radius) |
 | `curve` | Curve | `circular` | Corner curve type |
+| `corners` | string[] | all four | Corners to round: `topLeft`, `topRight`, `bottomLeft`, `bottomRight`. The others stay square. The corners are physical: left stays left in right-to-left layouts. Since 0.7.26 |
 
 ### Radius
 
@@ -528,6 +532,42 @@ Blur and glass effects.
 | `blur` | BlurStyle | Background blur style |
 | `glass` | GlassStyle | Glass effect |
 | `container` | boolean | iOS 26 glass only. When `true`, the owning view's content renders *inside* the glass (`UIVisualEffectView.contentView`) so it refracts/morphs with the glass, and the glass is made interactive. Default `false` — glass is a background layer with content layered above it. No effect on blur or below iOS 26. |
+| `blurRadius` | number | Blur of exactly this radius in points (0 to 30), without a tint, instead of a system style. See [Blur Radius](#blur-radius). Since 0.7.26 |
+| `taper` | string | With `blurRadius`: the edge where the blur has gone to nothing: `top`, `bottom`, `leading` or `trailing`. Since 0.7.26 |
+
+### Blur Radius
+
+> Since 0.7.26 on iOS and the web renderer; Android is planned. Earlier engines
+> draw no blur.
+
+`blur` styles are the system's materials: they blur strongly and add a tint.
+`blurRadius` blurs what is behind the view by a chosen amount and adds nothing
+else. Put a `fill` over it for a tint. With `taper`, the blur is full at the
+opposite edge and fades out towards the named one, so a bar has no visible
+border:
+
+```json
+{
+  "style": {
+    "material": [
+      { "visualEffect": { "blurRadius": 6, "taper": "bottom" } },
+      {
+        "fill": {
+          "gradient": {
+            "start": { "x": 0.5, "y": 0, "color": "#FFFFFF" },
+            "end": { "x": 0.5, "y": 1, "color": "#FFFFFF00" }
+          }
+        }
+      }
+    ]
+  }
+}
+```
+
+The radius is the standard deviation of the blur, as in CSS `blur()`. Values
+above 30 count as 30. iOS approximates the radius with the system blur, and every
+renderer adds the system blur's slight saturation boost, so a strong blur deepens the
+colors behind it a little.
 
 ### Glass as a content container
 
@@ -867,6 +907,35 @@ View transformations.
 | `alpha` | number / expression |
 | `contentMode` | ContentMode |
 | `transform` | Transform |
+| `edgeFade` | EdgeFade |
+
+### Edge Fade
+
+> Since 0.7.26 on iOS and the web renderer; Android is planned. Earlier engines
+> draw the content to the edge.
+
+`edgeFade` on a `view` fades its content out towards one or more edges, to clear.
+The background behind the view shows through, so it works over any picture or
+gradient. A typical use is a list under a floating bar.
+
+```json
+{
+  "style": {
+    "edgeFade": {
+      "top": { "length": 24 },
+      "bottom": { "length": 48, "inset": 12 }
+    }
+  }
+}
+```
+
+Sides: `top`, `bottom`, `leading`, `trailing`. Each takes:
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `length` | number | | Points over which the content goes from clear to opaque |
+| `inset` | number | `0` | Clear points between the edge and the start of the fade |
+| `safeArea` | boolean | `true` | Start from the safe area instead of the view's edge |
 
 ### ContentMode Values
 
@@ -927,6 +996,7 @@ How a view positions or scales its content within its bounds. Available on `view
 | `renderingMode` | RenderingMode | Image rendering mode |
 | `fontId` | string | Custom font identifier |
 | `symbolFontSize` | number | Symbol font size |
+| `symbolWeight` | FontWeight | Weight of a symbol's strokes, with the names of [`fontWeight`](#fontweight-values). Since 0.7.26 on iOS and the web renderer |
 | `contentMode` | ContentMode | Content alignment |
 | `transform` | Transform | Icon transform |
 | `material` | Material | Background material |

@@ -120,6 +120,7 @@ A minimal app with one screen and a button:
 | Key | Description |
 |-----|-------------|
 | `app` | App metadata and global variables; `minEngineVersion`, the oldest engine release that renders the app ([host-integration.md](host-integration.md#minimum-engine-version)) |
+| `app.operations` | The app's API calls, each described once ([operations.md](operations.md)) |
 | `navigation` | Flow definitions and start flow |
 | `screens` | Screen definitions by ID |
 | `templates` | Reusable component templates |
@@ -207,7 +208,11 @@ A minimal app with one screen and a button:
 | `toggleArrayValue` | Add/remove from array | [actions.md](actions.md#toggle-array-value) |
 | `appendToArray` | Append to array | [actions.md](actions.md#append-to-array) |
 | `updateMultipleVariables` | Batch update variables | [actions.md](actions.md#update-multiple-variables) |
+| `patchArrayItem` | Change some fields of an array item | [operations.md](operations.md#patcharrayitem) |
 | `resetVariables` | Reset to initial values | [actions.md](actions.md#reset-variables) |
+| `runOperation` | Run one of the app's API calls | [operations.md](operations.md#runoperation) |
+| `reloadQuery` | Load a query again | [operations.md](operations.md#reloadquery) |
+| `loadMore` | Load a query's next page | [operations.md](operations.md#loadmore) |
 | `executeFunction` | Call backend function | [actions.md](actions.md#function-actions) |
 | `setState` | Change component state | [actions.md](actions.md#state-actions) |
 | `focus` | Focus component | [actions.md](actions.md#focus-actions) |
@@ -255,6 +260,7 @@ See [variables.md](variables.md) for full expression documentation.
 
 - [forms.md](forms.md) - Inputs, two-way binding, validation, and loading states
 - [collections.md](collections.md) - Lists, grids, and carousels
+- [operations.md](operations.md) - API calls described once, live queries with loading and error status, paging
 - [collections-best-practices.md](collections-best-practices.md) - Layout choice, insets, headers, templates, and common mistakes
 - [states.md](states.md) - Component states and animations
 - [animations.md](animations.md) - Animation primitive (timing, springs, registry, per-property)

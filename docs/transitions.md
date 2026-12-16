@@ -450,8 +450,10 @@ back.
 
 **Feel.** While your finger is down the sheet tracks it **1:1** (linear), so the
 card sits exactly under the gesture. On release it settles with a single, monotonic
-**ease-in-out** (no spring overshoot — one clean release); the same applies to a
-non-gesture dismiss (button / backdrop tap).
+**ease-in-out** over the rest of the `animation` duration (no spring overshoot — one
+clean release). A dismiss or pop that a button or a backdrop tap starts is not
+driven by a finger and plays the transition's own `animation`, spring included, as
+the forward transition does. Up to 0.7.25 iOS settled it with the ease-in-out too.
 
 **Sized sheets** (the `sheet`/`popup` presets, or any modal with a `presentation`
 block anchored `bottom`/`top`) are driven from the *frame*, so dragging toward the
