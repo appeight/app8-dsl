@@ -903,6 +903,68 @@ Write the current scroll offset to a variable. The value updates as the user scr
 
 The value written is the vertical (or horizontal) content offset in points, adjusted for content insets.
 
+### Scroll to an Item
+
+> Since 0.7.27 on iOS and the web renderer. Android: planned. Older engines ignore it and
+> leave the list where it is.
+
+`scrollToItem` keeps an item in view: a rail of tabs scrolls its selected pill to the
+middle, a list opens on the row it was given.
+
+```json
+{
+  "type": "collection",
+  "id": "dayRail",
+  "content": {
+    "properties": {
+      "data": "{{days}}",
+      "layout": { "type": "horizontal", "itemWidth": "auto", "itemHeight": 36, "itemSpacing": 8, "contentInsets": { "left": 16, "right": 16 } },
+      "scrollToItem": { "id": "{{selectedDay}}", "position": "center", "animated": true }
+    },
+    "template": { "type": "view", "content": { "children": [] } }
+  }
+}
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `id` | expression | | The item to show. Compared, as text, with each item's identity: the value at `changes.itemId`, else at `id` |
+| `section` | string / expression | | Instead of `id`: a section's key (as in `sectionDefinitions`, or a `groupBy` group). The section's header, or its first item when it has none, is placed. A list opens at a section this way |
+| `position` | string | `"center"` | Where the item rests: `"center"`, `"start"`, `"end"`, or `"visible"` (the least scroll that shows it whole; none when it already shows) |
+| `animated` | boolean | `true` | Animate changes of `id`. The first placement is never animated |
+
+- The list scrolls along its own axis: a horizontal collection sideways, a vertical one up and
+  down. The content insets count as part of the content, so `"start"` puts the item at the
+  inset.
+- It applies when the list first lays out, without animation (the screen opens with the item
+  in place), and again whenever `id` gives another value. Data that arrives later places it
+  the first time it holds the item.
+- The offset is clamped to the content: the first and last items cannot be centred and rest
+  at the ends instead.
+- A finger on the list wins: while the user drags or the list still glides from a drag, a
+  change of `id` does not move it.
+- An `id` that is empty or matches no item does nothing. Two items with the same identity:
+  the first one counts. With both `section` and `id`, `section` counts.
+A list that opens at the section of today:
+
+```json
+{
+  "type": "collection",
+  "id": "agenda",
+  "content": {
+    "properties": {
+      "data": "{{events}}",
+      "groupBy": "{{item.day}}",
+      "scrollToItem": { "section": "{{today}}", "position": "start" }
+    },
+    "template": { "type": "view", "content": { "children": [] } }
+  }
+}
+```
+
+- Not with `currentPageVariable` on the same collection: the page variable decides the
+  offset there.
+
 ---
 
 ## Actions

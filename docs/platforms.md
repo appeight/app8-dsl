@@ -230,6 +230,7 @@ A new DSL feature lands only when both columns are filled (see
 | `screen.sensorHousing` (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#sensor-housing). Earlier engines leave it empty |
 | App `overlay` (0.7.27) | ✓ (0.7.27) | planned | See [navigation.md](navigation.md#app-overlay). Earlier engines leave it out |
 | Anchored popup (`presentation.anchor`, `onFailure`) (0.7.27) | ✓ (0.7.27) | planned | See [transitions.md](transitions.md#anchored-popup). Earlier engines open a centred popup |
+| Collection `scrollToItem` (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md#scroll-to-an-item). Earlier engines leave the list where it is |
 | `app.platforms` floors | planned | planned | DSL 1.1 |
 
 Exact Android chrome numbers (heights, paddings, icon sizes, motion) and their
