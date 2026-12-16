@@ -563,6 +563,80 @@ Trigger haptic feedback.
 |----------|------|-------------|
 | `hapticStyle` | string | `light`, `medium`, `heavy`, `success`, `warning`, `error`, `selection` |
 
+### Copy to Clipboard
+
+Puts text on the system clipboard. The actions after it in the list run as usual
+(a "Copied" label, a `wait` that hides it again):
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines skip it.
+
+```json
+{ "type": "copyToClipboard", "value": "{{code}}" }
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `value` | expression | The text to copy. A number or boolean is copied as its text; an empty or missing value leaves the clipboard as it is |
+
+| Platform | What it does |
+|----------|--------------|
+| iOS | `UIPasteboard.general.string` |
+| Web renderer | `navigator.clipboard.writeText` (a page without clipboard access copies nothing) |
+
+### Share
+
+Opens the system share sheet with a link, text and pictures.
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines skip it.
+
+```json
+{
+  "type": "share",
+  "items": [
+    { "url": "{{inviteLink}}" },
+    { "text": "Join the list" },
+    { "image": "{{coverURL}}" }
+  ],
+  "onSuccess": { "type": "updateVariable", "variableName": "shared", "value": true },
+  "onCancel": []
+}
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `items` | Item[] | What to share, in order. Each item is one of `{ "url" }` (a link), `{ "text" }`, `{ "image" }` (an `https` URL or an asset name). Expressions work in every value; an item whose value is empty is left out |
+| `onSuccess` | Action \| Action[] | Runs when the person shared (picked a target and it finished) |
+| `onCancel` | Action \| Action[] | Runs when the sheet closed without sharing |
+
+The rest of the action list continues straight away, like `request`. Nothing opens when
+no item has a value.
+
+| Platform | What it does |
+|----------|--------------|
+| iOS | `UIActivityViewController` over the top screen; pictures are loaded first (a picture that does not load is left out) |
+| Web renderer | `navigator.share` where the browser has it (pictures as files when it can share files); elsewhere the first link (else the text) is copied to the clipboard and `onSuccess` runs |
+
+### Wait
+
+Runs `then` after a delay. The rest of the list does not wait.
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines skip it.
+
+```json
+{ "type": "wait", "seconds": 2, "id": "copied", "then": [
+  { "type": "updateVariable", "variableName": "copied", "value": false }
+] }
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `seconds` | number / expression | The delay. Negative or missing is 0 (the next turn of the run loop) |
+| `then` | Action \| Action[] | Runs when the delay is over, in the scope the `wait` ran in |
+| `id` | string | Optional. A `wait` with the same `id` on the same screen that is still waiting is stopped and starts again: tapping "Copy" twice hides the label 2 seconds after the second tap |
+
+A `wait` ends with its screen: when the screen closes before the delay is over, `then`
+does not run.
+
 ### Open URL
 
 Open a URL. `url` supports expressions.

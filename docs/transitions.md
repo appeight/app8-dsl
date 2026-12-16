@@ -393,7 +393,7 @@ button, a short menu under a field. A pointer can point at the anchor.
 | `spacing` | number | 8 | Points between the anchor and the tip of the pointer (the card's edge without a pointer) |
 | `margin` | number / object | 16 | The least distance from the card to the screen edges, inside the safe area. Without an anchor `margin` keeps its usual meaning and default (0) |
 | `pointer` | `{ width, height, radius }` | none | A triangle from the card toward the anchor's middle: `width` of its base (16), `height` (8), `radius` rounding its tip (2). It is drawn in the card's own fill and casts the card's `shadow` with it |
-| `lift` | boolean | `false` | The anchor stays above the dimming and can be tapped: the tap closes the popup and then goes on to the anchor (a tab is selected, the component's `tap` actions run) |
+| `lift` | boolean | `false` | The anchor is drawn above the dimming and can be tapped: the tap closes the popup (its screen's `disappear` event runs) and then goes on to the anchor (a tab is selected, the component's `tap` actions run). Only the anchor itself is lifted, its own shape and content as drawn when the popup opened; what is behind it (a bar's glass, the selection marker) stays dimmed |
 
 Rules:
 - `width` and `height` size the card as for any sized modal; `align` does not

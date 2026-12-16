@@ -122,6 +122,28 @@ at a tab, a banner or a small player.
 - `{ "component": "tipLayer" }` is the same as `"tipLayer"`. Any other value is
   no overlay.
 
+### Overlay level
+
+> Since 0.7.27 on iOS and the web renderer.
+
+By default the overlay is drawn above modals too. With `"level": "belowModals"`
+it lies under popups, sheets and their dimming, and still above every screen
+and the tab bar: a banner or a small player that a sheet may cover.
+
+```json
+{
+  "title": "Tasks",
+  "overlay": { "component": "playerBar", "level": "belowModals" }
+}
+```
+
+| `level` | Drawn |
+|---------|-------|
+| `top` (default) | Above every screen, the tab bar and modals |
+| `belowModals` | Above every screen and the tab bar, under modals and their dimming |
+
+Any other value is `top`.
+
 ---
 
 ## Flows
