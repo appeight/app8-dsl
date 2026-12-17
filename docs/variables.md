@@ -97,8 +97,11 @@ The variables live as long as the screen. A screen that is closed (popped or dis
 and opened again starts from its declared `initialValue`s and the navigation's `params`,
 as a new screen. A `wait` of the closed screen ends with it and never runs on the new
 one. A screen still on the stacks (a tab, a screen under a pushed one)
-keeps its values. Web renderers before 0.7.27 kept a closed screen's values for its next
-opening.
+keeps its values. Each instance of a screen on the stacks has its own: a screen pushed over
+itself (a product opening a related product) starts from its declared values and that push's
+`params`, and the instance under it keeps its values, its scroll position and its waits until
+it closes. Web renderers before 0.7.27 kept a closed screen's values for its next opening and
+gave every open instance of a screen one set of values.
 
 ### Component Scope
 
