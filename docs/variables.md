@@ -909,6 +909,22 @@ Computed variables automatically recalculate when dependencies change.
 
 In this example, `displayedTasks` is listed first but depends on `currentFilter` and `tasks`. The engine detects this and initializes `currentFilter` and `tasks` first.
 
+#### An expression as `initialValue`
+
+An `initialValue` written as an expression is evaluated **once**, when the variable is defined, in the scope that exists then: app variables, `system`, `screen`, the screen's navigation params, and the variables of the same `variables` object it reads (those are defined first, as for `computed`). Variables that read nothing of their batch are defined in name order. A lone `{{…}}` keeps the type of its value (a number, a boolean, an object); text around it makes a string. Unlike `computed`, the variable does not follow what it read: it changes only when written. `resetVariables` restores the value the expression had at definition. A screen opened again with new params evaluates the expressions that read those params again.
+
+```json
+{
+  "variables": {
+    "pageSize": { "type": "number", "initialValue": 20 },
+    "limit": { "type": "number", "initialValue": "{{pageSize * 2}}" },
+    "title": { "type": "string", "initialValue": "{{itemName}} ({{limit}})" }
+  }
+}
+```
+
+`limit` starts at `40` (a number), `title` at `"Desk (40)"` when the screen opens with `itemName: "Desk"`. Writing `pageSize` later leaves `limit` as it is.
+
 ### Form Validation Example
 
 ```json
