@@ -93,6 +93,13 @@ Defined in `screen.content.variables`. Available within that screen.
 }
 ```
 
+The variables live as long as the screen. A screen that is closed (popped or dismissed)
+and opened again starts from its declared `initialValue`s and the navigation's `params`,
+as a new screen. A `wait` of the closed screen ends with it and never runs on the new
+one. A screen still on the stacks (a tab, a screen under a pushed one)
+keeps its values. Web renderers before 0.7.27 kept a closed screen's values for its next
+opening.
+
 ### Component Scope
 
 Defined within a component. Local to that component.
