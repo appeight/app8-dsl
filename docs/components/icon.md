@@ -39,6 +39,7 @@ The most-used fields are below; see [styles.md → IconStyle](../styles.md#icons
 | `symbolFontSize` | number | SF Symbol point size |
 | `material` | Material | Background |
 | `alpha` | number | Opacity |
+| `contentMode` | `center` / `scaleAspectFit` / `scaleAspectFill` / `scaleToFill` | How a symbol sits in the icon's frame. Default `center`: drawn at `symbolFontSize`, centred, overflowing a smaller frame evenly. The scale modes scale the symbol's image (its whole box at `symbolFontSize`, with the room around the glyph) to fit, fill or stretch to the frame, as `UIImageView` does: `circlebadge.fill` fitted to a 9.67 pt frame shows a dot of about 7.9 pt. Web renderer since 0.7.27 (it drew the point size in every mode) |
 
 ## Example
 

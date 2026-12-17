@@ -275,6 +275,7 @@ A new DSL feature lands only when both columns are filled (see
 | Web flow: `openURL` `returnURL`, `onReturn`, `onCancel`, `returned` (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#web-flow-with-a-return). iOS: `ASWebAuthenticationSession` for a custom-scheme `returnURL`, else the in-app browser closed by `open(link:)` |
 | Day readers of the clock, computed values passed on only when changed (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#computed-variables). `today()`, `daysUntil`, `ageInYears` readers are evaluated again when the day, time zone or locale changes; `now()`/`timeAgo` readers on every tick. A computed list or object equal to the previous one is not passed on. Web: computed values kept until what they read changes |
 | A number as `value` of a view's transform and `alpha` (0.7.27) | ✓ (0.7.27) | planned | See [animations.md](animations.md#repeating-animations). iOS up to 0.7.26 dropped a number there, so a constant `repeat` loop stood still |
+| Icon `contentMode` for symbols (web 0.7.27) | ✓ | planned | See [icon.md](components/icon.md#style-iconstyle). iOS always followed it (UIImageView); the web renderer drew the point size in every mode before 0.7.27 |
 | `app.platforms` floors | planned | planned | DSL 1.1 |
 
 Exact Android chrome numbers (heights, paddings, icon sizes, motion) and their
