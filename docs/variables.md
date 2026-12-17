@@ -730,6 +730,11 @@ Dates are strings: a date `"2026-11-25"` (`yyyy-MM-dd`, a calendar day in the de
 | `weekdayIndex(date)` | The date's position in its week, `0`–`6`, where `0` is the locale's first weekday (a Monday is `0` in de-AT, `1` in en-US). Since 0.7.16 | `2` (de-AT), `3` (en-US) |
 
 `now()` and `today()` re-evaluate when the screen appears and on every `timer` tick; there is no running clock.
+Since 0.7.27 an expression that reads only the day (`today()`, `daysUntil`, `ageInYears`, without `now()`
+in it) is evaluated again only when the calendar day, the time zone or the locale has changed since it
+was last evaluated: at the next screen appearance or tick after midnight, or when the app comes back to
+the front. One with `now()` or `timeAgo` in it (also `daysUntil(now())`, `formatDate(now(), …)`) follows
+every tick. Engines up to 0.7.26 evaluated every `today()` reader on every tick.
 
 **First weekday.** `startOfWeek` and `weekdayIndex` follow the device's region (and the user's "first day of week" setting where the platform has one), not the app's language: Monday in most of Europe (`de-AT`, `de-DE`, `en-GB`, `fr-FR`), Sunday in the US, Canada, Brazil and Japan (`en-US`, `pt-BR`, `ja-JP`), Saturday in some Middle Eastern regions (`ar-EG`, `fa-IR`). They use the CLDR week data of each platform's calendar. The weekday of a date-time is the weekday in the device time zone. Examples for Wednesday 25 November 2026:
 
@@ -870,6 +875,24 @@ a cart, a wishlist, a chosen variant per product.
 ## Computed Variables
 
 Computed variables automatically recalculate when dependencies change.
+
+- A computed value is evaluated when a variable it reads changes, not when it is read. A
+  value that comes out the same as before (lists and objects compared by content, in order,
+  with their types) is not passed on, so the lists and labels showing it do not redraw.
+  Since 0.7.27 (the web renderer evaluated on every read, iOS passed every list on).
+- **Write a value used twice once.** A part written twice in one expression is evaluated
+  twice, and inside `map` or `filter` once for every item: a filter whose condition repeats
+  the list it filters costs the square of the list's length. Give the part its own computed
+  variable and read that:
+
+```json
+{
+  "variables": {
+    "dated": { "type": "array", "computed": "{{map(events, merge(item, {'days': daysUntil(item.date)}))}}" },
+    "upcoming": { "type": "array", "computed": "{{sortBy(filter(dated, item.days >= 0), 'days')}}" }
+  }
+}
+```
 
 ```json
 {
