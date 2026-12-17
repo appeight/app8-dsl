@@ -263,6 +263,7 @@ A new DSL feature lands only when both columns are filled (see
 | `system.permissions`, `requestPermission`, `openSettings` (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#system-values) and [actions.md](actions.md#request-permission). The engine holds notifications and camera; every other permission comes from the host (`App8PermissionSource` on iOS, `AppRuntime.permissionSource` on the web), else `unavailable`. Web renderer: simulated prompts. Earlier engines leave `system` empty and skip both actions |
 | Live sources: operations with `live`, `source`, `params` (0.7.27) | ✓ (0.7.27) | planned | See [operations.md](operations.md#live-sources). iOS: the data source adopts `App8LiveSource`; web: `AppRuntime.liveSource`, fed from `live/<name>.json` by the dev tools. An operation without `url` breaks `app.json` on earlier iOS engines |
 | Web flow: `openURL` `returnURL`, `onReturn`, `onCancel`, `returned` (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#web-flow-with-a-return). iOS: `ASWebAuthenticationSession` for a custom-scheme `returnURL`, else the in-app browser closed by `open(link:)` |
+| Account change in two steps: `endSession`, `startSession`, `session: "none"` (0.7.27) | ✓ (0.7.27) | planned | See [host-integration.md](host-integration.md#account-change). iOS `App8.endSession()` / `App8.startSession()`, web `endSession()` / `startSession()`; `clearPersistedData` is both |
 | `app.platforms` floors | planned | planned | DSL 1.1 |
 
 Exact Android chrome numbers (heights, paddings, icon sizes, motion) and their

@@ -48,6 +48,7 @@ Operations are a map under `app.operations` in `app.json`.
 | `result` | expression | `"{{response.body}}"` | The part of the response that is the result. For a paged operation: the array of one page |
 | `paging` | object | | Makes the operation paged, see [Paging](#paging) |
 | `itemId` | string | `"id"` | Key that identifies an item of an array result. An item already in the list is not added again by a later page |
+| `session` | string | | `"none"`: runs while the session is closed (sign-in), see [account change](host-integration.md#account-change). Since 0.7.27 |
 
 Expressions in an operation read these names and the app's variables, never a screen's
 variables, so a call means the same wherever it is used:
@@ -110,10 +111,11 @@ The variable's value is an object:
   scroll tries again.
 - A query is a screen or app variable. It lives as long as its scope; a screen that is
   removed drops its answers.
-- **The session's end** ([account change](variables.md#persisted-variables), since
+- **The session's end** ([account change](host-integration.md#account-change), since
   0.7.27): no answer to a page or a `runOperation` that started before it is written,
-  and its `onSuccess` / `onError` do not run. A query starts over (a `manual` one goes
-  back to `idle`), so a query still on screen loads again for the next account.
+  and its `onSuccess` / `onError` do not run. A query goes back to `loading` without
+  data (a `manual` one to `idle`) and sends nothing until the host opens the next
+  session; then a query still on screen loads again for the next account.
 
 ### Changing items
 

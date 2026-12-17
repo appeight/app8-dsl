@@ -1026,6 +1026,7 @@ Make an HTTP request from the DSL.
 | `progressVariable` | string | | Variable that follows the call from `0` to `1`: the share of the body sent so far, `1` when the answer has arrived. Since 0.7.27 |
 | `scope` | string | `"screen"` | `"screen"`: the callbacks end with the screen that started the call (the lifetime rule below). `"app"`: the call and its callbacks go on when that screen is gone. Since 0.7.27 |
 | `id` | string | | A name for the call, for [`cancelRequest`](#cancelrequest). A call with the same `id` that is still running is cancelled when this one starts. Since 0.7.27 |
+| `session` | string | | `"none"`: the call goes out while the session is closed, between the host's `endSession` and `startSession` (sign-in). Other calls wait for the next session. See [account change](host-integration.md#account-change). Since 0.7.27 |
 
 **The `response` object.** While `onSuccess` or `onError` run, `response` is in scope:
 
@@ -1064,8 +1065,8 @@ Rules:
   `request`, `emit`, `haptic`. A screen variable written there is not on screen any
   more; the [linter](#request-lint) reports one. Several calls run at once, each on its
   own. An app-scope call ends, without running its callbacks or writing anything,
-  when the app's session ends: the host's `App8.clearPersistedData()` at an account
-  change ([persisted variables](variables.md#persisted-variables)). Calls do not go
+  when the app's session ends: the host's `App8.endSession()` at an account
+  change ([account change](host-integration.md#account-change)). Calls do not go
   on after the app is closed: there is no background upload.
 - **Progress** (since 0.7.27). `progressVariable` is set to `0` when the call starts,
   grows while the body is sent (a file upload shows its progress), and is `1` when the
