@@ -1077,7 +1077,7 @@ The value written is the vertical (or horizontal) content offset in points, adju
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `stretchesTopChild` | boolean | `false` | Vertical lists only (not `inverted`). Pull-down at the top grows the first item or header by the pull with its top on the collection's top edge; only its background scales |
+| `stretchesTopChild` | boolean | `false` | Vertical lists only (not `inverted`). Pull-down at the top grows the first item or header by the pull; its top stays where it rests (below the list's top inset), only its background scales |
 
 It works as on a scroll view ([Stretchy top](components/scroll-view.md#stretchy-top)), with the topmost cell in place of the
 scroll view's first child: the first section header (`defaultSectionHeader`, `sectionHeaders`) when there is one, else
