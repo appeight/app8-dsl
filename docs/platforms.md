@@ -237,6 +237,8 @@ A new DSL feature lands only when both columns are filled (see
 | `fill.image` in materials (0.7.27) | ✓ (0.7.27) | planned | See [styles.md](styles.md#image-fill). Earlier engines draw nothing for the layer |
 | Glass `tint` (0.7.27) | ✓ (0.7.27) | planned | See [styles.md](styles.md#glass-tint). Earlier engines draw the glass without the colour. The web renderer approximates iOS glass with a CSS backdrop filter: over flat light backdrops a tint lands within 3 colour levels of iOS; a near-white tint of alpha 0.5 and over keeps the backdrop's colour as iOS does, within 6 levels over warm, tan and navy backdrops; a white tint of 0.2 over a coloured backdrop, and light warm tints over photos, can be 10 to 26 levels off |
 | Glass that merges, `glassGroup` (0.7.27) | ✓ (0.7.27, iOS 26) | planned | See [styles.md](styles.md#glass-that-merges). iOS before 26 and the web renderer draw each glass alone |
+| Glass `tint` inside a `glassGroup` (0.7.27) | ✓ (0.7.27) | planned | Each grouped glass keeps its tint; earlier iOS engines drew it untinted |
+| Asset pixel scale, `name@2x` / `name@3x` (0.7.27) | ✓ (0.7.27) | planned | See [image.md](components/image.md#pixel-scale). Web: drawn at that density too |
 | Date functions take milliseconds (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#clock-date-arithmetic-and-the-week). Earlier engines return `null` for a number |
 | `hidesTabBar` per screen (0.7.27) | ✓ (0.7.27) | planned | See [screen.md](components/screen.md). Earlier engines keep the bar hidden above a screen that hides it |
 | List layout expressions (0.7.27) | ✓ (0.7.27) | planned | `contentInsets` sides, `itemWidth`, `itemHeight` as expressions; earlier iOS read 0 and 100 |

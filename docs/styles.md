@@ -700,7 +700,8 @@ round glass buttons, or a glass bubble that grows out of a button.
 
 The glass is drawn under the group's content, where each descendant is,
 following its moves, fades and animations; the descendants' content stays on
-top. Glass with `container: true` is not merged: it hosts its own content. A
+top. Each glass keeps its own [tint](#glass-tint) in the group (engines before
+0.7.27 drew grouped glass untinted). Glass with `container: true` is not merged: it hosts its own content. A
 group inside a group: the glass belongs to the nearest one.
 
 ### Glass tint

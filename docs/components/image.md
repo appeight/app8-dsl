@@ -40,6 +40,22 @@ Names and URLs are expressions like any text: in a collection cell,
 
 An image with none of these draws nothing (its background and size still apply).
 
+## Pixel scale
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines
+> draw every file at one pixel per point.
+
+A file from the bundle (or the host's asset map) whose name ends in `@2x` or
+`@3x`, before its extension, holds that many pixels per point: `badge@3x.png`,
+120 pixels wide, is 40 points wide. This sets its natural size, which
+`contentMode` `center` (and the other modes that do not scale) and a size
+from the content use. Other names, and remote URLs, are one pixel per point.
+The same holds for an image fill (styles.md, Fill).
+
+```json
+{ "type": "image", "content": { "properties": { "type": "localAsset", "name": "badge@3x.png" }, "style": { "contentMode": "center" } } }
+```
+
 ## Photo references
 
 A `url` (or `name`) that is a photo reference, `photo://<id>` from
