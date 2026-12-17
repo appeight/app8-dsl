@@ -99,16 +99,12 @@ and its reference works everywhere a `capturePhoto` reference does. `photo.sourc
 `camera`. Error codes: `permissionDenied` (`state` is `denied`), `unavailable` (no
 camera, or the camera is not running), `failed` (see the table below).
 
-### `startRecording` and `stopRecording`
+### `startRecording`
 
 ```json
 { "type": "startRecording", "component": "scanner", "maxDuration": 15, "resultVariable": "clip",
   "onSuccess": { "type": "updateVariable", "variableName": "clipPoster", "value": "{{video.poster}}" },
   "onError": { "type": "updateVariable", "variableName": "clipError", "value": "{{error.code}}" } }
-```
-
-```json
-{ "type": "stopRecording", "component": "scanner" }
 ```
 
 `startRecording` begins a recording on a camera whose `mode` is `video`; `stopRecording`
@@ -120,6 +116,16 @@ recording. A recording also ends when `maxDuration` is reached, when `isActive` 
 case, and the callbacks follow the `request` lifetime rule. `resultVariable` and the
 error codes are as for `captureVideo`. A `startRecording` while one runs, and a
 `stopRecording` with none running, do nothing.
+
+### `stopRecording`
+
+```json
+{ "type": "stopRecording", "component": "scanner" }
+```
+
+Ends the recording of that camera; `startRecording`'s callbacks run when the video is stored.
+
+### What the actions answer
 
 | Situation | `takePhoto` | `startRecording` |
 |-----------|-------------|------------------|
