@@ -565,6 +565,8 @@ reads `me` only once it exists. Since 0.7.27; before, iOS kept the raw text of a
 | `sortBy(array, key)` | Objects sorted by the value at `key` (a dot path such as `'price.amount'`), ascending. See [sortBy](#sortby) | `{{sortBy(products, 'price')}}` |
 | `sortBy(array, key, ascending)` | Same; pass `false` for descending | `{{sortBy(products, 'name', false)}}` |
 | `groupRows(array, key)` | Objects grouped by the value of the field `key`: a list of `{ "key": …, "items": […] }` in order of first appearance. See [groupRows](#grouprows). Since 0.7.27 | `{{groupRows(tasks, 'day')}}` |
+| `random(min, max)` | A random number between `min` and `max`: with two whole numbers a whole number, both ends included; otherwise a decimal from `min` up to (not including) `max`. Only in an action value or an initial value. See [Random](#random). Since 0.7.27 | `{{random(1, 6)}}` |
+| `shuffle(list)` | A new list with the items of `list` in random order. Only in an action value or an initial value. See [Random](#random). Since 0.7.27 | `{{shuffle(tips)}}` |
 | `parseJSON(text)` | The value a JSON text holds (object, array, text, number, boolean or `null`); null when `text` is not text or not JSON. See [parseJSON](#parsejson). Since 0.7.27 | `{{parseJSON(payload).items}}` |
 | `reverse(array)` | Reversed copy | `{{reverse(items)}}` |
 | `slice(array, start)` | Sub-array from `start` to end | `{{slice(items, 1)}}` |
@@ -618,6 +620,45 @@ it gives `[{ "key": "Mon", "items": [Plan, Review] }, { "key": "Tue", "items": [
   different keys; elements without the field (or not objects) share one group with key `null`.
 - An `array` that is not an array gives `[]`.
 - Engines before 0.7.27 do not know `groupRows`: the expression fails and the value stays empty.
+
+#### Random
+
+`random(min, max)` and `shuffle(list)` draw anew each time they run, so they run only where
+they run once: in an action's value (`updateVariable` and the other variable actions) and in
+a variable's `initialValue`. A screen's variable draws when the screen opens; an app variable
+when the app starts.
+
+```json
+{
+  "type": "screen",
+  "id": "tips",
+  "content": {
+    "variables": {
+      "order": { "type": "array", "initialValue": "{{shuffle(allTips)}}" },
+      "dice": { "type": "number", "initialValue": 1 }
+    },
+    "children": [
+      {
+        "type": "button",
+        "id": "roll",
+        "content": {
+          "properties": { "text": "Roll" },
+          "actions": { "tap": [ { "type": "updateVariable", "variableName": "dice", "value": "{{random(1, 6)}}" } ] }
+        }
+      }
+    ]
+  }
+}
+```
+
+- `random` of two whole numbers gives a whole number, both ends included (`random(1, 6)`
+  gives 1 to 6). Otherwise it gives a decimal from `min` up to, not including, `max`. The
+  two ends may come in either order. Anything but two numbers fails.
+- `shuffle` returns a new list; the list it reads is unchanged. Not a list: it fails.
+- Anywhere else (a text, a property, `computed`, `isHidden`, a condition a screen draws
+  with) they fail as an [expression that fails](#expressions-that-fail): a screen must draw
+  the same picture every time it is drawn. Bundle lint warns (`expr.randomOutsideAction`).
+- Engines before 0.7.27 do not know them: the expression fails.
 
 #### parseJSON
 
