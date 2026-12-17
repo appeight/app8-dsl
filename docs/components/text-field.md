@@ -15,7 +15,7 @@ Single-line text input.
 | `properties.isSecure` | boolean | false | Password field |
 | `properties.isEnabled` | boolean/expression | true | Whether the field takes changes; see [Disabled while focused](#disabled-while-focused) |
 | `properties.autocapitalization` | Autocap | `sentences` | Auto-capitalization |
-| `properties.autocorrection` | boolean | true | Auto-correction |
+| `properties.autocorrection` | boolean | true | Auto-correction. `false` also leaves out the prediction bar above the keyboard |
 | `properties.maxLength` | number | | Max character count; a change that would go over is refused |
 | `properties.advanceWhenFull` | boolean | false | With `maxLength`: the next field takes the focus once the text is full |
 | `properties.inputMask` | string | | Digit mask: `#` takes one digit, every other character is written as is (`"(###) ###-####"`). See [Input rules](#input-rules) |
@@ -269,8 +269,10 @@ new screens use `onSubmit`.
 `"spellCheck": false` is for text that is not prose: codes, names of things, tags, search
 terms. The field shows no spelling marks, does not autocorrect and the keyboard has no
 prediction bar (iOS: `spellCheckingType`, `autocorrectionType` and `inlinePredictionType`
-off; web: `spellcheck`, `autocorrect` and `autocomplete` off). `autocorrection` alone keeps
-the prediction bar.
+off; web: `spellcheck`, `autocorrect` and `autocomplete` off). `"autocorrection": false` alone
+also leaves out the prediction bar (iOS 26.5: `autocorrectionType` `.no` with spell checking on
+shows the keyboard without it, 308 points high on a 390 point wide phone instead of 335); spelling
+marks stay.
 
 ## Text insets
 

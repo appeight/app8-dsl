@@ -15,7 +15,7 @@ Multi-line text input.
 | `properties.keyboardAppearance` | string | `default` | `default`, `light` or `dark`, as on a [text field](text-field.md#keyboard-appearance) |
 | `properties.inputAccessory` | Component | | Shown above the keyboard while this view has the focus, as on a [text field](text-field.md#input-accessory) |
 | `properties.autocapitalization` | Autocap | `sentences` | Auto-capitalization |
-| `properties.autocorrection` | boolean | true | Auto-correction |
+| `properties.autocorrection` | boolean | true | Auto-correction. `false` also leaves out the prediction bar above the keyboard |
 | `properties.maxLength` | number | | Max character count |
 | `properties.isEnabled` | boolean/expression | true | Enable input; false on the focused view keeps the focus and refuses changes (as [text field](text-field.md#disabled-while-focused)) |
 | `properties.scrollEnabled` | boolean | true | Enable scrolling. `false`: without a height in the layout, the view is as tall as its text (see [Height from the text](#height-from-the-text)) |
