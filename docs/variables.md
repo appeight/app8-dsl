@@ -414,6 +414,34 @@ expression and follow it live.
 
 ---
 
+### Expressions that fail
+
+An expression can fail: it reads a name that is not defined (yet), such as an app
+variable a query has not filled, or it calls a function with the wrong values. The raw
+`{{…}}` text never reaches the screen:
+
+- An `initialValue` that fails gives the variable its type's empty value (`""`, `0`,
+  `false`, `[]`; an object is `null`), with a warning in the log.
+- An action value (`updateVariable` and the other variable actions) that is one whole
+  `{{…}}` and fails writes nothing: the variable keeps its value, and the log says why.
+- Inside a longer text, a part that reads a name that is not defined reads as empty
+  (`"Note: {{me.note}}"` gives `"Note: "`), as in a label's text.
+
+Write the expression so that it does not fail when it can: `{{me && me.note ? me.note : ''}}`
+reads `me` only once it exists. Since 0.7.27; before, iOS kept the raw text of an
+`initialValue` that failed, and the web renderer kept the raw text of an action value.
+
+```json
+{
+  "type": "screen",
+  "content": {
+    "variables": {
+      "note": { "type": "string", "initialValue": "{{profile && profile.note ? profile.note : ''}}" }
+    }
+  }
+}
+```
+
 ## Operators
 
 ### Arithmetic

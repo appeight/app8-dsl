@@ -296,6 +296,7 @@ A new DSL feature lands only when both columns are filled (see
 | `keyboardDismissMode` on collections; on web also for scroll views (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md#touches-and-the-keyboard) |
 | Icon `contentMode` for symbols (web 0.7.27) | ✓ | planned | See [icon.md](components/icon.md#style-iconstyle). iOS always followed it (UIImageView); the web renderer drew the point size in every mode before 0.7.27 |
 | Screen variables per screen instance: a screen opened again starts from its declared values (web 0.7.27) | ✓ | planned | See [variables.md](variables.md#screen-scope). The web renderer kept a closed screen's values before 0.7.27 |
+| Expressions that fail: empty value, never the raw `{{…}}` (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#expressions-that-fail) |
 | `app.platforms` floors | planned | planned | DSL 1.1 |
 
 Exact Android chrome numbers (heights, paddings, icon sizes, motion) and their
