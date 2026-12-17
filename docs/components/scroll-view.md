@@ -13,7 +13,8 @@ Scrollable container.
 | `properties.contentInset` | EdgeInsets | | Explicit padding around the scroll content |
 | `properties.bounces` | boolean | true | Whether the scroll view bounces past its content edges. A vertical scroll view bounces even when its content is shorter than the viewport (see [Bounce](#bounce)) |
 | `properties.pagingEnabled` | boolean | false | Snap scrolling to multiples of the scroll view's bounds |
-| `properties.keyboardDismissMode` | KeyboardDismissMode | `none` | How an on-screen keyboard is dismissed while scrolling |
+| `properties.keyboardDismissMode` | KeyboardDismissMode | `none` | How an on-screen keyboard is dismissed while scrolling. Web renderer since 0.7.27 |
+| `properties.touchDelay` | boolean | true | `false`: touches reach the content at once (iOS `delaysContentTouches` off), and a drag that starts on a button still scrolls. Since 0.7.27; the web renderer shows presses at once already |
 | `properties.keyboardScroll` | KeyboardScroll | `{ "position": "visible" }` | Where a focused field comes to rest above the keyboard; see [Where the field comes to rest](#where-the-field-comes-to-rest). Since 0.7.27 |
 | `properties.decelerationRate` | DecelerationRate | `normal` | Deceleration rate after a scroll gesture ends |
 | `properties.autoScroll` | AutoScroll | | Continuous auto-scroll / marquee — see [Auto-scroll](#auto-scroll) |

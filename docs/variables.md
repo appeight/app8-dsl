@@ -26,6 +26,7 @@ Variables hold dynamic data. Expressions evaluate to values at runtime.
 | `schema` | string | No | Datasource path documenting the expected object shape for nav params |
 | `preview` | VariablePreview | No | Sample value used only during standalone `renderScreen()` — never in production flows |
 | `persist` | boolean | No | App scope only. Keep the value across app launches. See [Persisted Variables](#persisted-variables) |
+| `onChange` | Action / Action[] | No | Actions run when the value changes. See [On change](#on-change) |
 
 ---
 
@@ -877,6 +878,34 @@ a cart, a wishlist, a chosen variant per product.
   [requests](actions.md#request) and waits stop and write nothing more. Call it only
   after the host has changed its credentials, or use the two steps `App8.endSession()`
   and `App8.startSession()` ([account change](host-integration.md#account-change)).
+
+## On change
+
+> Since 0.7.27 on iOS and the web renderer. Android: planned. Older engines ignore it.
+
+`onChange` runs actions after each change of the variable's value, whoever wrote it, with
+`oldValue` and `value` in scope:
+
+```json
+{
+  "variables": {
+    "quantity": {
+      "type": "number",
+      "initialValue": 1,
+      "onChange": [
+        { "type": "updateVariable", "variableName": "note", "value": "{{oldValue}} to {{value}}" }
+      ]
+    }
+  }
+}
+```
+
+- It does not run for the initial value, and not when a write gives a value equal to the
+  one before (compared deeply, as for [computed](#computed-variables) values).
+- A change made by its own actions does not run them again.
+- An app variable's actions run on the screen on show; a screen or component variable's in
+  its own scope.
+- Not on a `computed` variable: put it on a variable the computation reads.
 
 ## Computed Variables
 

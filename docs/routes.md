@@ -50,6 +50,11 @@ screens.
 | `screen` | string | The screen id to push |
 | `params` | object | Parameters, as in a [`navigation`](actions.md#navigate-to-screen) action. Values may read `route` |
 | `transition` | Transition | As in a `navigation` action. Only the last screen's push is animated |
+| `over` | string | `"tabs"`: this entry and the ones after it go on the flow's stack, over the tab bar screen ([navigation.md](navigation.md#push-above-the-tab-bar), since 0.7.27). A route without one takes such screens away first |
+
+```json
+{ "path": "/play/{id}", "tab": "library", "push": [ { "screen": "album", "params": { "albumId": "{{route.id}}" } }, { "screen": "player", "over": "tabs" } ] }
+```
 
 ### Present
 

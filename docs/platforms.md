@@ -238,6 +238,9 @@ A new DSL feature lands only when both columns are filled (see
 | `fill.image` in materials (0.7.27) | ✓ (0.7.27) | planned | See [styles.md](styles.md#image-fill). Earlier engines draw nothing for the layer |
 | Glass `tint` (0.7.27) | ✓ (0.7.27) | planned | See [styles.md](styles.md#glass-tint). Earlier engines draw the glass without the colour. The web renderer approximates iOS glass with a CSS backdrop filter: over flat light backdrops a tint lands within 3 colour levels of iOS; a near-white tint of alpha 0.5 and over keeps the backdrop's colour as iOS does, within 6 levels over warm, tan and navy backdrops; a white tint of 0.2 over a coloured backdrop, and light warm tints over photos, can be 10 to 26 levels off |
 | Glass that merges, `glassGroup` (0.7.27) | ✓ (0.7.27, iOS 26) | planned | See [styles.md](styles.md#glass-that-merges). iOS before 26 and the web renderer draw each glass alone |
+| Glass `tint` inside a `glassGroup` (0.7.27) | ✓ (0.7.27) | planned | Each grouped glass keeps its tint; earlier iOS engines drew it untinted |
+| Push above the tab bar, `over: "tabs"` (0.7.27) | ✓ (0.7.27) | planned | See [navigation.md](navigation.md#push-above-the-tab-bar). Also on route `push` entries |
+| Asset pixel scale, `name@2x` / `name@3x` (0.7.27) | ✓ (0.7.27) | planned | See [image.md](components/image.md#pixel-scale). Web: drawn at that density too |
 | Date functions take milliseconds (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#clock-date-arithmetic-and-the-week). Earlier engines return `null` for a number |
 | `hidesTabBar` per screen (0.7.27) | ✓ (0.7.27) | planned | See [screen.md](components/screen.md). Earlier engines keep the bar hidden above a screen that hides it |
 | List layout expressions (0.7.27) | ✓ (0.7.27) | planned | `contentInsets` sides, `itemWidth`, `itemHeight` as expressions; earlier iOS read 0 and 100 |
@@ -283,6 +286,14 @@ A new DSL feature lands only when both columns are filled (see
 | Query `pages` (0.7.27) | ✓ (0.7.27) | planned | Paged queries keep each page beside `data`; array actions change both. See [operations.md](operations.md#pages) |
 | Day readers of the clock, computed values passed on only when changed (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#computed-variables). `today()`, `daysUntil`, `ageInYears` readers are evaluated again when the day, time zone or locale changes; `now()`/`timeAgo` readers on every tick. A computed list or object equal to the previous one is not passed on. Web: computed values kept until what they read changes |
 | A number as `value` of a view's transform and `alpha` (0.7.27) | ✓ (0.7.27) | planned | See [animations.md](animations.md#repeating-animations). iOS up to 0.7.26 dropped a number there, so a constant `repeat` loop stood still |
+| `appBackground: false` on a presented screen (0.7.27) | ✓ (0.7.27) | planned | See [navigation.md](navigation.md#app-background). The modal leaves out its copy of the app background; the system sheet background shows |
+| `scrollToItem.clamp: false` (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md). The resting place may lie past the range; kept until a drag or a new content size |
+| Negative or null width/height from an expression is no length (0.7.27) | ✓ (0.7.27) | planned | See [layout.md](layout.md#expression-dimensions). The constraint goes, also after a number and on cell reuse |
+| `alertActions` buttons from a list (`data`), a single object as a list of one (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#show-alert). `item` and `index` in scope for the title and action |
+| Variable `onChange` with `oldValue` and `value` (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#on-change). Web: app and screen variables |
+| `touchDelay: false` on collections and scroll views (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md#touches-and-the-keyboard). Web presses show at once already |
+| `keyboardDismissMode` on collections; on web also for scroll views (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md#touches-and-the-keyboard) |
+| Icon `contentMode` for symbols (web 0.7.27) | ✓ | planned | See [icon.md](components/icon.md#style-iconstyle). iOS always followed it (UIImageView); the web renderer drew the point size in every mode before 0.7.27 |
 | `app.platforms` floors | planned | planned | DSL 1.1 |
 
 Exact Android chrome numbers (heights, paddings, icon sizes, motion) and their

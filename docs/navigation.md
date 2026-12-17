@@ -55,6 +55,16 @@ of a section layout's `background` without `padding`: a `style` with a
   not black.
 - A screen that presents a modal keeps it behind. A modal draws its own copy
   behind its screens, which moves with the modal.
+- `"appBackground": false` on a `navigation` action that presents a screen (a
+  sheet, full screen or popup) leaves that copy out: behind screens without a
+  background of their own the system's sheet background shows (white, or the
+  elevated dark grey in dark appearance; black behind a full-screen modal). The
+  default is `true`. On a push it does nothing. Since 0.7.27; earlier engines
+  draw the copy.
+
+```json
+{ "type": "navigation", "nextScreen": "filters", "presentation": "sheet", "detents": ["medium"], "appBackground": false }
+```
 - A screen drawn alone, as in a preview, shows the app background behind it.
 - Without `background` nothing changes. Since 0.7.26; earlier engines leave it
   out.
@@ -929,6 +939,29 @@ Bars the app draws itself (a [`barStyle.component`](components/tab-bar-screen.md
 get the same behaviour with `selectTab` and `reselect: true` (since 0.7.27, see
 [select tab](actions.md#select-tab)). A text bar (`barStyle.variant: "text"`)
 reselects as the platform bar does.
+
+### Push above the tab bar
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier
+> engines push on the tab's own stack.
+
+A push from a tab's screen goes on that tab's own stack: the tab bar stays, or
+slides away with a screen that has `hidesTabBar`. `"over": "tabs"` pushes on
+the flow's stack instead, the one that holds the tab bar screen: the new screen
+covers the tab bar and everything under it. Back returns to the tab bar screen
+with its tab, and that tab's own stack, as they were. Pushes from the covering
+screen stay on the flow's stack. Transitions are those of any push. Without a
+tab bar screen under the screen, `over` is ignored.
+
+```json
+{ "type": "navigation", "nextScreen": "player", "over": "tabs" }
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `over` | string | none | `"tabs"`: push on the flow's stack, over the tab bar screen. Pushes only |
+
+A route's `push` entry takes the same `over` ([routes.md](routes.md#push)).
 
 ### Programmatic Tab Selection
 

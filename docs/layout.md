@@ -82,6 +82,16 @@ Expressions work for `width` and `height` of every component since 0.7.26. Up to
 0.7.25 iOS resolved them only for `view` and ignored them elsewhere. To size by
 the phone, read [`screen.width`](variables.md#reserved-screen-size).
 
+A negative or null value is no length: the width or height constraint goes and
+the content decides, as when the key is left out. An expression that changes
+from a number to null drops the constraint, and a number brings it back; a
+reused collection cell takes its new item's value. Since 0.7.27; earlier iOS
+engines kept the last number.
+
+```json
+{ "layout": { "height": "{{item.subtitle ? null : 0}}" } }
+```
+
 ---
 
 ## Position Properties

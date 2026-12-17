@@ -1013,6 +1013,32 @@ Write the current scroll offset to a variable. The value updates as the user scr
 
 The value written is the vertical (or horizontal) content offset in points, adjusted for content insets: 0 at rest, also under a status bar or navigation bar. (iOS up to 0.7.26 read minus the top safe area at rest.)
 
+### Touches and the keyboard
+
+> Since 0.7.27 on iOS and the web renderer. Android: planned. Older engines keep the defaults.
+
+```json
+{
+  "type": "collection",
+  "id": "results",
+  "content": {
+    "properties": { "data": "{{results}}", "keyboardDismissMode": "onDrag", "touchDelay": false },
+    "template": { "type": "view", "content": { "children": [] } }
+  }
+}
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `keyboardDismissMode` | string | `"none"` | As on a [scroll view](components/scroll-view.md#keyboarddismissmode-values): `"onDrag"` closes the keyboard when a drag begins, `"interactive"` lets the drag pull it down |
+| `touchDelay` | boolean | `true` | `false`: a touch reaches the items at once (a button highlights without the short wait a scrolling list keeps to tell a tap from a drag), and a drag that starts on a button still scrolls |
+
+- iOS: `UIScrollView.keyboardDismissMode`; `touchDelay: false` turns off
+  `delaysContentTouches` and lets the list cancel a control's touch when a drag begins.
+  The scroll views of horizontal sections take the same delay.
+- Web renderer: presses show at once already, so `touchDelay` changes nothing there;
+  `interactive` closes the keyboard when a vertical drag moves down.
+
 ### Scroll to an Item
 
 > Since 0.7.27 on iOS and the web renderer. Android: planned. Older engines ignore it and
@@ -1043,6 +1069,7 @@ middle, a list opens on the row it was given.
 | `position` | string | `"center"` | Where the item rests: `"center"`, `"start"`, `"end"`, or `"visible"` (the least scroll that shows it whole; none when it already shows) |
 | `animated` | boolean | `true` | Animate changes of `id`. The first placement is never animated |
 | `offset` | number / expression | `0` | Points added to the resting place that `position` gives, before it is held within the list's range. Positive scrolls further: `"position": "start", "offset": "{{screen.safeArea.top}}"` moves the item up under the status bar by its height. With `"visible"` it counts only when the list moves. Since 0.7.27 |
+| `clamp` | boolean | `true` | `false`: the resting place is not held within the list's range, so the first and last items can be centred or put at the start, past the content's end, as `setContentOffset` allows. The list stays there until it is dragged (it then bounces back) or its content size changes. Since 0.7.27 |
 
 - The list scrolls along its own axis: a horizontal collection sideways, a vertical one up and
   down. The content insets count as part of the content, so `"start"` puts the item at the
@@ -1051,7 +1078,21 @@ middle, a list opens on the row it was given.
   in place), and again whenever `id` gives another value. Data that arrives later places it
   the first time it holds the item.
 - The offset is clamped to the content: the first and last items cannot be centred and rest
-  at the ends instead.
+  at the ends instead. With `"clamp": false` they can:
+
+```json
+{
+  "type": "collection",
+  "id": "thread",
+  "content": {
+    "properties": {
+      "data": "{{messages}}",
+      "scrollToItem": { "id": "{{lastMessage}}", "position": "start", "clamp": false }
+    },
+    "template": { "type": "view", "content": { "children": [] } }
+  }
+}
+```
 - A finger on the list wins: while the user drags or the list still glides from a drag, a
   change of `id` does not move it.
 - An `id` that is empty or matches no item does nothing. Two items with the same identity:
