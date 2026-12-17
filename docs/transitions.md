@@ -356,7 +356,9 @@ a short card, a long list a tall one.
 - The height is measured as a self-sizing list row is: the screen is laid out at the card's
   width and its constraints decide the height. Pin the last child to the screen's bottom
   (with the gap you want under it), as in a row template. Children pinned only by their top
-  do not make the card taller.
+  do not make the card taller. A child pinned only to the bottom (a button bar) counts: it is
+  measured below the other children, with its bottom gap. The same holds for a sheet with
+  `detents: ["content"]`.
 - The card stops at `maxHeight` (default: the safe area less the margins). Longer content is
   cut off, unless it sits in a scroll view or a collection: such a view counts with the
   height of its content, then gets less room and scrolls.

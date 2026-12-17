@@ -77,6 +77,24 @@ Standard scrolling list.
 | `contentInsets` | object | | Padding around content: `top`, `left`, `bottom`, `right` |
 | `showsScrollIndicator` | boolean | `true` | Show or hide the vertical scroll indicator |
 
+#### The bottom inset
+
+A vertical list's `contentInsets.bottom` lies below its last row **twice**:
+once as the section's bottom padding and once as the collection's own scroll
+room after it. `"contentInsets": { "bottom": 20 }` leaves 40 pt under the last
+row. For a gap of 20 pt, give 10. Both renderers do this.
+
+| Layout | Bottom inset under the last item |
+|--------|----------------------------------|
+| `vertical` (estimated or numeric `itemHeight`, also with `swipeActions`), `grid`, `flow`, `masonry` | twice: once per non-empty section, plus once at the end |
+| `vertical` with `itemHeight: "fill"` or `pagingStyle: "paging"` | once |
+| `sectionLayouts` / `defaultSectionLayout` (mixed sections) | the outer `contentInsets.bottom` once at the end; each section's own `contentInsets.bottom` once per section |
+| `horizontal` | once, below the items in the collection's frame (it does not scroll vertically) |
+
+With several sections, every non-empty section adds its bottom padding, so
+the space between sections is the bottom inset too. A sheet sized to its
+content (`detents: ["content"]`) measures the list as drawn, with both.
+
 #### Vertical paging (a full-screen feed)
 
 One item per screen, swipe up for the next:
