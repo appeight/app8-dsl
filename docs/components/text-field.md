@@ -236,8 +236,10 @@ new screens use `onSubmit`.
   colour (the system placeholder colour by default) and the field's font: `03 / 1` shows
   `03 / 1D / YYYY`. It is never part of the text or the variable, and the caret and the
   delete key do not see it. With nothing typed the field's `placeholder` shows as usual
-  (give it the same text to show the whole mask). It is not drawn on a secure field or
-  when the text is centred or aligned right. Engines before 0.7.27 draw only the typed text.
+  (give it the same text to show the whole mask). In a centred or right-aligned field the
+  typed text and the rest are aligned as one text: `03 / 1D / YYYY` stands centred, so the
+  typed `03 / 1` starts left of where it would stand alone. It is not drawn on a secure
+  field. Engines before 0.7.27 draw only the typed text.
 - `maxLength` refuses a change that would make the text longer. With `"advanceWhenFull": true`
   the next field on the screen takes the focus once the text reaches `maxLength`, as
   one-time-code boxes do. Engines before 0.7.27 moved the focus for every field with a
