@@ -944,7 +944,11 @@ The **natural line height** is the font's own line height at its size: ascender 
 descender + line gap (`UIFont.lineHeight` on iOS). It depends on the font: about
 1.19 × the size for the system font (SF Pro), often 1.2 to 1.5 × for other
 fonts. `multiplier` multiplies it, as UIKit's `lineHeightMultiple` does: `1.0` is
-the font's default spacing, and the extra height goes above each line's glyphs.
+the font's default spacing. The whole difference between the line and the natural
+line height goes above each line's glyphs, on every line, the first included: above
+1 the glyphs sit lower in their line, below 1 they sit higher and may draw above the
+label's top edge. Renderers whose text layout splits leading half and half (CSS)
+shift each line by half that difference.
 
 A `fixed` line height splits its **leading** evenly above and below each line's
 glyphs, as CSS half-leading does. The leading is the line height minus the
