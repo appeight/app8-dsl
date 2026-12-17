@@ -14,7 +14,7 @@ Top-level container for a screen.
 | `onEvent` | EventTrigger[] | Screen lifecycle events — see [Event Triggers](#event-triggers) below |
 | `style` | ScreenStyle | Screen styling |
 | `additionalSafeAreaInsets` | EdgeInsets | Extra safe area insets applied to the screen — see [layout.md](../layout.md#additional-safe-area-insets-screen-level) |
-| `hidesTabBar` | boolean | Hide the tab bar when this screen is pushed |
+| `hidesTabBar` | boolean | Hide the tab bar while this screen is on top. Each screen's own value counts: a screen without it, pushed above one with it, shows the bar (since 0.7.27; before, the bar stayed hidden while any screen in the stack had it) |
 | `swipeBackEnabled` | boolean | Allow the interactive swipe-back (edge-pan pop) gesture while this screen is on top (default `true`). Set `false` for a forward-only screen — see [navigation.md — Disabling swipe-back](../navigation.md#disabling-swipe-back) |
 | `dismissKeyboardOnTap` | boolean | Dismiss keyboard when tapping outside inputs (default `true`) |
 | `userInterfaceStyle` | string | `"light"` or `"dark"`: this screen's appearance, whatever the app's. Absent: the screen follows the app. See [Light and dark](#light-and-dark) below. Since 0.7.10 |

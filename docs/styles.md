@@ -632,6 +632,52 @@ and the glass becomes touch-interactive. All of the view's children move togethe
 }
 ```
 
+### Glass that merges
+
+> Since 0.7.27 on iOS 26; the web renderer and iOS before 26 draw each glass
+> alone. Android is planned. Earlier engines ignore `glassGroup`.
+
+A view whose `visualEffect` has `glassGroup: true` draws no glass of its own:
+the glass of its descendants belongs together. On iOS 26 the system draws it in
+one pass, so glass shapes nearer than `spacing` points flow into one shape and
+part again as they move apart (`UIGlassContainerEffect`). Use it for a row of
+round glass buttons, or a glass bubble that grows out of a button.
+
+```json
+{
+  "type": "view",
+  "content": {
+    "style": { "material": [
+      { "id": "group", "type": "visualEffect", "content": { "glassGroup": true, "spacing": 12 } }
+    ] },
+    "children": [
+      { "type": "view", "id": "a", "content": {
+        "layout": { "leading": 0, "top": 0, "width": 44, "height": 44 },
+        "style": { "material": [
+          { "id": "g", "type": "visualEffect", "content": { "glass": "normal" } },
+          { "id": "c", "type": "corner", "content": { "radius": "capsule" } }
+        ] } } },
+      { "type": "view", "id": "b", "content": {
+        "layout": { "leading": 50, "top": 0, "width": 44, "height": 44 },
+        "style": { "material": [
+          { "id": "g", "type": "visualEffect", "content": { "glass": "normal" } },
+          { "id": "c", "type": "corner", "content": { "radius": "capsule" } }
+        ] } } }
+    ]
+  }
+}
+```
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `glassGroup` | boolean | `false` | The view's descendants' glass is drawn together; the view draws no glass |
+| `spacing` | number | `0` | How near, in points, two glass shapes start to merge |
+
+The glass is drawn under the group's content, where each descendant is,
+following its moves, fades and animations; the descendants' content stays on
+top. Glass with `container: true` is not merged: it hosts its own content. A
+group inside a group: the glass belongs to the nearest one.
+
 ### Glass tint
 
 > Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines

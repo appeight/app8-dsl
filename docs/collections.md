@@ -74,7 +74,7 @@ Standard scrolling list.
 | `itemHeight` | number / `"fill"` | | Fixed item height (items self-size without it). `"fill"`: each item is as tall as the collection's frame minus vertical insets (a full-screen feed) |
 | `pagingStyle` | string | `"continuous"` | `"continuous"` (free scroll) or `"paging"` (page by item height plus `itemSpacing`; by the frame for self-sizing items) |
 | `currentPageVariable` | string | | With `pagingStyle: "paging"`: the current page index, two-way, exactly as for [horizontal collections](#horizontal-carousel) |
-| `contentInsets` | object | | Padding around content: `top`, `left`, `bottom`, `right` |
+| `contentInsets` | object | | Padding around content: `top`, `left`, `bottom`, `right`, each a number or an expression (`"{{wide ? 24 : 16}}"`, worked out again when it changes; since 0.7.27 on iOS) |
 | `showsScrollIndicator` | boolean | `true` | Show or hide the vertical scroll indicator |
 
 #### Vertical paging (a full-screen feed)
@@ -992,7 +992,7 @@ Write the current scroll offset to a variable. The value updates as the user scr
 }
 ```
 
-The value written is the vertical (or horizontal) content offset in points, adjusted for content insets.
+The value written is the vertical (or horizontal) content offset in points, adjusted for content insets: 0 at rest, also under a status bar or navigation bar. (iOS up to 0.7.26 read minus the top safe area at rest.)
 
 ### Scroll to an Item
 
