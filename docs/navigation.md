@@ -55,6 +55,16 @@ of a section layout's `background` without `padding`: a `style` with a
   not black.
 - A screen that presents a modal keeps it behind. A modal draws its own copy
   behind its screens, which moves with the modal.
+- `"appBackground": false` on a `navigation` action that presents a screen (a
+  sheet, full screen or popup) leaves that copy out: behind screens without a
+  background of their own the system's sheet background shows (white, or the
+  elevated dark grey in dark appearance; black behind a full-screen modal). The
+  default is `true`. On a push it does nothing. Since 0.7.27; earlier engines
+  draw the copy.
+
+```json
+{ "type": "navigation", "nextScreen": "filters", "presentation": "sheet", "detents": ["medium"], "appBackground": false }
+```
 - A screen drawn alone, as in a preview, shows the app background behind it.
 - Without `background` nothing changes. Since 0.7.26; earlier engines leave it
   out.

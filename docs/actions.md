@@ -554,9 +554,27 @@ Present a native alert.
 |----------|------|-------------|
 | `alertTitle` | string | Alert title |
 | `alertMessage` | string | Alert body text |
-| `alertActions` | AlertAction[] | Buttons (`title`, `style`, optional `action`: one action or a list, run in order) |
+| `alertActions` | AlertAction[] | Buttons (`title`, `style`, optional `action`: one action or a list, run in order, optional `data`). A single object is read as a list of one |
 
-`style` is one of `default`, `cancel`, `destructive`.
+`style` is one of `default`, `cancel`, `destructive`. `alertTitle`, `alertMessage` and
+each `title` may be expressions.
+
+**Buttons from a list.** An entry with `data` (an expression that gives an array) makes one
+button per element, in order, with `item` (the element) and `index` (from 0) in scope for
+its `title` and `action`, as in a collection's template. It can stand beside fixed
+buttons. An empty or missing array makes none; when no button is left, the alert shows OK.
+Since 0.7.27; earlier engines show one button with the `title` as written.
+
+```json
+{
+  "type": "showAlert",
+  "alertTitle": "Call",
+  "alertActions": [
+    { "data": "{{phones}}", "title": "{{item.label}}", "action": { "type": "openURL", "url": "tel:{{item.number}}" } },
+    { "title": "Cancel", "style": "cancel" }
+  ]
+}
+```
 
 ### Haptic
 

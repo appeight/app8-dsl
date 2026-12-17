@@ -275,6 +275,13 @@ A new DSL feature lands only when both columns are filled (see
 | Web flow: `openURL` `returnURL`, `onReturn`, `onCancel`, `returned` (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#web-flow-with-a-return). iOS: `ASWebAuthenticationSession` for a custom-scheme `returnURL`, else the in-app browser closed by `open(link:)` |
 | Day readers of the clock, computed values passed on only when changed (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#computed-variables). `today()`, `daysUntil`, `ageInYears` readers are evaluated again when the day, time zone or locale changes; `now()`/`timeAgo` readers on every tick. A computed list or object equal to the previous one is not passed on. Web: computed values kept until what they read changes |
 | A number as `value` of a view's transform and `alpha` (0.7.27) | ✓ (0.7.27) | planned | See [animations.md](animations.md#repeating-animations). iOS up to 0.7.26 dropped a number there, so a constant `repeat` loop stood still |
+| `appBackground: false` on a presented screen (0.7.27) | ✓ (0.7.27) | planned | See [navigation.md](navigation.md#app-background). The modal leaves out its copy of the app background; the system sheet background shows |
+| `scrollToItem.clamp: false` (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md). The resting place may lie past the range; kept until a drag or a new content size |
+| Negative or null width/height from an expression is no length (0.7.27) | ✓ (0.7.27) | planned | See [layout.md](layout.md#expression-dimensions). The constraint goes, also after a number and on cell reuse |
+| `alertActions` buttons from a list (`data`), a single object as a list of one (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#show-alert). `item` and `index` in scope for the title and action |
+| Variable `onChange` with `oldValue` and `value` (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#on-change). Web: app and screen variables |
+| `touchDelay: false` on collections and scroll views (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md#touches-and-the-keyboard). Web presses show at once already |
+| `keyboardDismissMode` on collections; on web also for scroll views (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md#touches-and-the-keyboard) |
 | Icon `contentMode` for symbols (web 0.7.27) | ✓ | planned | See [icon.md](components/icon.md#style-iconstyle). iOS always followed it (UIImageView); the web renderer drew the point size in every mode before 0.7.27 |
 | `app.platforms` floors | planned | planned | DSL 1.1 |
 
