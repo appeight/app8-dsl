@@ -224,7 +224,7 @@ A new DSL feature lands only when both columns are filled (see
 | `interactive.follow: free`, `scale`, `settle.spring` (0.7.27) | ✓ (0.7.27) | planned | See [transitions.md](transitions.md#free-drag). Earlier engines pop from the edge |
 | Shared-element corner morph on the destination (0.7.27) | ✓ (0.7.27) | planned | See [transitions.md](transitions.md#morph-fallback-stagger-per-element-timing) |
 | `fill.image` in materials (0.7.27) | ✓ (0.7.27) | planned | See [styles.md](styles.md#image-fill). Earlier engines draw nothing for the layer |
-| Glass `tint` (0.7.27) | ✓ (0.7.27) | planned | See [styles.md](styles.md#glass-tint). Earlier engines draw the glass without the colour |
+| Glass `tint` (0.7.27) | ✓ (0.7.27) | planned | See [styles.md](styles.md#glass-tint). Earlier engines draw the glass without the colour. The web renderer approximates iOS glass with a CSS backdrop filter: over flat light backdrops a tint lands within 3 colour levels of iOS; a near-white tint of alpha 0.5 and over keeps the backdrop's colour as iOS does, within 6 levels over warm, tan and navy backdrops; a white tint of 0.2 over a coloured backdrop, and light warm tints over photos, can be 10 to 26 levels off |
 | `selectTab` `reselect` (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#select-tab). Earlier engines do nothing on the selected tab |
 | Tab `isHidden` (0.7.27) | ✓ (0.7.27) | planned | See [tab-bar-screen.md](components/tab-bar-screen.md#hidden-tabs). Earlier engines show every tab |
 | `tabTransition` (0.7.27) | ✓ (0.7.27) | planned | See [tab-bar-screen.md](components/tab-bar-screen.md#tab-transition). Earlier engines change tabs at once on iOS; Android keeps its fade through |
