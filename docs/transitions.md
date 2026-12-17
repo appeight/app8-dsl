@@ -26,6 +26,8 @@ A transition is resolved by precedence — the first one found wins:
 2. **Target screen default** — `content.transition` on the screen being navigated to.
 3. **App default** — `defaultTransition` in `app.json` (lowest-priority fallback).
 
+The same order holds for every push: in a flow, inside a tab, inside a modal, from a route and for a screen built ahead (a context menu preview). The pop runs the same transition back, with its interactive pop. iOS up to 0.7.26 applied it only in a flow: a push inside a tab ran only the zoom and `none` (everything else was the system push), and a push inside a modal ran only the action's transition.
+
 ```jsonc
 // app.json
 {

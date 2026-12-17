@@ -10,6 +10,9 @@ A skeleton-loading container that sweeps a shimmering gradient across its childr
 | `properties.duration` | number | `1.5` | Seconds for one shimmer pass |
 | `properties.direction` | Direction | `leftToRight` | Sweep direction |
 | `properties.target` | `box` / `content` | `box` | What the sweep lights: the whole box, or only the children's own pixels. See [Target](#target). Since 0.7.27 |
+| `properties.effect` | `highlight` / `fade` | `highlight` | How the sweep shows: a white band, or the children fading out in a moving band. See [Effect](#effect). Since 0.7.27 |
+| `properties.curve` | `linear` / `easeIn` / `easeOut` / `easeInOut` | `linear` | The band's pace over one pass ([animations.md](../animations.md) curve names). Since 0.7.27 |
+| `properties.bandWidth` | number | `1` | `fade`: the band, from where the fade starts to where it ends, as a share of the shimmer's width (height for `topToBottom`). Since 0.7.27 |
 | `children` | Component[] | | Placeholder components the shimmer is applied over |
 | `properties.isHidden` | [boolean](../variables.md#boolean-coercion)/expression | | Hide component; see [Visibility](../components.md#visibility) |
 
@@ -68,6 +71,30 @@ Use `content` when the shimmer lies on a coloured or photo background.
 
 The children's pixels are taken when the sweep starts and when the shimmer
 changes size or its variables change (iOS); the web renderer follows them live.
+
+## Effect
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines
+> draw the white band.
+
+`highlight` (default) draws a white band over the box, or over the children with
+`target: "content"`. `fade` draws nothing: the children's own pixels fade out
+where the band passes and come back behind it, and the space between them is
+never touched. The band is a mask with opacity 1, 1, 0, 1, 1: fully clear in its
+middle, fading over `bandWidth / 2` on each side. In one pass (`duration`) its
+middle moves from half a width before the start edge to half a width past the
+end (two widths), at the pace of `curve`, and the pass repeats. `target` does
+not apply to `fade`.
+
+At rest (no animation: reduced motion, a still capture) the band lies before
+the start edge and the shapes are whole. The band follows the shimmer's size.
+
+```json
+"properties": { "isAnimating": "{{isLoading}}", "effect": "fade", "duration": 2, "curve": "easeInOut", "bandWidth": 1.02 }
+```
+
+This is the common skeleton fade: a mask three widths wide with stops at 0, 0.33,
+0.5, 0.67 and 1, moved by two widths in 2 seconds, ease in and out.
 
 ## How to Use It
 
