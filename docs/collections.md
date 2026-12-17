@@ -1198,6 +1198,17 @@ list shows the new order until its data changes, and `onReorder` decides what ha
 A collection with several sections (`sectionDefinitions`, `groupBy`), or with sections side by side in rows, does not
 reorder. The web renderer has no haptics.
 
+## The keyboard
+
+A vertical collection that scrolls itself keeps the focused field above the keyboard, as a scroll view
+does ([scroll-view.md, "The keyboard"](components/scroll-view.md#the-keyboard)): a field in a cell or a
+section header comes into view with the gap to the next field, and the covered part is added to the
+bottom inset while the field has the focus. The collection's own `contentInsets` are padding around the
+content, not covered: the field may stand in front of them, right above the keyboard. A collection the
+app's layout lifts above the keyboard (`system.keyboard.height`) is not covered and is not moved again.
+A horizontal collection, or one that sizes to its content inside a scroll view, leaves it to the scroll
+view around it. Since 0.7.27; before, iOS did nothing for collections.
+
 ## Nested Collections
 
 A collection inside a collection template. The inner collection's `data` binds to a property on the outer `{{item}}`.

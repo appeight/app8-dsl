@@ -138,6 +138,10 @@ and a layout change it causes moves with the keyboard, on its own duration and c
 }
 ```
 
+A scroll view or collection that ends on such a bar is lifted with it; the engine then shows the focused field
+above its new bottom and adds nothing for the keyboard, so the content moves once (see
+[a layout that moves with the keyboard](components/scroll-view.md#a-layout-that-moves-with-the-keyboard)).
+
 The web renderer reads the keyboard from the browser's visual viewport; the dev simulator draws a stand-in
 keyboard of the device's height (a plain panel) while a field has the focus when its URL has `&keyboard=1`.
 
