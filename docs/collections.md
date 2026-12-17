@@ -1261,6 +1261,15 @@ A collection inside a collection template. The inner collection's `data` binds t
 }
 ```
 
+An inner collection with no height of its own (no `height`, no `height` constraint) sizes to
+its content when its row takes its height from its content: in a vertical, grid, flow or masonry
+collection without a fixed `itemHeight` (not a page, not `itemHeight: "fill"`). It lays out all its
+items and does not scroll itself; the outer collection scrolls. In such a row, pins to the row's top and
+bottom give it no height. This is the rule of a collection in a vertical
+[scroll view](components/scroll-view.md#content-size). A horizontal inner collection keeps its
+`itemHeight`. `layout.scrollEnabled` set on the inner collection wins. Before 0.7.27 such a collection
+had no height and drew nothing (iOS and web); write `"scrollEnabled": false` on it for older engines.
+
 ---
 
 ## Complete Examples

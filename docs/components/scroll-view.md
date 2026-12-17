@@ -37,6 +37,25 @@ Scrollable container.
 | `onDrag` | The keyboard is dismissed when a drag begins. |
 | `interactive` | The keyboard follows the drag, and can be dismissed interactively. |
 
+## The keyboard
+
+A vertical scroll view keeps the field that has the focus above the keyboard, also in a sheet:
+
+- While a field inside it has the focus and the keyboard covers part of it, that part is added to its
+  bottom content inset (beyond the bottom safe area already there), so the last field can scroll above
+  the keyboard. The room goes when the keyboard closes or the focus leaves the scroll view.
+- When a field takes the focus, and when the keyboard appears or changes height, the scroll view moves
+  as little as it can to show the field and, if the field and the space fit, the space down to the next
+  focusable field below it (the gap between them). A field already in view does not move it; a field
+  above the visible part comes to its top.
+- It moves with the keyboard, on the keyboard's duration and curve. The innermost vertical scroll view
+  that holds the field does it; a collection that sizes to its content inside it is part of its content.
+
+The web renderer does the same with the browser's keyboard (its visual viewport) and with the dev
+simulator's stand-in keyboard (`&keyboard=1`). Before 0.7.27, iOS scrolled only when the keyboard was
+already up and added no room, so a field low in the content stayed under the keyboard; the web did not
+scroll.
+
 ## DecelerationRate Values
 
 `normal` (default), `fast`
