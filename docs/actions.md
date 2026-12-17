@@ -784,6 +784,49 @@ no item has a value.
 | iOS | `UIActivityViewController` over the top screen; pictures are loaded first (a picture that does not load is left out) |
 | Web renderer | `navigator.share` where the browser has it (pictures as files when it can share files); elsewhere the first link (else the text) is copied to the clipboard and `onSuccess` runs |
 
+### Snapshot
+
+Draws a component as it is now into a picture file: a card to share, a code to save.
+
+> Since 0.7.27. iOS is planned; the web renderer and Android answer `onError` with
+> `reason: "unsupported"`.
+
+```json
+{
+  "type": "snapshot",
+  "target": "shareCard",
+  "scale": 3,
+  "format": "png",
+  "onSuccess": [
+    { "type": "share", "items": [ { "image": "{{result.url}}" } ] }
+  ],
+  "onError": [ { "type": "updateVariable", "variableName": "snapshotFailed", "value": true } ]
+}
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `target` | string | The `id` of the component to draw, on the current screen |
+| `scale` | number/expression | Pixels per point, 1 to 3. Default: the screen's scale |
+| `format` | string | `"png"` (default, keeps transparency) or `"jpeg"` (no transparency, smaller) |
+| `onSuccess` | Action \| Action[] | Runs with `result`: `url` (the picture file), `width` and `height` (pixels) |
+| `onError` | Action \| Action[] | Runs with `reason` (also as `error.code`): `notFound` (no visible component with that id), `empty` (it has no size), `unsupported` (this engine cannot draw one), `failed` |
+
+Like `request`, it runs after the rest of the action list.
+
+- It draws the component and its children as they are on screen at that moment,
+  also the parts a parent clips (a long card inside a scroll view comes out whole),
+  without what lies behind it or over it.
+- Secure text fields and video frames come out empty; maps and web views may too.
+- `result.url` is a temporary file of the app, kept until the app quits. The
+  `image` item of [`share`](#share), [sending files](operations.md#sending-files) in
+  operations, and saving to Photos take it. Store it nowhere: it is gone next time.
+
+| Platform | What it does |
+|----------|--------------|
+| iOS | `UIGraphicsImageRenderer` over the component's layer (`drawHierarchy` where it is on screen), written to the caches folder |
+| Web renderer | Nothing is drawn: `onError` with `reason: "unsupported"` |
+
 ### Wait
 
 Runs `then` after a delay. The rest of the list does not wait.
