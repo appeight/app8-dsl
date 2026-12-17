@@ -6,7 +6,7 @@ Multi-line text input.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `properties.text` | string | | Initial text value |
+| `properties.text` | string/expression | | The text shown when there is no `bindVariable`. An expression follows its variables (a text loaded after the screen opened shows), except while the view is being edited |
 | `properties.placeholder` | string | | Placeholder text |
 | `properties.bindVariable` | string | | Variable for two-way binding |
 | `properties.keyboardType` | KeyboardType | `default` | Keyboard type |
