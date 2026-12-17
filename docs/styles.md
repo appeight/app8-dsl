@@ -653,7 +653,12 @@ Interactive glass grows while a finger is down on it, from its centre, with its 
 and springs back when the finger lifts (`UIGlassEffect.isInteractive` on iOS 26: a top-bar
 glass pill of 81 x 44 pt is about 97 x 52 while held, a scale of about 1.19). The view's
 own `transform` and pressed state still apply. Glass with `container` false or absent
-does not react to touches (web since 0.7.27, as iOS 26).
+does not react to touches (web since 0.7.27, as iOS 26). A disabled view
+(`properties.isEnabled` false, [view.md](components/view.md)) does not grow, as a disabled
+glass button. When the finger's touch becomes a drag of what holds the view (a scroll view,
+a sheet, a pan), the press ends: the glass springs back while the finger keeps moving, as
+UIKit cancels a control's touch when a scroll view or the sheet's pan begins. Any pressed look
+(a button's, a `touchDown` state) ends the same way.
 
 ```json
 {

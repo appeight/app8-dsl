@@ -13,6 +13,7 @@ General-purpose container for grouping and layout.
 | `states` | States | State definitions |
 | `triggers` | Triggers | State triggers |
 | `properties.isHidden` | [boolean](../variables.md#boolean-coercion)/expression/animated | Hide component; see [Visibility](../components.md#visibility). Wrapped with an `animation`, a change animates ([Animated visibility](../animations.md#animated-visibility)) |
+| `properties.isEnabled` | [boolean](../variables.md#boolean-coercion)/expression | Since 0.7.27 (web; iOS planned). `false` makes the view a disabled control (a disabled `UIControl`): it still takes the touches that land on it, but its tap actions do not run, its `touchDown`/`touchUp` triggers do not fire and interactive glass ([`container: true`](../styles.md#glass-as-a-content-container)) does not grow. Unlike `interaction.enabled: false`, nothing under it gets the touch. Default `true` |
 | `properties.transformRotation` | number/expression/animated | Rotation in degrees, clockwise, about the centre; animatable ([transformRotation](../animations.md#transformrotation)) |
 
 ## Style: ViewStyle
