@@ -1089,6 +1089,42 @@ screen can only be left programmatically (a button running
 affect the push/pop **animation** — pair it with any `transition`. A back button
 in the `navigationBar` still works; only the gesture is suppressed.
 
+## A sheet that cannot be swiped away
+
+> Since 0.7.27 on iOS and the web renderer.
+
+A screen shown as a `sheet`, `pageSheet` or `formSheet` closes when the person
+swipes it down. Set `swipeToDismiss: false` on the screen's `content` to keep it
+open: the sheet follows the finger with the system's resistance and springs
+back. On iPad and the web a click beside the sheet does not close it either.
+Buttons and actions still close it (`dismiss`, `isBack`).
+
+The value is a boolean or an expression, and it is followed while the sheet is
+open, so a form can be swiped away once its changes are saved:
+
+```json
+{
+  "type": "screen",
+  "id": "editNote",
+  "content": {
+    "variables": { "saved": { "type": "boolean", "initialValue": true } },
+    "swipeToDismiss": "{{saved}}",
+    "children": [ ]
+  }
+}
+```
+
+- The front screen of the sheet counts. A screen pushed inside the sheet sets
+  its own value (absent: `true`), and the sheet's root takes over again when
+  the person goes back to it.
+- For a `transition` with `interactive` (a sized sheet, a cover), `false` also
+  switches off that drag and `dimming.dismissOnTap`.
+- On a pushed screen it has no effect: the back swipe has its own setting,
+  `swipeBackEnabled`.
+- Absent, or any value other than false: the sheet can be swiped away.
+
+On iOS this is `isModalInPresentation` on what was presented.
+
 ---
 
 ## Complete Example
