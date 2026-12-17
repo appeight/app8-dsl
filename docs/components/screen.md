@@ -17,9 +17,26 @@ Top-level container for a screen.
 | `hidesTabBar` | boolean | Hide the tab bar while this screen is on top. Each screen's own value counts: a screen without it, pushed above one with it, shows the bar (since 0.7.27; before, the bar stayed hidden while any screen in the stack had it) |
 | `swipeBackEnabled` | boolean | Allow the interactive swipe-back (edge-pan pop) gesture while this screen is on top (default `true`). Set `false` for a forward-only screen — see [navigation.md — Disabling swipe-back](../navigation.md#disabling-swipe-back) |
 | `swipeToDismiss` | [boolean](../variables.md#boolean-coercion)/expression | `false` keeps a sheet showing this screen open when the person swipes it down (default `true`); an expression is followed while it is open. See [navigation.md — A sheet that cannot be swiped away](../navigation.md#a-sheet-that-cannot-be-swiped-away). Since 0.7.27 |
-| `dismissKeyboardOnTap` | boolean | Dismiss keyboard when tapping outside inputs (default `true`). `false` keeps the keyboard up on a tap outside the fields (iOS before 0.7.27 closed it all the same) |
+| `dismissKeyboardOnTap` | boolean / string | Dismiss keyboard when tapping outside inputs (default `true`). `false` keeps the keyboard up on a tap outside the fields (iOS before 0.7.27 closed it all the same). `"outsideControls"` closes it only on a tap where nothing reacts to taps: a tap on a button, a toggle, a slider, a picker, a list row or any component with a `tap`, `longPress` or drag gesture keeps it up, as UIKit controls do. A tap on a field moves the focus there in every mode. See [Keyboard on tap](#keyboard-on-tap). `"outsideControls"` since 0.7.27 |
 | `userInterfaceStyle` | string | `"light"` or `"dark"`: this screen's appearance, whatever the app's. Absent: the screen follows the app. See [Light and dark](#light-and-dark) below. Since 0.7.10 |
 | `statusBar` | string | The status bar over this screen: `"default"` (follows the screen's colours and style), `"light"` (light content), `"dark"` (dark content) or `"hidden"`. Changes with the push, pop or presentation. See [Status bar](#status-bar). Since 0.7.27 |
+
+### Keyboard on tap
+
+`dismissKeyboardOnTap` decides what a tap outside the focused field does to the keyboard:
+
+| Value | A tap on an empty area | A tap on a control (button, toggle, slider, picker, a row or component with `tap`) |
+|-------|------------------------|------------------------------------|
+| `true` (default) | closes it | closes it, and the control's action runs |
+| `false` | keeps it | keeps it, and the control's action runs |
+| `"outsideControls"` | closes it | keeps it, and the control's action runs |
+
+```json
+{ "type": "screen", "id": "search", "content": { "dismissKeyboardOnTap": "outsideControls", "children": [] } }
+```
+
+A search screen with suggestion chips under the field uses `"outsideControls"`: a tap on a chip
+fills the field and the keyboard stays, a tap on the empty page closes it.
 
 ## Navigation Bar
 
