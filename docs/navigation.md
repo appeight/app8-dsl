@@ -317,6 +317,7 @@ drag between them. Each entry is one of:
 | `"large"` | System full-height detent. |
 | a number, e.g. `320` | Custom detent at a fixed height in points. |
 | `"NN%"`, e.g. `"60%"` | Custom detent at a fraction of the largest available height. |
+| `"content"` | As tall as the screen's content, up to the largest height; it follows the content while open. See [Sheet as tall as its content](#sheet-as-tall-as-its-content). |
 
 ```json
 { "type": "navigation", "nextScreen": "peer", "presentation": "pageSheet",
@@ -329,6 +330,25 @@ drag indicator (it's shown by default). For a fully custom-styled bottom card (y
 own size, corner radius, shadow, and dismiss animation) use the engine-driven
 [`sheet` transition preset](transitions.md#sized-modal-presentation-popups--sheets)
 instead.
+
+### Sheet as tall as its content
+
+`"content"` in `detents` makes the sheet as tall as the presented screen's content,
+measured as a popup with `height: "content"` measures it
+([height from the content](transitions.md#height-from-the-content)): the screen's children
+and their constraints to the bottom decide, a scroll view or a vertical list counts with its
+content, and the sheet stops at the largest height (the content then scrolls). While the
+sheet is open it follows its content: rows that appear or a text that grows move the sheet
+as it moves between detents. The bottom safe area is added below, as for every custom
+detent. With other detents (`["content", "large"]`) the content height is one of them.
+
+```json
+{ "type": "navigation", "nextScreen": "taskActions", "presentation": "sheet",
+  "detents": ["content"] }
+```
+
+The web renderer opens a sheet at its first detent in points, or at its content, as iOS
+does. Before 0.7.27 it opened a sheet with a number as its detent at the full height.
 
 ### Full Screen Modal
 
@@ -938,9 +958,39 @@ open a place in the app in one move. See [routes.md](routes.md).
 
 ---
 
+## Modal over a modal
+
+A screen shown as a modal (a sheet, a full-screen modal, a popup or a sheet transition) can
+present another modal: a picker sheet over an editor, a confirmation popup over a sheet. The
+new one opens over the one on top and the one under it stays as it is. `dismiss` closes the
+top one only, and the screen under it takes the navigation that follows in the same action
+list. A route closes every modal, as it closes one ([what a route does](routes.md#what-a-route-does)).
+Pushes inside a modal stay in that modal. Before 0.7.27 iOS did not open a modal from a
+modal (nothing happened).
+
+```json
+{
+  "type": "button",
+  "id": "pickDate",
+  "content": {
+    "properties": { "text": "Due date" },
+    "layout": { "leading": 16, "trailing": -16, "height": 44 },
+    "actions": {
+      "tap": {
+        "type": "navigation",
+        "nextScreen": "dueDatePicker",
+        "presentation": "sheet",
+        "detents": ["content"]
+      }
+    }
+  }
+}
+```
+
 ## Dismissing Modals
 
-Close modal screens (sheet, fullScreen, formSheet, pageSheet).
+Close the modal on top (sheet, fullScreen, formSheet, pageSheet, popup); a modal under it
+stays open.
 
 ```json
 {

@@ -488,7 +488,17 @@ See [states.md](states.md) for state definitions.
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `target` | string | Component ID to focus |
+| `target` | string | The id of a text field or text view on the same screen, or a path of ids (`"card.email"`) when the id is used more than once |
+
+The id is looked up on the whole screen, not only under the component whose action runs: a
+button outside the field's container can focus it. A path names the field's containers
+from any of them down, or from the screen. When no field or more than one field matches, the
+action does nothing (the engines log it). Before 0.7.27, iOS looked up an id only among the
+children of the acting component.
+
+A `focus` from a screen's `appear` event or an early timer works on a modal that is still
+coming in (a popup, a sheet): the engine gives the focus as soon as the platform lets it,
+at the latest when the presentation ends, so the keyboard comes up with the modal. Since 0.7.27.
 
 ### Focus Next
 
@@ -633,9 +643,18 @@ Runs `then` after a delay. The rest of the list does not wait.
 | `seconds` | number / expression | The delay. Negative or missing is 0 (the next turn of the run loop) |
 | `then` | Action \| Action[] | Runs when the delay is over, in the scope the `wait` ran in |
 | `id` | string | Optional. A `wait` with the same `id` on the same screen that is still waiting is stopped and starts again: tapping "Copy" twice hides the label 2 seconds after the second tap |
+| `scope` | string | `"screen"` (default): the `wait` ends with its screen. `"app"`: `then` runs when the screen that started it has closed, with the values the action had when it started; an `id` then names the wait across the app. Since 0.7.27 |
 
 A `wait` ends with its screen: when the screen closes before the delay is over, `then`
 does not run.
+With `"scope": "app"` it does not: `then` runs all the same, with the limits of an
+[app-scope request](#request): only app work there (app variables, `runOperation`,
+`request`, `emit`, `haptic`), and it ends without running when the app's session ends
+(an account change). A screen reminder that outlives the screen:
+
+```json
+{ "type": "wait", "seconds": 30, "scope": "app", "id": "sync", "then": { "type": "runOperation", "operation": "syncNotes" } }
+```
 
 ### Open URL
 
@@ -653,10 +672,57 @@ Open a URL. `url` supports expressions.
 |----------|------|---------|-------------|
 | `url` | string/expression | | URL to open |
 | `urlPresentation` | string | `external` | `external` (system handler), `sheet`, or `fullScreen` (in-app Safari) |
+| `returnURL` | string/expression | | Since 0.7.27: makes this a [web flow](#web-flow-with-a-return), the address the site sends the user back to |
+| `onReturn` | action(s) | | Web flow: runs when the site sends the user back, with `returned` in scope |
+| `onCancel` | action(s) | | Web flow: runs when the user closes it |
 
 An `http` or `https` URL whose host is in the app's `linkHosts` and whose path
 matches one of its [`routes`](routes.md) opens that route inside the app
 instead (since 0.7.27). Every other URL opens as described above.
+
+#### Web flow with a return
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines open the
+> page and never run `onReturn` or `onCancel`.
+
+A web flow is a site page the user finishes something on (pays, signs in, confirms) and
+that then sends them back to the app. With `returnURL` the page opens in the app (a sheet;
+`fullScreen` if asked), and the address it sends the user back to closes it and runs
+`onReturn`:
+
+```json
+{
+  "type": "openURL",
+  "url": "{{payment.pageURL}}",
+  "urlPresentation": "sheet",
+  "returnURL": "https://example.com/paid",
+  "onReturn": [
+    { "type": "updateVariable", "variableName": "receipt", "value": "{{returned.query.receipt}}" },
+    { "type": "navigation", "nextScreen": "thanks" }
+  ],
+  "onCancel": { "type": "showAlert", "alertTitle": "Payment not finished" }
+}
+```
+
+- **The return.** A link counts when it is `returnURL` itself, or starts with it followed
+  by `/`, `?` or `#` (with a `returnURL` that ends in one of these, any link that starts
+  with it). Only while this flow is open: the flow closes, the link opens nothing else, and
+  `onReturn` runs with `returned`:
+  `{ "url": "<the whole link>", "query": { "<name>": "<value>" } }`. Values are text, as
+  they came (decoded), never evaluated; a name given twice keeps the last value.
+- **Cancel.** `onCancel` runs when the user closes the flow, and at once when `url` is not
+  an `http(s)` address or `returnURL` is empty. Only one flow is open at a time: a second
+  one runs its own `onCancel` at once and the first stays.
+- **A URL still on its way.** When `url` is empty the flow opens with a spinner and loads
+  the page as soon as the expression has a value (an app or screen variable another call is
+  filling).
+- **Callbacks** run only while the screen that opened the flow is there (a closed screen's
+  flow still takes its link). When the app's session ends
+  ([account change](variables.md#persisted-variables)) the flow closes and nothing runs.
+- **Where links come from.** iOS: a `returnURL` with its own scheme (`myapp://paid`) uses
+  the system's web sign-in sheet, which sees the return itself; an `https` one uses the
+  in-app browser, and the host hands the link over with `open(link:)` as for any link
+  ([routes.md](routes.md)). Web renderer: the host hands it to `AppRuntime.open(link)`.
 
 ### Open Route
 
@@ -670,6 +736,20 @@ would.
 | Property | Type | Description |
 |----------|------|-------------|
 | `path` | string/expression | Path, with an optional query string. A path no route matches does nothing |
+
+### Flow
+
+Shows the first step of one of the app's [`flows`](flows.md) whose `when` is true,
+or runs the flow's `done` when no step is left. Since 0.7.27.
+
+```json
+{ "type": "flow", "flow": "setup", "from": "name" }
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `flow` | string | The id of a flow in `app.json` `flows` |
+| `from` | string | A step id: only the steps after it are looked at |
 
 ### Request Notification Permission
 
@@ -703,6 +783,63 @@ like `request`: put what depends on the answer in `onGranted` / `onDenied`.
 
 To remember a per-item answer, write to a persisted app
 variable in `onGranted` (see [variables.md → Persisted Variables](variables.md#persisted-variables)).
+
+### Request Permission
+
+Asks for one permission with the system prompt, then runs `onSuccess` or `onError`.
+The rest of the action list continues straight away, like `request`.
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines skip it.
+
+```json
+{
+  "type": "requestPermission",
+  "permission": "contacts",
+  "onSuccess": { "type": "navigation", "nextScreen": "findFriends" },
+  "onError": { "type": "updateVariable", "variableName": "contactsRefused", "value": "{{error.code}}" }
+}
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `permission` | string | `notifications` or `camera` (the engine's own), or a name the host handles: `contacts`, `photos`, `microphone`, … |
+| `onSuccess` | Action \| Action[] | Runs when the permission is given, now or earlier |
+| `onError` | Action \| Action[] | Runs when it is not, with `error` in scope: `error.code` is `denied` (refused now or earlier) or `unavailable` (the host does not handle it or declares no usage text, or the device has no such thing); `error.message` is for developers |
+
+- The prompt shows only while [`system.permissions`](variables.md#system-values) says
+  `notDetermined`. After an answer the action answers at once with it; to change a
+  refusal the user goes to Settings ([`openSettings`](#open-settings)).
+- **Who asks.** The engine asks for notifications and the camera. Every other name goes
+  to the host ([permissions from the host](host-integration.md#permissions-from-the-host)),
+  which shows the system prompt and answers; without that, `onError` runs at once with
+  `unavailable` and a message that names what the host lacks.
+- **Usage texts.** The camera prompt shows the host's usage text; without one the camera
+  is never asked for (`unavailable`). Notifications need none.
+
+| Platform | What it does |
+|----------|--------------|
+| iOS | `UNUserNotificationCenter` and `AVCaptureDevice` (video, with `NSCameraUsageDescription` in the host's `Info.plist`); every other name through the data source's `App8PermissionSource`. The engine uses no contacts, photo library or microphone API, so a host needs those usage texts only if it handles them |
+| Web renderer | Notifications and camera: a simulated system prompt drawn the platform's way, the answer kept per app (`app8:<appId>:permission.<name>` in `localStorage`); the camera's text from the host's `permissionTexts`. Every other name through `AppRuntime.permissionSource`; the dev tools set one that simulates the device the same way |
+
+`requestNotificationPermission` stays as it is: it is `requestPermission` with
+`notifications`, with `onGranted` / `onDenied`.
+
+### Open Settings
+
+Opens the app's page in the system Settings app, where the user can change a
+permission. Back in the app, [`system.permissions`](variables.md#system-values) has
+the new values.
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines skip it.
+
+```json
+{ "type": "openSettings" }
+```
+
+| Platform | What it does |
+|----------|--------------|
+| iOS | `UIApplication.openSettingsURLString` |
+| Web renderer | The host's `openSettings` hook; without one nothing happens |
 
 ### Capture Photo
 
@@ -882,10 +1019,13 @@ Make an HTTP request from the DSL.
 | `method` | string | `"GET"` | `GET`, `POST`, `PUT`, `PATCH` or `DELETE` |
 | `url` | string/expression | | Absolute `https://` or `http://` URL. Interpolates like `openURL` |
 | `headers` | object | | Header names and values. Values accept expressions |
-| `body` | any | | JSON body: an object, an array or an expression. Objects and arrays resolve expressions at any depth. Sent as `application/json` |
+| `body` | any | | JSON body: an object, an array or an expression. Objects and arrays resolve expressions at any depth. Sent as `application/json`. A file or a form: see [sending files](operations.md#sending-files) |
 | `resultVariable` | string | | Variable that receives the `response` object |
 | `onSuccess` | Action / Action[] | | Runs after a 2xx response |
 | `onError` | Action / Action[] | | Runs after any other status, a network failure, a timeout or a host rejection |
+| `progressVariable` | string | | Variable that follows the call from `0` to `1`: the share of the body sent so far, `1` when the answer has arrived. Since 0.7.27 |
+| `scope` | string | `"screen"` | `"screen"`: the callbacks end with the screen that started the call (the lifetime rule below). `"app"`: the call and its callbacks go on when that screen is gone. Since 0.7.27 |
+| `id` | string | | A name for the call, for [`cancelRequest`](#cancelrequest). A call with the same `id` that is still running is cancelled when this one starts. Since 0.7.27 |
 
 **The `response` object.** While `onSuccess` or `onError` run, `response` is in scope:
 
@@ -915,13 +1055,63 @@ Rules:
   been removed, the callbacks are dropped, and so is a `resultVariable` write to a
   screen or component variable. A `resultVariable` that is an **app** variable is
   always written, even when the screen is gone. Other work that must outlive the
-  screen belongs in the host: [`emit`](events.md) an event instead.
+  screen belongs in the host: [`emit`](events.md) an event instead, or use
+  `"scope": "app"`.
+- **App scope** (since 0.7.27). With `"scope": "app"` the call goes on when the screen
+  that started it is gone, and `resultVariable`, `progressVariable`, `onSuccess` and
+  `onError` still run, with the values the action had when it started. Only app work
+  belongs there: app variables, [`runOperation`](operations.md#runoperation),
+  `request`, `emit`, `haptic`. A screen variable written there is not on screen any
+  more; the [linter](#request-lint) reports one. Several calls run at once, each on its
+  own. An app-scope call ends, without running its callbacks or writing anything,
+  when the app's session ends: the host's `App8.clearPersistedData()` at an account
+  change ([persisted variables](variables.md#persisted-variables)). Calls do not go
+  on after the app is closed: there is no background upload.
+- **Progress** (since 0.7.27). `progressVariable` is set to `0` when the call starts,
+  grows while the body is sent (a file upload shows its progress), and is `1` when the
+  answer arrives, before `onSuccess` or `onError`. A call without a body goes from `0`
+  to `1`. A cancelled call leaves it where it was.
 - **Host hook.** Before it is sent, every request goes through the host's
   `prepareRequest` hook, which can add authorization, rewrite the URL or reject the
   request (an error with status `0`). See
   [host-integration.md](host-integration.md#http-requests-from-the-dsl).
 - Never put secrets (API keys, tokens) in the bundle; the host adds them in
   `prepareRequest`.
+
+An upload that goes on when its screen closes, with its progress in an app variable:
+
+```json
+{
+  "type": "request",
+  "method": "PUT",
+  "url": "https://api.example.com/v1/notes/{{note.id}}/picture",
+  "body": { "file": "{{photo.ref}}", "contentType": "image/jpeg", "image": { "shorterSide": 1500, "quality": 0.9 } },
+  "scope": "app",
+  "id": "upload-{{note.id}}",
+  "progressVariable": "uploadProgress",
+  "onSuccess": { "type": "patchArrayItem", "variableName": "notes", "matchBy": "id", "value": "{{note.id}}", "set": { "picture": "{{response.body.url}}" } },
+  "onError": { "type": "updateVariable", "variableName": "uploadFailed", "value": true }
+}
+```
+
+<a id="request-lint"></a>
+The linter reports an app-scope `request` or `wait` whose callbacks write a screen
+variable, navigate or change the screen (`navigation`, `dismiss`, `setState`, `focus`).
+
+### cancelRequest
+
+Stops a running `request` by its `id`. Its `onSuccess` and `onError` do not run, its
+`resultVariable` is not written and its `progressVariable` stays where it was.
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines skip it.
+
+```json
+{ "type": "cancelRequest", "id": "upload-{{note.id}}" }
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `id` | string/expression | The `id` of the request. No running request with it: nothing happens |
 
 ### reloadDatasource
 
@@ -980,6 +1170,23 @@ Screen lifecycle and timer events.
     {
       "event": "eventType",
       "action": { }
+    }
+  ]
+}
+```
+
+`action` is one action or a list of actions run in order, as on every trigger. Engines before
+0.7.27 dropped an `onEvent` whose `action` was a list on iOS, without a message.
+
+```json
+{
+  "onEvent": [
+    {
+      "event": "appear",
+      "action": [
+        { "type": "updateVariable", "variableName": "isLoading", "value": true },
+        { "type": "executeFunction", "function": "loadData" }
+      ]
     }
   ]
 }

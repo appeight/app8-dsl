@@ -110,6 +110,10 @@ The variable's value is an object:
   scroll tries again.
 - A query is a screen or app variable. It lives as long as its scope; a screen that is
   removed drops its answers.
+- **The session's end** ([account change](variables.md#persisted-variables), since
+  0.7.27): no answer to a page or a `runOperation` that started before it is written,
+  and its `onSuccess` / `onError` do not run. A query starts over (a `manual` one goes
+  back to `idle`), so a query still on screen loads again for the next account.
 
 ### Changing items
 
@@ -230,3 +234,148 @@ happens only for lists fed by a `query` that scroll vertically.
   used; give a section its own data for an empty message, for example
   `"data": "{{members.status == 'loaded' && members.data.length == 0 ? [{}] : []}}"`.
   This keeps a header or a tab row in the same scrolling list.
+
+## Sending files
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines send the
+> body as JSON (the reference as text).
+
+An operation's `body`, or a [`request`](actions.md#request)'s, can be a file instead of
+JSON: a photo the user just took, sent as the bytes of the call or as one part of a form.
+
+```json
+{
+  "app": {
+    "operations": {
+      "uploadPicture": {
+        "method": "PUT",
+        "url": "{{apiBase}}/notes/{{params.id}}/picture",
+        "body": { "file": "{{params.photo}}", "contentType": "image/jpeg", "image": { "shorterSide": 1500, "quality": 0.9 } }
+      },
+      "addNote": {
+        "method": "POST",
+        "url": "{{apiBase}}/notes",
+        "body": {
+          "multipart": {
+            "caption": "{{params.text}}",
+            "picture": { "file": "{{params.photo}}", "contentType": "image/jpeg", "name": "picture.jpg" }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+**The bytes as the body.** An object with exactly `file` and `contentType` (and, for a
+picture, `image`) is a file body: the call sends the file's bytes with that
+`Content-Type`.
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `file` | string/expression | A file reference made by the engine: the `photo://` reference of [`capturePhoto`](photos.md) |
+| `contentType` | string/expression | The `Content-Type` of the call, `image/jpeg` for a photo |
+| `image` | object | Optional. Scales and encodes a picture before it is sent, see below |
+
+**A form.** An object with the one key `multipart` sends `multipart/form-data`. Each key
+of `multipart` is one part; parts are sent sorted by key. A value that is an object with `file`
+is a file part; every other value is a text part (a number or boolean as its text, an
+object or array as JSON, `null` left out).
+
+| File part property | Type | Description |
+|----------|------|-------------|
+| `file` | string/expression | A file reference made by the engine |
+| `contentType` | string/expression | The part's `Content-Type`. Default `application/octet-stream` |
+| `name` | string/expression | The part's file name. Default the key |
+| `image` | object | Optional. Scales and encodes a picture before it is sent |
+
+**`image`** scales a picture down and encodes it as JPEG before it is sent. A picture
+already smaller is not enlarged.
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `shorterSide` | number/expression | | The shorter side in pixels after scaling. Missing: the size stays |
+| `quality` | number/expression | `0.8` | JPEG quality, `0.1`…`1` |
+
+Rules:
+
+- **Only references the engine made.** A file value is a reference the engine itself
+  created on this device for this app (a `photo://` reference of an existing photo).
+  Anything else, a path, a `file://` or `https://` link, a reference of a deleted photo
+  or of another app, is never read: the call is not sent and fails with status `0`
+  (`onError` runs, diagnostic `request.file.notAReference`). So a value from a response, a
+  link or a text field cannot make the app send a file of the device.
+- Credentials and headers come as for every call, through the host's
+  [`prepareRequest`](host-integration.md#http-requests-from-the-dsl). A `Content-Type`
+  in `headers` wins over `contentType`.
+- `GET` sends no body, as always.
+- A file body is read when the call starts. Deleting the photo afterwards does not stop
+  a call already running.
+
+## Live sources
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. An operation without
+> `url` breaks `app.json` on earlier iOS engines (the app does not open): ship live
+> sources to hosts on 0.7.27 or later. The web renderer before 0.7.27 leaves the query
+> failed.
+
+A live source is data the host pushes while it changes: a shared list that others edit,
+a status that moves. The operation names the source instead of a URL; a query of it
+holds the latest value and changes with every new one.
+
+```json
+{
+  "app": {
+    "operations": {
+      "watchNotes": {
+        "live": true,
+        "source": "notes",
+        "params": { "folder": "{{params.folder}}" },
+        "result": "{{response.body.items}}",
+        "itemId": "id"
+      }
+    }
+  }
+}
+```
+
+```json
+{
+  "variables": {
+    "notes": { "type": "object", "query": { "operation": "watchNotes", "params": { "folder": "{{folder}}" } } }
+  }
+}
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `live` | boolean | `true`: the operation is a live source, not an HTTP call |
+| `source` | string | The source's name, as the host knows it |
+| `params` | object | What the host gets with the name. Values accept expressions over `params` and the app's variables, at any depth |
+| `result` | expression | As for any operation, over `response` |
+| `itemId` | string | As for any operation |
+
+`method`, `url`, `headers`, `body` and `paging` do not apply.
+
+- **The query** has the same fields as any query. It is `loading` until the first
+  value, then `loaded`; every value replaces `data` (with `result` applied, `response`
+  being `{ status: 200, body: <the value>, headers: {} }`). An error from the host sets
+  `error` (`{ status: 0, body: <message> }`): `failed` before the first value, otherwise
+  `data` stays. `hasMore` is always false; `loadMore` does nothing.
+- **Subscribing.** The query subscribes when it loads, and again when its params change
+  (the old subscription ends first) or on `reloadQuery`. It unsubscribes when its scope
+  goes (the screen closes) and when the app's session ends
+  ([account change](variables.md#persisted-variables)); nothing that arrives afterwards
+  is written. A query still there then subscribes again for the next account.
+- **Values are data.** A value is used as it is: text in it that looks like an
+  expression is never evaluated.
+- `runOperation` on a live operation runs `onError` with status `0` (diagnostic
+  `operation.live`).
+
+**The host side.**
+
+| Platform | Hook |
+|----------|------|
+| iOS | The data source conforms to `App8LiveSource`: `func subscribe(name: String, params: [String: Any]) -> AsyncThrowingStream<Data, Error>`. Each element is one value, JSON. The engine cancels the iteration to unsubscribe |
+| Web renderer | `AppRuntime.liveSource?: (name, params, emit, fail) => unsubscribe`. `emit(value)` delivers a value, `fail(message)` an error. The dev tools feed it from the bundle folder's `live/<name>.json`: a list of `{ "afterMs": 0, "value": … }` |
+| Without a hook | The query fails at once (`error.status` 0) |

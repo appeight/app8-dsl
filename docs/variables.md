@@ -107,6 +107,84 @@ When referencing `{{userName}}`, the system looks in:
 2. Screen's variables
 3. App's variables
 
+### System values
+
+`system` holds the device's settings, read like any object (since 0.7.27). A variable of your own named `system`
+wins over it.
+
+| Name | Value |
+|------|-------|
+| `system.region` | The region set on the device, an ISO 3166 code (`"GB"`, `"JP"`); `""` when it has none. The web renderer takes the browser's language (`en-GB` is `"GB"`; a language alone gives its likely region) |
+| `system.keyboard.isVisible` | `true` while the on-screen keyboard is up |
+| `system.keyboard.height` | The keyboard's height above the bottom safe area, in points; `0` when it is down |
+
+`system.keyboard` is live: constraint constants, styles, states and conditions that read it follow the keyboard,
+and a layout change it causes moves with the keyboard, on its own duration and curve. A bar pinned above the keyboard:
+
+```json
+{
+  "type": "view",
+  "id": "composer",
+  "content": {
+    "layout": {
+      "height": 56,
+      "constraints": [
+        { "type": "leading", "target": "superview" },
+        { "type": "trailing", "target": "superview" },
+        { "type": "bottom", "target": "safeArea", "constant": "{{0 - system.keyboard.height}}" }
+      ]
+    }
+  }
+}
+```
+
+The web renderer reads the keyboard from the browser's visual viewport; the dev simulator draws a stand-in
+keyboard of the device's height (a plain panel) while a field has the focus when its URL has `&keyboard=1`.
+
+```json
+{
+  "type": "label",
+  "id": "shipsTo",
+  "content": {
+    "properties": { "text": "Ships to {{regionFlag(system.region)}} {{regionName(system.region)}}" }
+  }
+}
+```
+
+#### Permissions
+
+`system` is read-only: actions do not write it.
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines leave
+> `system` empty.
+
+| Name | Values | Description |
+|------|--------|-------------|
+| `system.permissions.notifications` | `notDetermined`, `denied`, `authorized` | Notifications |
+| `system.permissions.camera` | same, or `unavailable` | The camera. `unavailable` when the host declares no usage text for it |
+| `system.permissions.contacts` | same, or `unavailable` | The contacts, [from the host](host-integration.md#permissions-from-the-host) |
+| `system.permissions.photos` | same, or `unavailable` | The photo library, from the host |
+| `system.permissions.microphone` | same, or `unavailable` | The microphone, from the host |
+
+- `notDetermined`: never asked; [`requestPermission`](actions.md#request-permission)
+  shows the system prompt. `denied`: the user (or a device policy) refused; only the
+  Settings app can change it ([`openSettings`](actions.md#open-settings)).
+  `unavailable`: the app cannot ask for it (the host does not handle it).
+- The engine holds notifications and the camera itself. Every other permission comes
+  from the host ([permissions from the host](host-integration.md#permissions-from-the-host)):
+  without it they are `unavailable`.
+- The values are live: they change after `requestPermission`, and when the user comes
+  back to the app from Settings.
+
+```json
+{
+  "type": "label",
+  "content": { "properties": {
+    "text": "{{system.permissions.contacts == 'denied' ? 'Allow contacts in Settings' : 'Find friends'}}"
+  } }
+}
+```
+
 ---
 
 ## Boolean coercion
@@ -713,6 +791,16 @@ Dates are strings: a date `"2026-11-25"` (`yyyy-MM-dd`, a calendar day in the de
 "text": "{{count}} {{i18n(count == 1 ? 'unit.item' : 'unit.items')}}"
 ```
 
+#### Regions
+
+| Function | Description | Example |
+|----------|-------------|---------|
+| `regionName(code)` | A region's name in the user's language, from its ISO 3166 code (any letter case). `""` for anything else | `{{regionName('GB')}}` → `"United Kingdom"` (en), `"Vereinigtes Königreich"` (de) |
+| `regionFlag(code)` | The region's flag (an emoji of two regional indicator letters). `""` for anything but two letters | `{{regionFlag('JP')}}` → 🇯🇵 |
+
+Codes are the ISO ones: the United Kingdom is `GB` (`UK` is not a code; lint `inputs.regionCode` says so).
+Since 0.7.27; the device's own region is [`system.region`](#system-values).
+
 > Date, number, and currency formatters (`formatDate`, `formatCurrency`, `formatNumber`) also follow the active locale automatically — see [localization.md](localization.md).
 
 ---
@@ -753,7 +841,8 @@ a cart, a wishlist, a chosen variant per product.
   `App8.clearPersistedData()` (iOS) / `App8.clearPersistedData(context)`
   (Android) when its signed-in user changes, so the next user's apps start from
   `initialValue`. Close running app instances first. The same call deletes the
-  apps' stored [photos](photos.md#reset).
+  apps' stored [photos](photos.md#reset). It also ends the app's session (since 0.7.27): app-scope
+  [requests](actions.md#request) and waits stop and write nothing more.
 
 ## Computed Variables
 
@@ -915,6 +1004,11 @@ Parameters are available as regular variables:
 "hidden": "{{!showHeader}}"
 ```
 
+A label whose text reads a name that is not defined anywhere, such as a parameter the
+`navigation` action did not pass, shows nothing in its place: `"Due {{dueDate}}"` reads
+`Due `. Other errors in the expression (a syntax error) still show the text as written.
+Before 0.7.27 the label showed the raw `{{dueDate}}`.
+
 ---
 
 ## Variable Binding
@@ -948,6 +1042,11 @@ The variable must be declared at the screen level:
 ```
 
 Any label that references `{{email}}` updates live as the user types.
+
+A text field or text view writes its text into the variable 50 ms after the last
+keystroke, and at once before any action runs (a tap on a button, Return, `onSubmit`) and
+when it loses focus: an action always reads what is in the field. Before 0.7.27, iOS wrote
+it only after the 50 ms, and an action run within them read the text as it was before.
 
 ### Map Output Bindings
 

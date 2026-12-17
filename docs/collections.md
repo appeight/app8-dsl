@@ -77,6 +77,24 @@ Standard scrolling list.
 | `contentInsets` | object | | Padding around content: `top`, `left`, `bottom`, `right`, each a number or an expression (`"{{wide ? 24 : 16}}"`, worked out again when it changes; since 0.7.27 on iOS) |
 | `showsScrollIndicator` | boolean | `true` | Show or hide the vertical scroll indicator |
 
+#### The bottom inset
+
+A vertical list's `contentInsets.bottom` lies below its last row **twice**:
+once as the section's bottom padding and once as the collection's own scroll
+room after it. `"contentInsets": { "bottom": 20 }` leaves 40 pt under the last
+row. For a gap of 20 pt, give 10. Both renderers do this.
+
+| Layout | Bottom inset under the last item |
+|--------|----------------------------------|
+| `vertical` (estimated or numeric `itemHeight`, also with `swipeActions`), `grid`, `flow`, `masonry` | twice: once per non-empty section, plus once at the end |
+| `vertical` with `itemHeight: "fill"` or `pagingStyle: "paging"` | once |
+| `sectionLayouts` / `defaultSectionLayout` (mixed sections) | the outer `contentInsets.bottom` once at the end; each section's own `contentInsets.bottom` once per section |
+| `horizontal` | once, below the items in the collection's frame (it does not scroll vertically) |
+
+With several sections, every non-empty section adds its bottom padding, so
+the space between sections is the bottom inset too. A sheet sized to its
+content (`detents: ["content"]`) measures the list as drawn, with both.
+
 #### Vertical paging (a full-screen feed)
 
 One item per screen, swipe up for the next:
@@ -1134,6 +1152,68 @@ well, or alone for a list of `data`.
 | `enabled` | boolean | `true` | `false` turns loading more off. Up to 0.7.25 the iOS engine loaded more only with an explicit `true` |
 
 ---
+
+## Reorder
+
+`reorder` lets the user drag items into a new order (since 0.7.27): a long press on an item lifts it, or a press on its
+`handle` lifts it at once. The lifted item grows to 1.03 times its size with a shadow and follows the finger, the
+others make room (0.25 s), the list scrolls when the finger nears its edge, and a light haptic marks the pick-up and
+each new place. It works in vertical and horizontal lists, grids and masonry, inside one section.
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `reorder.enabled` | [boolean](variables.md#boolean-coercion)/expression | `true` | Whether items can be dragged now, e.g. `"{{editing}}"` |
+| `reorder.handle` | string | | The id of a component in the item template that starts a drag at once (a grip). A long press anywhere on the item works with or without it |
+| `reorder.onReorder` | action or [action] | | Runs when an item is dropped at a new place |
+
+In scope of `onReorder`:
+
+| Name | Value |
+|------|-------|
+| `reorder.items` | The items in their new order |
+| `reorder.from` | The item's old index (from 0) |
+| `reorder.to` | Its new index |
+| `reorder.id` | The item's `id` (or the key `changes.itemId` names) |
+
+When `data` reads one variable (`"{{tasks}}"`), that variable is written in the new order the moment the item is
+dropped; `onReorder` only saves it (a request, a persisted variable). With any other `data` (a computed list), the
+list shows the new order until its data changes, and `onReorder` decides what happens to `reorder.items`.
+
+```json
+{
+  "type": "collection",
+  "id": "taskList",
+  "content": {
+    "properties": {
+      "data": "{{tasks}}",
+      "layout": { "type": "vertical", "itemHeight": 52 },
+      "reorder": {
+        "enabled": "{{editing}}",
+        "handle": "taskGrip",
+        "onReorder": [
+          { "type": "updateVariable", "variableName": "orderChanged", "value": true }
+        ]
+      }
+    },
+    "layout": { "leading": 0, "trailing": 0, "top": 0, "bottom": 0 },
+    "template": {
+      "type": "view",
+      "id": "taskRow",
+      "content": {
+        "children": [
+          { "type": "label", "id": "taskName", "content": { "properties": { "text": "{{item.title}}" },
+            "layout": { "leading": 16, "trailing": -56, "centerY": 0 } } },
+          { "type": "icon", "id": "taskGrip", "content": { "properties": { "type": "symbol", "name": "line.3.horizontal" },
+            "layout": { "width": 24, "height": 24, "trailing": -16, "centerY": 0 } } }
+        ]
+      }
+    }
+  }
+}
+```
+
+A collection with several sections (`sectionDefinitions`, `groupBy`), or with sections side by side in rows, does not
+reorder. The web renderer has no haptics.
 
 ## Nested Collections
 
