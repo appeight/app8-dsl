@@ -19,6 +19,7 @@ Single-line text input.
 | `properties.maxLength` | number | | Max character count; a change that would go over is refused |
 | `properties.advanceWhenFull` | boolean | false | With `maxLength`: the next field takes the focus once the text is full |
 | `properties.inputMask` | string | | Digit mask: `#` takes one digit, every other character is written as is (`"(###) ###-####"`). See [Input rules](#input-rules) |
+| `properties.inputMaskPlaceholder` | string | | With `inputMask`: the part not typed yet, drawn after the typed text in the placeholder colour (`"MM / DD / YYYY"`). See [Input rules](#input-rules). Since 0.7.27 |
 | `properties.characters` | string | | The characters that may be typed or pasted, as a regex character class (`"0-9"`, `"[A-Z ]"`); others are left out |
 | `properties.allowedCharacters` | string | | Regex pattern matched against each insertion (typed character or pasted text); an insertion with no match is refused. Prefer `characters` |
 | `properties.clearButtonMode` | ClearButtonMode | `never` | When the clear (✕) button shows |
@@ -178,6 +179,14 @@ new screens use `onSubmit`.
 - `inputMask` is a digit mask, not a pattern: each `#` takes the next digit, the other
   characters are written in between, and characters that are not digits are dropped. The
   variable holds the formatted text (`"(555) 123-4567"`). Typing stops at the mask's end.
+- `inputMaskPlaceholder` is as long as `inputMask`, one character for each mask position
+  (`"## / ## / ####"` with `"MM / DD / YYYY"`). Once something is typed, the placeholder
+  from the typed length on is drawn right after the typed text, in `style.placeholder`'s
+  colour (the system placeholder colour by default) and the field's font: `03 / 1` shows
+  `03 / 1D / YYYY`. It is never part of the text or the variable, and the caret and the
+  delete key do not see it. With nothing typed the field's `placeholder` shows as usual
+  (give it the same text to show the whole mask). It is not drawn on a secure field or
+  when the text is centred or aligned right. Engines before 0.7.27 draw only the typed text.
 - `maxLength` refuses a change that would make the text longer. With `"advanceWhenFull": true`
   the next field on the screen takes the focus once the text reaches `maxLength`, as
   one-time-code boxes do. Engines before 0.7.27 moved the focus for every field with a
