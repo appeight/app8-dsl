@@ -892,7 +892,7 @@ know how the call went, so they show for a collection of a
         {
           "type": "icon",
           "content": {
-            "properties": { "name": "tray" },
+            "properties": { "type": "symbol", "name": "tray" },
             "style": { "tintColor": "#999999" }
           }
         },
@@ -1419,7 +1419,7 @@ had no height and drew nothing (iOS and web); write `"scrollEnabled": false` on 
           {
             "type": "icon",
             "content": {
-              "properties": { "name": "chevron.right" },
+              "properties": { "type": "symbol", "name": "chevron.right" },
               "style": { "tintColor": "#C7C7CC" },
               "layout": { "trailing": 16, "centerY": 0 }
             }
