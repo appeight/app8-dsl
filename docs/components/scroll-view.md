@@ -174,6 +174,11 @@ Use this to drive animations (parallax, sticky headers, fading nav bars, etc.) v
 | `speed` | number | | Points per second along the scroll axis. Positive scrolls toward the trailing edge (right/down); negative reverses |
 | `infinite` | boolean | `true` | Duplicate the content so the loop wraps seamlessly. `false` = one-shot, stops at the trailing edge |
 | `loopGap` | number | `0` | Gap (points) inserted between the original content and its duplicate — match your item spacing so the wrap looks even |
+| `startOffset` | number | `0` | Where the content stands when the scroll view appears, in points along the axis (as a content offset). In an infinite loop it may be negative or past the content: it is taken modulo one loop, so with `-40` the end of the previous copy shows above (or before) the first item. Since 0.7.27 |
+| `resumeDelay` | number | | Seconds. With it, a drag stops the auto-scroll at once, and it goes on from where the content rests this long after the finger lifts and any fling has ended. Without it the content keeps moving under the finger (the engines' behaviour up to 0.7.26). Since 0.7.27 |
+
+With Reduce Motion on (iOS Accessibility, `prefers-reduced-motion` on the web) the
+content does not scroll by itself: it stands at `startOffset` and scrolls only by hand.
 
 ```json
 {

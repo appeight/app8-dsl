@@ -178,7 +178,7 @@ A new DSL feature lands only when both columns are filled (see
 | `zoom` transition with `sourceKey` | ✓ | ✓ | iOS 18 `preferredTransition = .zoom`; Android `sharedBounds` + predictive back |
 | Persisted app variables (`persist`) | ✓ | ✓ | iOS `UserDefaults`; Android DataStore |
 | Object key access in expressions (`map[key]`) | ✓ | ✓ | |
-| `scrollView` `pagingEnabled`, `autoScroll` | ✓ | ✓ | Android: page-snapping fling; marquee drawn as a second copy after `loopGap` |
+| `scrollView` `pagingEnabled`, `autoScroll` | ✓ | ✓ | Android: page-snapping fling; marquee drawn as a second copy after `loopGap`. Web renderer: `autoScroll` since 0.7.27 |
 | Focused input scrolls above the keyboard | ✓ | ✓ | 20pt gap; Android also extends scroll content by the covered part (hosts use `adjustResize`) |
 | Streaming (`streamScreen`, `streamDatasource`, `streamStyles`) | ✓ | ✓ | Datasource updates recompose only readers; screen updates keep variable state |
 | `layout.conflict` diagnostics (broken required constraint) | ✓ | ✓ | Names the views the broken constraint relates |
@@ -305,6 +305,7 @@ A new DSL feature lands only when both columns are filled (see
 | Image `blurRadius`: the picture blurred, edges extended, 0 to 200 pt (0.7.27) | planned | planned | See [image.md](components/image.md#blur-radius). Web: done, drawn on a canvas once per picture, size and radius (a CSS `blur()` with fading edges where the browser has no canvas filter); iOS: `CIGaussianBlur` over `CIAffineClamp`, cropped to the picture, cached per size |
 | `blendMode` `plusDarker`, `plusLighter` on views and images (0.7.27) | planned | planned | See [view.md](components/view.md#blend-mode). Web: done; `plus-lighter` everywhere, `plus-darker` only in Safari, other browsers draw `plusDarker` as `multiply`. iOS: `compositingFilter` `"plusD"` / `"plusL"` |
 | `snapshot` action: a component drawn into a temporary picture file (0.7.27) | planned | planned | See [actions.md](actions.md#snapshot). Web: `onError` with `reason: "unsupported"` until there is a need. iOS: `UIGraphicsImageRenderer`, file in the caches folder, accepted by `share`, uploads and saving to Photos |
+| `autoScroll` `startOffset`, `resumeDelay`, no auto-scroll with Reduce Motion (0.7.27) | planned | planned | See [scroll-view.md](components/scroll-view.md#auto-scroll). Web: done, with `autoScroll` itself. iOS: install at `startOffset` (modulo the loop), pause the display link while tracking or decelerating when `resumeDelay` is set, `UIAccessibility.isReduceMotionEnabled` |
 | Icon `symbolScale` (`small`, `medium`, `large`) (0.7.27) | planned | n/a (Material icons) | See [styles.md](styles.md#iconstyle). Web: done, with the approximate SF Symbols ratios (small 0.78, large 1.29 of medium); iOS: `UIImage.SymbolConfiguration(scale:)` |
 | Transition `presentation.background: "clear"` (0.7.27) | ✓ (0.7.27) | planned | See [transitions.md](transitions.md#clear-card). Touches where nothing is drawn go to the dimming |
 | `pageControl` `backgroundStyle`: the system dots (0.7.27) | ✓ (0.7.27) | planned | See [page-control.md](components/page-control.md#system-dots). Web: measured on iOS 26 |
