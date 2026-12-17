@@ -27,8 +27,8 @@ collection cell's root view.
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
-| `preview` | ContextMenuPreview | No | The content shown above the menu. Omit it to lift the component itself |
-| `items` | ContextMenuItem[] | No | Menu actions, top to bottom. Empty or missing: preview only |
+| `preview` | ContextMenuPreview | No | The content shown above the menu. Omit it, or give it no `component`, to lift the component itself |
+| `items` | ContextMenuItem[] | No | Menu actions, top to bottom, and `{ "type": "divider" }` entries between groups. Empty or missing: preview only |
 | `onPreviewTap` | Action[] | No | Runs when the preview is tapped (iOS commit). Usually a navigation to the full screen. Since 0.7.11 it runs as the preview starts to expand, and a navigation it starts skips its own transition: the expanding preview is the transition, and it dissolves straight into the new screen (as Mail and Photos open a previewed item). Before 0.7.11 the navigation ran after the expansion ended, with its own transition |
 | `isEnabled` | [boolean](variables.md#boolean-coercion)/expression | No | Default `true`. `false` turns the long press off |
 
@@ -39,13 +39,52 @@ The menu replaces a `longPress` action on the same component. If both are set,
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
-| `component` | Component | Yes | Any component (inline or `templateId`). Laid out as its own root |
+| `component` | Component | No | Any component (inline or `templateId`). Laid out as its own root. Without it the component itself lifts, on the platter `insets` and `material` describe |
 | `width` | number | No | Preview width. Default: screen width − 32 |
 | `height` | number | No | Preview height. Default: the component's fitting height at `width` (its content's own height: no stretched gaps), at most 70% of the screen height |
+| `insets` | number | No | Without `component`: the platter around the lifted component reaches this many points beyond it on every side. Since 0.7.27 |
+| `material` | Material / color | No | Without `component`: the platter's fill, a colour or a material whose first `fill` colour counts (iOS fills the platter with one colour). Default: the system's. Since 0.7.27 |
+| `corner` | number | No | Short name of `cornerRadius`; wins when both are set. Since 0.7.27 |
 | `cornerRadius` | number | No | Corner radius of the preview. Default: the platform's (iOS about 13 pt). Set `0` for a square brand. iOS applies it to the lift and the dismissal; the expanded platter keeps the system corners. Since 0.7.11; earlier engines draw the platform corners |
 
 The preview is **not interactive**: it can show any content, but taps inside it
 only run `onPreviewTap`. Put controls (add to bag, wishlist) in `items`.
+
+### The component on a platter
+
+A card that should lift on a white platter a little larger than itself, with the
+system's lift, blur and menu position:
+
+```json
+{
+  "type": "view",
+  "id": "noteCard",
+  "content": {
+    "contextMenu": {
+      "preview": { "insets": 12, "corner": 24, "material": [ { "type": "fill", "content": { "solid": "#FFFFFF" } } ] },
+      "items": [
+        { "id": "share", "title": "Share", "icon": "square.and.arrow.up", "actions": [] },
+        { "type": "divider" },
+        { "id": "remove", "title": "Remove", "icon": "trash", "destructive": true, "actions": [] }
+      ]
+    }
+  }
+}
+```
+
+- iOS draws the platter as the targeted preview's `visiblePath` (the component's
+  bounds grown by `insets`, rounded by `corner`) and `backgroundColor`; the lift, the
+  menu's place and the dismissal stay the system's.
+- With a `component`, `insets` and `material` are ignored: the preview draws its own content.
+- Engines before 0.7.27 need a `component` in `preview`: without one they drop the whole
+  menu. Gate the app on 0.7.27.
+
+### Dividers
+
+`{ "type": "divider" }` in `items` starts a new group: iOS draws the menu's section
+line (inline `UIMenu` sections), Android a divider between the sheet's rows. A divider
+at either end, next to another divider or next to only hidden items is left out.
+Engines before 0.7.27 skip divider entries (no `id`), so the groups run together.
 
 ### ContextMenuItem
 

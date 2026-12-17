@@ -86,6 +86,41 @@ Android's request type is a plain value: `data class App8HttpRequest(val method:
 
 Keep tokens out of the bundle: the DSL names the endpoint, the host adds credentials here. A host that should not allow DSL requests at all rejects every request in the hook.
 
+## Account change
+
+Since 0.7.27. When the signed-in account changes, the host tells the engine in two steps, so that no call goes out with the old account's credentials and no answer for one account reaches the next:
+
+| Step | iOS | Web | What happens |
+|------|-----|-----|--------------|
+| 1 | `App8.endSession()` | `endSession()` | Everything of the old session stops: running `request` calls (also app-scope ones), `runOperation` calls, query loads and [live subscriptions](operations.md#live-sources) end and write nothing. Persisted variables and stored [photos](photos.md#reset) of every app are removed. Queries on screen go back to `loading`, without data, and send nothing |
+| 2 | `App8.startSession()` | `startSession()` | The next session opens: calls that waited go out, queries on screen load again, live sources subscribe again |
+
+Between the two steps the session is closed. A `request`, `runOperation`, query or live source the DSL starts then waits and goes out once the session opens, through `prepareRequest` with the new credentials. A call the host was still preparing when the session ended is not sent. A call with `"session": "none"` does not wait: it is the sign-in itself. Use it for a [`request`](actions.md#request) or an [operation](operations.md#defining-operations) that needs no account:
+
+```json
+{
+  "type": "request",
+  "method": "POST",
+  "url": "https://api.example.com/sign-in",
+  "session": "none",
+  "body": { "email": "{{email}}", "code": "{{code}}" },
+  "onSuccess": { "type": "emit", "name": "signedIn", "payload": { "token": "{{response.body.token}}" } },
+  "onError": { "type": "updateVariable", "variableName": "signInError", "value": "{{response.status}}" }
+}
+```
+
+A host that changes accounts:
+
+```swift
+func switchAccount(to account: Account) async {
+    App8.endSession()                       // nothing goes out with the old token
+    await credentials.signIn(account)       // prepareRequest now adds the new token
+    App8.startSession()                     // waiting calls and queries go out
+}
+```
+
+`App8.clearPersistedData()` (web `clearPersistedData()`) is the short form of both steps. Call it only after the host has changed its credentials: queries on screen load again right away. Close running app instances first if the next account must start from initial values: they keep their values in memory and would write them back.
+
 ---
 
 ## Assets

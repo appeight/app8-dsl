@@ -662,6 +662,52 @@ and the glass becomes touch-interactive. All of the view's children move togethe
 }
 ```
 
+### Glass that merges
+
+> Since 0.7.27 on iOS 26; the web renderer and iOS before 26 draw each glass
+> alone. Android is planned. Earlier engines ignore `glassGroup`.
+
+A view whose `visualEffect` has `glassGroup: true` draws no glass of its own:
+the glass of its descendants belongs together. On iOS 26 the system draws it in
+one pass, so glass shapes nearer than `spacing` points flow into one shape and
+part again as they move apart (`UIGlassContainerEffect`). Use it for a row of
+round glass buttons, or a glass bubble that grows out of a button.
+
+```json
+{
+  "type": "view",
+  "content": {
+    "style": { "material": [
+      { "id": "group", "type": "visualEffect", "content": { "glassGroup": true, "spacing": 12 } }
+    ] },
+    "children": [
+      { "type": "view", "id": "a", "content": {
+        "layout": { "leading": 0, "top": 0, "width": 44, "height": 44 },
+        "style": { "material": [
+          { "id": "g", "type": "visualEffect", "content": { "glass": "normal" } },
+          { "id": "c", "type": "corner", "content": { "radius": "capsule" } }
+        ] } } },
+      { "type": "view", "id": "b", "content": {
+        "layout": { "leading": 50, "top": 0, "width": 44, "height": 44 },
+        "style": { "material": [
+          { "id": "g", "type": "visualEffect", "content": { "glass": "normal" } },
+          { "id": "c", "type": "corner", "content": { "radius": "capsule" } }
+        ] } } }
+    ]
+  }
+}
+```
+
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `glassGroup` | boolean | `false` | The view's descendants' glass is drawn together; the view draws no glass |
+| `spacing` | number | `0` | How near, in points, two glass shapes start to merge |
+
+The glass is drawn under the group's content, where each descendant is,
+following its moves, fades and animations; the descendants' content stays on
+top. Glass with `container: true` is not merged: it hosts its own content. A
+group inside a group: the glass belongs to the nearest one.
+
 ### Glass tint
 
 > Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines
@@ -798,6 +844,35 @@ Typography styling for text content.
 | `strikethrough` | boolean | false | Draw a single strikethrough line through the text |
 | `adjustsFontSizeToFitWidth` | boolean | false | Shrink font to fit width instead of truncating |
 | `minimumScaleFactor` | number | 0.5 | Smallest font scale autoshrink may use (0–1); only used when `adjustsFontSizeToFitWidth` is true |
+| `shadow` | Shadow layer | | A shadow that follows the glyphs, with the fields of a [shadow layer](#shadow) (one layer; of a list the first counts). Labels draw it. See [Text shadow](#text-shadow). Since 0.7.27 |
+
+### Text shadow
+
+`shadow` in a text style casts a shadow from the letters themselves (inline symbols
+included), not from the label's box, for text over photos:
+
+```json
+{
+  "type": "label",
+  "id": "coverTitle",
+  "content": {
+    "properties": { "text": "Autumn walks" },
+    "style": {
+      "text": {
+        "fontSize": 34, "fontWeight": "bold", "color": "#FFFFFF",
+        "shadow": { "color": "#000000", "radius": 6, "offset": { "y": 2 }, "opacity": 0.45 }
+      }
+    }
+  }
+}
+```
+
+- The fields are those of a [shadow layer](#shadow): `color` and `radius` are needed,
+  `offset` and `opacity` are optional. A list is read too; its first layer counts.
+- `radius` blurs as a view's shadow does (iOS `shadowRadius`; the web blurs twice the radius).
+- An icon takes the same `shadow` in its properties: it follows the symbol's or the
+  image's shape. See [icon.md](components/icon.md).
+- Engines before 0.7.27 draw no shadow.
 
 ### Fonts
 
@@ -874,7 +949,11 @@ The **natural line height** is the font's own line height at its size: ascender 
 descender + line gap (`UIFont.lineHeight` on iOS). It depends on the font: about
 1.19 × the size for the system font (SF Pro), often 1.2 to 1.5 × for other
 fonts. `multiplier` multiplies it, as UIKit's `lineHeightMultiple` does: `1.0` is
-the font's default spacing, and the extra height goes above each line's glyphs.
+the font's default spacing. The whole difference between the line and the natural
+line height goes above each line's glyphs, on every line, the first included: above
+1 the glyphs sit lower in their line, below 1 they sit higher and may draw above the
+label's top edge. Renderers whose text layout splits leading half and half (CSS)
+shift each line by half that difference.
 
 A `fixed` line height splits its **leading** evenly above and below each line's
 glyphs, as CSS half-leading does. The leading is the line height minus the

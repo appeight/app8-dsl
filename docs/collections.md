@@ -74,7 +74,7 @@ Standard scrolling list.
 | `itemHeight` | number / `"fill"` | | Fixed item height (items self-size without it). `"fill"`: each item is as tall as the collection's frame minus vertical insets (a full-screen feed) |
 | `pagingStyle` | string | `"continuous"` | `"continuous"` (free scroll) or `"paging"` (page by item height plus `itemSpacing`; by the frame for self-sizing items) |
 | `currentPageVariable` | string | | With `pagingStyle: "paging"`: the current page index, two-way, exactly as for [horizontal collections](#horizontal-carousel) |
-| `contentInsets` | object | | Padding around content: `top`, `left`, `bottom`, `right` |
+| `contentInsets` | object | | Padding around content: `top`, `left`, `bottom`, `right`, each a number or an expression (`"{{wide ? 24 : 16}}"`, worked out again when it changes; since 0.7.27 on iOS) |
 | `showsScrollIndicator` | boolean | `true` | Show or hide the vertical scroll indicator |
 
 #### The bottom inset
@@ -1011,7 +1011,7 @@ Write the current scroll offset to a variable. The value updates as the user scr
 }
 ```
 
-The value written is the vertical (or horizontal) content offset in points, adjusted for content insets.
+The value written is the vertical (or horizontal) content offset in points, adjusted for content insets: 0 at rest, also under a status bar or navigation bar. (iOS up to 0.7.26 read minus the top safe area at rest.)
 
 ### Scroll to an Item
 
@@ -1042,6 +1042,7 @@ middle, a list opens on the row it was given.
 | `section` | string / expression | | Instead of `id`: a section's key (as in `sectionDefinitions`, or a `groupBy` group). The section's header, or its first item when it has none, is placed. A list opens at a section this way |
 | `position` | string | `"center"` | Where the item rests: `"center"`, `"start"`, `"end"`, or `"visible"` (the least scroll that shows it whole; none when it already shows) |
 | `animated` | boolean | `true` | Animate changes of `id`. The first placement is never animated |
+| `offset` | number / expression | `0` | Points added to the resting place that `position` gives, before it is held within the list's range. Positive scrolls further: `"position": "start", "offset": "{{screen.safeArea.top}}"` moves the item up under the status bar by its height. With `"visible"` it counts only when the list moves. Since 0.7.27 |
 
 - The list scrolls along its own axis: a horizontal collection sideways, a vertical one up and
   down. The content insets count as part of the content, so `"start"` puts the item at the
@@ -1066,6 +1067,22 @@ A list that opens at the section of today:
       "data": "{{events}}",
       "groupBy": "{{item.day}}",
       "scrollToItem": { "section": "{{today}}", "position": "start" }
+    },
+    "template": { "type": "view", "content": { "children": [] } }
+  }
+}
+```
+
+A list that opens on a post, moved up by the status bar's height:
+
+```json
+{
+  "type": "collection",
+  "id": "feed",
+  "content": {
+    "properties": {
+      "data": "{{posts}}",
+      "scrollToItem": { "id": "{{openPost}}", "position": "start", "offset": "{{screen.safeArea.top}}" }
     },
     "template": { "type": "view", "content": { "children": [] } }
   }

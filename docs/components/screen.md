@@ -14,10 +14,11 @@ Top-level container for a screen.
 | `onEvent` | EventTrigger[] | Screen lifecycle events — see [Event Triggers](#event-triggers) below |
 | `style` | ScreenStyle | Screen styling |
 | `additionalSafeAreaInsets` | EdgeInsets | Extra safe area insets applied to the screen — see [layout.md](../layout.md#additional-safe-area-insets-screen-level) |
-| `hidesTabBar` | boolean | Hide the tab bar when this screen is pushed |
+| `hidesTabBar` | boolean | Hide the tab bar while this screen is on top. Each screen's own value counts: a screen without it, pushed above one with it, shows the bar (since 0.7.27; before, the bar stayed hidden while any screen in the stack had it) |
 | `swipeBackEnabled` | boolean | Allow the interactive swipe-back (edge-pan pop) gesture while this screen is on top (default `true`). Set `false` for a forward-only screen — see [navigation.md — Disabling swipe-back](../navigation.md#disabling-swipe-back) |
 | `dismissKeyboardOnTap` | boolean | Dismiss keyboard when tapping outside inputs (default `true`). `false` keeps the keyboard up on a tap outside the fields (iOS before 0.7.27 closed it all the same) |
 | `userInterfaceStyle` | string | `"light"` or `"dark"`: this screen's appearance, whatever the app's. Absent: the screen follows the app. See [Light and dark](#light-and-dark) below. Since 0.7.10 |
+| `statusBar` | string | The status bar over this screen: `"default"` (follows the screen's colours and style), `"light"` (light content), `"dark"` (dark content) or `"hidden"`. Changes with the push, pop or presentation. See [Status bar](#status-bar). Since 0.7.27 |
 
 ## Navigation Bar
 
@@ -96,6 +97,35 @@ The tab bar of a `tabBarScreen` keeps the app's style.
 Use it for screens whose design is always dark (players, camera, photo
 viewers, hero screens) in a light app, or the reverse. Engines before 0.7.10
 ignore it and draw the screen in the app's style.
+
+## Status bar
+
+`statusBar` sets the status bar for one screen, over what its colours and
+`userInterfaceStyle` would pick:
+
+```json
+{
+  "type": "screen",
+  "id": "viewer",
+  "content": {
+    "statusBar": "hidden",
+    "navigationBar": { "hidden": true },
+    "children": [ ]
+  }
+}
+```
+
+| Value | Status bar |
+|-------|------------|
+| `"default"` | As without it: light content on a dark screen, dark content otherwise (iOS 26 also adapts to what is under it) |
+| `"light"` | Light (white) content |
+| `"dark"` | Dark content |
+| `"hidden"` | Hidden. The safe area at the top stays as it was, so the layout does not jump |
+
+- The bar changes with the transition: a push, pop or presentation fades it from one
+  screen's value to the next; an interactive pop that is cancelled keeps the top screen's.
+- Each screen's own value counts; a pushed screen without it is `"default"`.
+- Any other value is `"default"`. Engines before 0.7.27 ignore `statusBar`.
 
 ## Event Triggers
 

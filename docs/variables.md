@@ -19,7 +19,7 @@ Variables hold dynamic data. Expressions evaluate to values at runtime.
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
 | `type` | VariableType | Yes | Data type |
-| `initialValue` | any | No | Initial value |
+| `initialValue` | any | No | Initial value. Without one: `""`, `0`, `false`, `[]`, and `null` for an `object` (iOS up to 0.7.26: `{}`) |
 | `computed` | string | No | Expression for computed variables |
 | `query` | object | No | Live result of an [operation](operations.md#queries), with its loading and error status |
 | `source` | string | No | Datasource path to load value from (e.g. `"datasources/listings"`) |
@@ -526,6 +526,7 @@ expression and follow it live.
 | `sortBy(array, key)` | Objects sorted by the value at `key` (a dot path such as `'price.amount'`), ascending. See [sortBy](#sortby) | `{{sortBy(products, 'price')}}` |
 | `sortBy(array, key, ascending)` | Same; pass `false` for descending | `{{sortBy(products, 'name', false)}}` |
 | `groupRows(array, key)` | Objects grouped by the value of the field `key`: a list of `{ "key": …, "items": […] }` in order of first appearance. See [groupRows](#grouprows). Since 0.7.27 | `{{groupRows(tasks, 'day')}}` |
+| `parseJSON(text)` | The value a JSON text holds (object, array, text, number, boolean or `null`); null when `text` is not text or not JSON. See [parseJSON](#parsejson). Since 0.7.27 | `{{parseJSON(payload).items}}` |
 | `reverse(array)` | Reversed copy | `{{reverse(items)}}` |
 | `slice(array, start)` | Sub-array from `start` to end | `{{slice(items, 1)}}` |
 | `slice(array, start, end)` | Sub-array `[start, end)` | `{{slice(items, 0, 3)}}` |
@@ -578,6 +579,28 @@ it gives `[{ "key": "Mon", "items": [Plan, Review] }, { "key": "Tue", "items": [
   different keys; elements without the field (or not objects) share one group with key `null`.
 - An `array` that is not an array gives `[]`.
 - Engines before 0.7.27 do not know `groupRows`: the expression fails and the value stays empty.
+
+#### parseJSON
+
+`parseJSON(text)` reads a JSON text, as a value that arrives as a string (a message
+payload, a stored setting, a field of an answer):
+
+```json
+{
+  "variables": {
+    "prefs": { "type": "object", "computed": "{{parseJSON(storedPrefs)}}" }
+  }
+}
+```
+
+With `storedPrefs` = `"{\"size\": \"M\", \"colours\": [\"red\", \"blue\"]}"`,
+`{{prefs.colours[1]}}` is `"blue"`.
+
+- The result is plain data: a string in it that looks like `{{…}}` stays that text and is
+  never evaluated.
+- Not text, or text that is not JSON: null. A JSON `null` is null too.
+- Numbers without a fraction read as whole numbers, others as decimals.
+- Engines before 0.7.27 do not know `parseJSON`: the expression fails and the value stays empty.
 
 ### Higher-Order Array Functions
 
@@ -698,7 +721,7 @@ Use these to convert raw data values into human-readable display strings.
 
 #### Clock, date arithmetic and the week
 
-Dates are strings: a date `"2026-11-25"` (`yyyy-MM-dd`, a calendar day in the device time zone) or an ISO 8601 date-time with `Z` or an offset (`"2026-11-25T09:30:00Z"`, `"…+01:00"`). A date function given anything else (another string, a number, `null`) returns `null`.
+Dates are strings: a date `"2026-11-25"` (`yyyy-MM-dd`, a calendar day in the device time zone) or an ISO 8601 date-time with `Z` or an offset (`"2026-11-25T09:30:00Z"`, `"…+01:00"`). Since 0.7.27 a number counts too: milliseconds since 1 January 1970 UTC (`1795599000000` is `"2026-11-25T09:30:00Z"`), an instant like a date-time, so `addDays` on it gives a date-time. A date function given anything else (another string, a boolean, `null`) returns `null`; engines before 0.7.27 return `null` for a number.
 
 | Function | Description | Example output |
 |----------|-------------|----------------|
@@ -711,6 +734,11 @@ Dates are strings: a date `"2026-11-25"` (`yyyy-MM-dd`, a calendar day in the de
 | `weekdayIndex(date)` | The date's position in its week, `0`–`6`, where `0` is the locale's first weekday (a Monday is `0` in de-AT, `1` in en-US). Since 0.7.16 | `2` (de-AT), `3` (en-US) |
 
 `now()` and `today()` re-evaluate when the screen appears and on every `timer` tick; there is no running clock.
+Since 0.7.27 an expression that reads only the day (`today()`, `daysUntil`, `ageInYears`, without `now()`
+in it) is evaluated again only when the calendar day, the time zone or the locale has changed since it
+was last evaluated: at the next screen appearance or tick after midnight, or when the app comes back to
+the front. One with `now()` or `timeAgo` in it (also `daysUntil(now())`, `formatDate(now(), …)`) follows
+every tick. Engines up to 0.7.26 evaluated every `today()` reader on every tick.
 
 **First weekday.** `startOfWeek` and `weekdayIndex` follow the device's region (and the user's "first day of week" setting where the platform has one), not the app's language: Monday in most of Europe (`de-AT`, `de-DE`, `en-GB`, `fr-FR`), Sunday in the US, Canada, Brazil and Japan (`en-US`, `pt-BR`, `ja-JP`), Saturday in some Middle Eastern regions (`ar-EG`, `fa-IR`). They use the CLDR week data of each platform's calendar. The weekday of a date-time is the weekday in the device time zone. Examples for Wednesday 25 November 2026:
 
@@ -846,11 +874,31 @@ a cart, a wishlist, a chosen variant per product.
   (Android) when its signed-in user changes, so the next user's apps start from
   `initialValue`. Close running app instances first. The same call deletes the
   apps' stored [photos](photos.md#reset). It also ends the app's session (since 0.7.27): app-scope
-  [requests](actions.md#request) and waits stop and write nothing more.
+  [requests](actions.md#request) and waits stop and write nothing more. Call it only
+  after the host has changed its credentials, or use the two steps `App8.endSession()`
+  and `App8.startSession()` ([account change](host-integration.md#account-change)).
 
 ## Computed Variables
 
 Computed variables automatically recalculate when dependencies change.
+
+- A computed value is evaluated when a variable it reads changes, not when it is read. A
+  value that comes out the same as before (lists and objects compared by content, in order,
+  with their types) is not passed on, so the lists and labels showing it do not redraw.
+  Since 0.7.27 (the web renderer evaluated on every read, iOS passed every list on).
+- **Write a value used twice once.** A part written twice in one expression is evaluated
+  twice, and inside `map` or `filter` once for every item: a filter whose condition repeats
+  the list it filters costs the square of the list's length. Give the part its own computed
+  variable and read that:
+
+```json
+{
+  "variables": {
+    "dated": { "type": "array", "computed": "{{map(events, merge(item, {'days': daysUntil(item.date)}))}}" },
+    "upcoming": { "type": "array", "computed": "{{sortBy(filter(dated, item.days >= 0), 'days')}}" }
+  }
+}
+```
 
 ```json
 {
@@ -883,6 +931,22 @@ Computed variables automatically recalculate when dependencies change.
 ```
 
 In this example, `displayedTasks` is listed first but depends on `currentFilter` and `tasks`. The engine detects this and initializes `currentFilter` and `tasks` first.
+
+#### An expression as `initialValue`
+
+An `initialValue` written as an expression is evaluated **once**, when the variable is defined, in the scope that exists then: app variables, `system`, `screen`, the screen's navigation params, and the variables of the same `variables` object it reads (those are defined first, as for `computed`). Variables that read nothing of their batch are defined in name order. A lone `{{…}}` keeps the type of its value (a number, a boolean, an object); text around it makes a string. Unlike `computed`, the variable does not follow what it read: it changes only when written. `resetVariables` restores the value the expression had at definition. A screen opened again with new params evaluates the expressions that read those params again.
+
+```json
+{
+  "variables": {
+    "pageSize": { "type": "number", "initialValue": 20 },
+    "limit": { "type": "number", "initialValue": "{{pageSize * 2}}" },
+    "title": { "type": "string", "initialValue": "{{itemName}} ({{limit}})" }
+  }
+}
+```
+
+`limit` starts at `40` (a number), `title` at `"Desk (40)"` when the screen opens with `itemName: "Desk"`. Writing `pageSize` later leaves `limit` as it is.
 
 ### Form Validation Example
 
