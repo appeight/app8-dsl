@@ -19,6 +19,9 @@ Text display component.
 
 `spans` apply per-character-range style overrides on top of the base text style — for a colored keyword or a different font on one word, without splitting into sibling labels. A span with a `symbol` instead puts a symbol inside the line of text — see [Inline symbols](#inline-symbols).
 
+Spans belong to labels. A button's `title` takes no `spans`: for a title with mixed styles, draw a
+label and lay a plain button over it, or give a view with the label `actions`.
+
 | Field | Type | Description |
 |-------|------|-------------|
 | `from` | number | Start index (inclusive, UTF-16 offset). Range spans |

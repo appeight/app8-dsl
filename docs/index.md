@@ -126,6 +126,7 @@ A minimal app with one screen and a button:
 | `templates` | Reusable component templates |
 | `prefabs` | Feature packages expanded into screens at bundle build time ([prefabs.md](prefabs.md)) |
 | `routes`, `linkHosts` | Links into the app: paths mapped to tabs, screens and actions ([routes.md](routes.md)) |
+| `flows` | Flows of ordered steps by id ([flows.md](flows.md)) |
 
 ## Component Types
 
@@ -225,6 +226,7 @@ A minimal app with one screen and a button:
 | `haptic` | Trigger haptic feedback | [actions.md](actions.md#haptic) |
 | `openURL` | Open a URL | [actions.md](actions.md#open-url) |
 | `openRoute` | Navigate by one of the app's routes | [routes.md](routes.md#openroute) |
+| `flow` | Show the first step of a flow whose condition holds | [flows.md](flows.md) |
 | `capturePhoto` | Take or pick a photo and store it on the device | [photos.md](photos.md#capturephoto) |
 | `deletePhoto` | Remove a stored photo | [photos.md](photos.md#deletephoto) |
 | `emit` | Fire typed event to the host event bus | [events.md](events.md) |
@@ -258,6 +260,7 @@ See [variables.md](variables.md) for full expression documentation.
 - [context-menu.md](context-menu.md) - Long-press preview and actions (iOS context menu, Android quick-view sheet)
 - [navigation.md](navigation.md) - Navigation and flow system
 - [routes.md](routes.md) - Links into the app: routes, `openRoute`, host links, what a link may do
+- [flows.md](flows.md) - Flows of ordered steps: the first step whose condition holds is shown
 - [transitions.md](transitions.md) - Screen transitions (presets, custom keyframes, registry, interactive), sized modal popups / sheets, and shared-element / hero / composite morphs
 
 **Building interfaces**

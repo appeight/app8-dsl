@@ -681,6 +681,20 @@ would.
 |----------|------|-------------|
 | `path` | string/expression | Path, with an optional query string. A path no route matches does nothing |
 
+### Flow
+
+Shows the first step of one of the app's [`flows`](flows.md) whose `when` is true,
+or runs the flow's `done` when no step is left. Since 0.7.27.
+
+```json
+{ "type": "flow", "flow": "setup", "from": "name" }
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `flow` | string | The id of a flow in `app.json` `flows` |
+| `from` | string | A step id: only the steps after it are looked at |
+
 ### Request Notification Permission
 
 Ask the user for permission to send notifications (the system prompt), then run
