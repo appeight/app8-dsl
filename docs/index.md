@@ -182,6 +182,7 @@ A minimal app with one screen and a button:
 |------|-------------|-----|
 | `activityIndicator` | Spinner for indeterminate waits | [components/activity-indicator.md](components/activity-indicator.md) |
 | `shimmer` | Skeleton loading placeholder | [components/shimmer.md](components/shimmer.md) |
+| `camera` | The live camera, children over it (0.7.27) | [components/camera.md](components/camera.md) |
 | `pageControl` | Page-indicator dots | [components/page-control.md](components/page-control.md) |
 
 ## Style Types
@@ -229,6 +230,7 @@ A minimal app with one screen and a button:
 | `flow` | Show the first step of a flow whose condition holds | [flows.md](flows.md) |
 | `capturePhoto` | Take or pick a photo and store it on the device | [photos.md](photos.md#capturephoto) |
 | `deletePhoto` | Remove a stored photo | [photos.md](photos.md#deletephoto) |
+| `takePhoto`, `startRecording`, `stopRecording` | Take a photo or record a video with a `camera` component | [camera.md](components/camera.md#actions) |
 | `emit` | Fire typed event to the host event bus | [events.md](events.md) |
 
 ## Expression Syntax
