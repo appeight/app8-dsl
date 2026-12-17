@@ -190,6 +190,7 @@ A new DSL feature lands only when both columns are filled (see
 | Modal over a modal (0.7.27) | ✓ (0.7.27) | planned | See [navigation.md](navigation.md#modal-over-a-modal). Earlier iOS engines do not open a modal from a modal |
 | `webView` component (0.7.27) | ✓ (0.7.27) | planned | See [components/web-view.md](components/web-view.md). iOS: `WKWebView`, own data store, no bridge. Web renderer: an `iframe`; `onNavigate` only for the address the view opens; a site that forbids framing shows a card with a link where the host checks it. Earlier engines draw nothing |
 | `system.region`, `regionName()`, `regionFlag()` (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#system-values). Web renderer: the region of the browser's language. Earlier engines: an expression with them fails and shows its raw text |
+| Collection `reorder` (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md#reorder). iOS: UICollectionView interactive movement. Web renderer: pointer drags, no haptics. Earlier engines ignore it (no drag) |
 | `openURL` presentation `sheet` | ✓ | planned | Custom Tabs |
 | `haptic` styles | ✓ | planned | Nearest `HapticFeedbackConstants` |
 | Vertical paging collection (`pagingStyle: paging`, `itemHeight: "fill"`, `currentPageVariable` on `type: vertical`) | ✓ | ✓ | One page per swipe or flick, no automatic safe-area insets. iOS: `isPagingEnabled` when a page is the frame, else a one-page snap; Android: `VerticalPager` with `PagerSnapDistance.atMost(1)`. Web renderer: one page per wheel notch or trackpad swipe |
