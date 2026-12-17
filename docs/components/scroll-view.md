@@ -66,6 +66,7 @@ A vertical scroll view keeps the field that has the focus above the keyboard, al
 | `position` | The field comes to rest |
 |------------|-------------------------|
 | `visible` | Default, the behaviour above: the least movement that shows it, with the space to the next field below it. `offset` replaces that space |
+| `next` | The least movement that shows it and the whole next field below it, `offset` points (default 0) under the next field and above the focused one; after the last field, room for one more field of its height. Forms where the next field stays tappable. Since 0.7.27 |
 | `top` | Its top `offset` points (default 0) under the top of the visible area (under the bars) |
 | `center` | Its middle at the middle of the visible area (between the top and the keyboard), moved up by `offset` |
 | `none` | Where it is: the scroll view does not scroll for it (it still gets the room under the keyboard) |
