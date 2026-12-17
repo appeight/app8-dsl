@@ -77,6 +77,21 @@ Standard scrolling list.
 | `contentInsets` | object | | Padding around content: `top`, `left`, `bottom`, `right`, each a number or an expression (`"{{wide ? 24 : 16}}"`, worked out again when it changes; since 0.7.27 on iOS) |
 | `showsScrollIndicator` | boolean | `true` | Show or hide the vertical scroll indicator |
 
+#### The top inset
+
+A vertical list's `contentInsets.top` is scroll room above the first row, not
+padding inside the content: on iOS it is the collection view's own
+`contentInset.top`, added to the safe area. Left, right and bottom are section
+padding (the bottom one also scroll room, below). At rest the list is scrolled
+to the top of that room, so the first row starts `top` points below the safe
+area.
+
+The [refresh control](#pull-to-refresh) stands directly above the content,
+below the top inset: under a floating bar of the same height, the spinner shows
+between the bar and the first row, not behind the bar. While it refreshes the
+rows move down 60 pt and the spinner (30 pt across on iOS 26) is centred in that
+gap. Both renderers do this (0.7.27).
+
 #### The bottom inset
 
 A vertical list's `contentInsets.bottom` lies below its last row **twice**:
