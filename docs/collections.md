@@ -22,6 +22,13 @@ Collections render dynamic lists, grids, and carousels from data.
 }
 ```
 
+The collection layout (the object with `type`) goes in `properties.layout` or, as
+above, in `content.layout`. In `content.layout` it is told apart from a position by
+its `type`, and the collection then has no constraints of its own: it fills its
+parent. When `properties.layout` is present, `content.layout` positions the
+collection as on any component. Both engines read both places (the web renderer
+since 0.7.27; it drew a vertical list with self-sizing rows before).
+
 ---
 
 ## Data Sources
