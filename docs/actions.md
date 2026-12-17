@@ -577,6 +577,12 @@ Present a native alert.
 `style` is one of `default`, `cancel`, `destructive`. `alertTitle`, `alertMessage` and
 each `title` may be expressions.
 
+`preferred: true` on one button makes it the alert's preferred button (UIKit's
+`preferredAction`): iOS 26 fills it with the tint colour and draws its title semibold
+in white; Return on a hardware keyboard chooses it. Only the first preferred button
+counts; with `style: "cancel"` it is ignored. Since 0.7.27; earlier engines draw it as a
+plain button.
+
 **Buttons from a list.** An entry with `data` (an expression that gives an array) makes one
 button per element, in order, with `item` (the element) and `index` (from 0) in scope for
 its `title` and `action`, as in a collection's template. It can stand beside fixed
