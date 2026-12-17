@@ -110,6 +110,10 @@ The variable's value is an object:
   scroll tries again.
 - A query is a screen or app variable. It lives as long as its scope; a screen that is
   removed drops its answers.
+- **The session's end** ([account change](variables.md#persisted-variables), since
+  0.7.27): no answer to a page or a `runOperation` that started before it is written,
+  and its `onSuccess` / `onError` do not run. A query starts over (a `manual` one goes
+  back to `idle`), so a query still on screen loads again for the next account.
 
 ### Changing items
 
@@ -362,7 +366,7 @@ holds the latest value and changes with every new one.
   (the old subscription ends first) or on `reloadQuery`. It unsubscribes when its scope
   goes (the screen closes) and when the app's session ends
   ([account change](variables.md#persisted-variables)); nothing that arrives afterwards
-  is written.
+  is written. A query still there then subscribes again for the next account.
 - **Values are data.** A value is used as it is: text in it that looks like an
   expression is never evaluated.
 - `runOperation` on a live operation runs `onError` with status `0` (diagnostic
