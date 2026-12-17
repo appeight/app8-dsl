@@ -215,6 +215,7 @@ Each component type has its own reference doc with its `properties`, styling, an
 | `textView` | Multi-line text input | [components/text-view.md](components/text-view.md) |
 | `toggle` | On/off switch | [components/toggle.md](components/toggle.md) |
 | `slider` | Numeric slider | [components/slider.md](components/slider.md) |
+| `webView` | A web page inside the screen (0.7.27) | [components/web-view.md](components/web-view.md) |
 | `picker` | Single-choice menu / segmented control | [components/picker.md](components/picker.md) |
 | `datePicker` | Date / time selector | [components/date-picker.md](components/date-picker.md) |
 | `scrollView` | Scrollable container | [components/scroll-view.md](components/scroll-view.md) |

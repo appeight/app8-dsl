@@ -15,7 +15,7 @@ Multi-line text input.
 | `properties.autocapitalization` | Autocap | `sentences` | Auto-capitalization |
 | `properties.autocorrection` | boolean | true | Auto-correction |
 | `properties.maxLength` | number | | Max character count |
-| `properties.isEnabled` | boolean | true | Enable input |
+| `properties.isEnabled` | boolean/expression | true | Enable input; false on the focused view keeps the focus and refuses changes (as [text field](text-field.md#disabled-while-focused)) |
 | `properties.scrollEnabled` | boolean | true | Enable scrolling |
 | `properties.autoGrow` | boolean | false | Auto-expand height |
 | `properties.minHeight` | number | | Minimum height when autoGrow |

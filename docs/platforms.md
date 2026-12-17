@@ -186,6 +186,16 @@ A new DSL feature lands only when both columns are filled (see
 | `button` system styles `glass`, `prominentGlass` | ✓ | planned | Android draws glass with blur + tint |
 | `material.visualEffect` blur | ✓ | planned | |
 | Sheet `detents` `medium`, `large`, number, `NN%` | ✓ | planned | Android bottom sheet anchors |
+| Sheet detent `content` (0.7.27) | ✓ (0.7.27) | planned | See [navigation.md](navigation.md#sheet-as-tall-as-its-content). iOS: a custom detent measured like a popup with `height: "content"`, invalidated on each layout. Web renderer: the first detent in points or the content opens at its height (numbers opened full height before). Earlier engines open such a sheet large |
+| Modal over a modal (0.7.27) | ✓ (0.7.27) | planned | See [navigation.md](navigation.md#modal-over-a-modal). Earlier iOS engines do not open a modal from a modal |
+| `webView` component (0.7.27) | ✓ (0.7.27) | planned | See [components/web-view.md](components/web-view.md). iOS: `WKWebView`, own data store, no bridge. Web renderer: an `iframe`; `onNavigate` only for the address the view opens; a site that forbids framing shows a card with a link where the host checks it. Earlier engines draw nothing |
+| `system.region`, `regionName()`, `regionFlag()` (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#system-values). Web renderer: the region of the browser's language. Earlier engines: an expression with them fails and shows its raw text |
+| `system.keyboard` (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#system-values). Web renderer: the visual viewport; dev simulator stand-in with `&keyboard=1`. Earlier engines: undefined, expressions fall back |
+| Text field `onFocus`, `onBlur` (0.7.27) | ✓ (0.7.27) | planned | See [text-field.md](components/text-field.md#actions) |
+| Text field `disabled` state (0.7.27) | ✓ (0.7.27) | planned | See [text-field.md](components/text-field.md#disabled-look). Web renderer: the disabled look also while focused |
+| Span `fontWeight`, `fontStyle` (0.7.27) | ✓ (0.7.27) | planned | See [label.md](components/label.md#spans). Earlier engines draw the label's font |
+| Line height `leading: "above"` (0.7.27) | ✓ (0.7.27) | planned | See [styles.md](styles.md#leading). Earlier engines split the leading |
+| Collection `reorder` (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md#reorder). iOS: UICollectionView interactive movement. Web renderer: pointer drags, no haptics. Earlier engines ignore it (no drag) |
 | `openURL` presentation `sheet` | ✓ | planned | Custom Tabs |
 | `haptic` styles | ✓ | planned | Nearest `HapticFeedbackConstants` |
 | Vertical paging collection (`pagingStyle: paging`, `itemHeight: "fill"`, `currentPageVariable` on `type: vertical`) | ✓ | ✓ | One page per swipe or flick, no automatic safe-area insets. iOS: `isPagingEnabled` when a page is the frame, else a one-page snap; Android: `VerticalPager` with `PagerSnapDistance.atMost(1)`. Web renderer: one page per wheel notch or trackpad swipe |
@@ -220,6 +230,7 @@ A new DSL feature lands only when both columns are filled (see
 | Picker `showsCheckmark`, selected option's `icon` on the closed button (0.7.26) | ✓ (0.7.26) | planned | See [picker.md](components/picker.md#option-icons) |
 | App `background` behind every screen (0.7.26) | ✓ (0.7.26) | planned | See [navigation.md](navigation.md#app-background). Earlier engines leave it out |
 | `routes`, `linkHosts`, `openRoute`, `openURL` into the app, host `open(link:)` (0.7.27) | ✓ (0.7.27) | planned | See [routes.md](routes.md). Earlier engines ignore routes and skip `openRoute` |
+| `flows` of ordered steps, `flow` action, `flow.<id>.*` (0.7.27) | ✓ (0.7.27) | planned | See [flows.md](flows.md). Earlier engines ignore `flows` and skip the `flow` action |
 | `interactive.settle` (0.7.27) | ✓ (0.7.27) | planned | See [transitions.md](transitions.md#interactive-dismiss--pop). Earlier engines settle over the rest of the animation |
 | `interactive.follow: free`, `scale`, `settle.spring` (0.7.27) | ✓ (0.7.27) | planned | See [transitions.md](transitions.md#free-drag). Earlier engines pop from the edge |
 | Shared-element corner morph on the destination (0.7.27) | ✓ (0.7.27) | planned | See [transitions.md](transitions.md#morph-fallback-stagger-per-element-timing) |
@@ -242,6 +253,9 @@ A new DSL feature lands only when both columns are filled (see
 | Text style and span `kerning: none` (0.7.27) | ✓ (0.7.27) | planned | See [styles.md](styles.md#kerning). Earlier engines kern the text |
 | `groupRows(list, key)` (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#grouprows) |
 | Live constraint constants (0.7.27) | ✓ (0.7.27) | planned | See [layout.md](layout.md#live-constants). Earlier engines drop a constraint whose constant reads more than `screen` |
+| Text field `characters`, `advanceWhenFull`, `onSubmit`, `isEnabled` as an expression (0.7.27) | ✓ (0.7.27) | planned | See [text-field.md](components/text-field.md#input-rules). `maxLength` alone no longer moves the focus; earlier engines ignore the new keys |
+| Text field `spellCheck`, `textInsets` (0.7.27) | ✓ (0.7.27) | planned | See [text-field.md](components/text-field.md#text-insets). iOS 17+ also hides the inline prediction. Earlier engines check spelling and keep `style.padding` |
+| Input fixes: `onEvent` action lists, `focus` by an id unique on the screen, bound text written before actions, `dismissKeyboardOnTap: false`, short material layers, names not given show nothing (0.7.27) | ✓ (0.7.27) | planned | See [releases/0.7.27.md](../releases/0.7.27.md) |
 | Collection `layout.type: "masonry"` (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md#masonry). Older engines draw a vertical list |
 | Horizontal `itemHeight: "tallest"`, `itemAlignment` (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md#tallest-item) |
 | File and form bodies (`file`, `multipart`, `image`) in `request` and operations (0.7.27) | ✓ (0.7.27) | planned | See [operations.md](operations.md#sending-files). Only `photo://` references the engine made are read. Earlier engines send the body as JSON |
@@ -327,7 +341,7 @@ system owns follows the platform:
 |---|---|---|
 | Keyboard | `keyboardType` → `UIKeyboardType` | `keyboardType` → IME keyboard type (`numberPad` → number, `decimalPad` → decimal, `URL`/`webSearch` → URI, `phonePad` → phone, `emailAddress` → email) |
 | Return key | `returnKeyType` | IME action (`next`, `done`, `go`/`join`/`route`/`continue` → go, `search`/`google`/`yahoo` → search, `send`) |
-| Return pressed | `tap` actions, then the field resigns | Same; focus stays wherever the actions moved it |
+| Return pressed | The text is written, `onSubmit` then `tap` actions, then the field resigns | Same; focus stays wherever the actions moved it |
 | Autofill | `textContentType` | Android autofill content types (`username`, `password`, `newPassword`, `oneTimeCode` → SMS OTP, names, address, card, birth date) |
 | Secure entry | Dots | Dots (password transformation) |
 | Clear button | `clearButtonMode` | Same modes, drawn like the iOS button |

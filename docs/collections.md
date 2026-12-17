@@ -1118,6 +1118,68 @@ well, or alone for a list of `data`.
 
 ---
 
+## Reorder
+
+`reorder` lets the user drag items into a new order (since 0.7.27): a long press on an item lifts it, or a press on its
+`handle` lifts it at once. The lifted item grows to 1.03 times its size with a shadow and follows the finger, the
+others make room (0.25 s), the list scrolls when the finger nears its edge, and a light haptic marks the pick-up and
+each new place. It works in vertical and horizontal lists, grids and masonry, inside one section.
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `reorder.enabled` | [boolean](variables.md#boolean-coercion)/expression | `true` | Whether items can be dragged now, e.g. `"{{editing}}"` |
+| `reorder.handle` | string | | The id of a component in the item template that starts a drag at once (a grip). A long press anywhere on the item works with or without it |
+| `reorder.onReorder` | action or [action] | | Runs when an item is dropped at a new place |
+
+In scope of `onReorder`:
+
+| Name | Value |
+|------|-------|
+| `reorder.items` | The items in their new order |
+| `reorder.from` | The item's old index (from 0) |
+| `reorder.to` | Its new index |
+| `reorder.id` | The item's `id` (or the key `changes.itemId` names) |
+
+When `data` reads one variable (`"{{tasks}}"`), that variable is written in the new order the moment the item is
+dropped; `onReorder` only saves it (a request, a persisted variable). With any other `data` (a computed list), the
+list shows the new order until its data changes, and `onReorder` decides what happens to `reorder.items`.
+
+```json
+{
+  "type": "collection",
+  "id": "taskList",
+  "content": {
+    "properties": {
+      "data": "{{tasks}}",
+      "layout": { "type": "vertical", "itemHeight": 52 },
+      "reorder": {
+        "enabled": "{{editing}}",
+        "handle": "taskGrip",
+        "onReorder": [
+          { "type": "updateVariable", "variableName": "orderChanged", "value": true }
+        ]
+      }
+    },
+    "layout": { "leading": 0, "trailing": 0, "top": 0, "bottom": 0 },
+    "template": {
+      "type": "view",
+      "id": "taskRow",
+      "content": {
+        "children": [
+          { "type": "label", "id": "taskName", "content": { "properties": { "text": "{{item.title}}" },
+            "layout": { "leading": 16, "trailing": -56, "centerY": 0 } } },
+          { "type": "icon", "id": "taskGrip", "content": { "properties": { "type": "symbol", "name": "line.3.horizontal" },
+            "layout": { "width": 24, "height": 24, "trailing": -16, "centerY": 0 } } }
+        ]
+      }
+    }
+  }
+}
+```
+
+A collection with several sections (`sectionDefinitions`, `groupBy`), or with sections side by side in rows, does not
+reorder. The web renderer has no haptics.
+
 ## Nested Collections
 
 A collection inside a collection template. The inner collection's `data` binds to a property on the outer `{{item}}`.
