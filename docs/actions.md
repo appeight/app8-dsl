@@ -713,6 +713,60 @@ like `request`: put what depends on the answer in `onGranted` / `onDenied`.
 To remember a per-item answer, write to a persisted app
 variable in `onGranted` (see [variables.md → Persisted Variables](variables.md#persisted-variables)).
 
+### Request Permission
+
+Asks for one permission with the system prompt, then runs `onSuccess` or `onError`.
+The rest of the action list continues straight away, like `request`.
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines skip it.
+
+```json
+{
+  "type": "requestPermission",
+  "permission": "contacts",
+  "onSuccess": { "type": "navigation", "nextScreen": "findFriends" },
+  "onError": { "type": "updateVariable", "variableName": "contactsRefused", "value": "{{error.code}}" }
+}
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `permission` | string | `notifications`, `contacts`, `camera`, `photos` or `microphone` |
+| `onSuccess` | Action \| Action[] | Runs when the permission is given, now or earlier |
+| `onError` | Action \| Action[] | Runs when it is not, with `error` in scope: `error.code` is `denied` (refused now or earlier) or `unavailable` (the host does not declare it, or the device has no such thing); `error.message` is for developers |
+
+- The prompt shows only while [`system.permissions`](variables.md#system-values) says
+  `notDetermined`. After an answer the action answers at once with it; to change a
+  refusal the user goes to Settings ([`openSettings`](#open-settings)).
+- **Usage texts.** The system prompt shows a text the host app declares, one per
+  permission. A permission without one is never asked for: `onError` runs with
+  `unavailable` and a diagnostic names the missing text. Notifications need none.
+
+| Platform | What it does |
+|----------|--------------|
+| iOS | `UNUserNotificationCenter`, `CNContactStore`, `AVCaptureDevice` (video), `PHPhotoLibrary` (read and write), `AVAudioApplication`. Usage texts in the host's `Info.plist`: `NSContactsUsageDescription`, `NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription`, `NSMicrophoneUsageDescription` |
+| Web renderer | A simulated system prompt drawn the platform's way; the answer is kept per app (`app8:<appId>:permission.<name>` in `localStorage`). Usage texts come from the host's `permissionTexts` option; notifications need none |
+
+`requestNotificationPermission` stays as it is: it is `requestPermission` with
+`notifications`, with `onGranted` / `onDenied`.
+
+### Open Settings
+
+Opens the app's page in the system Settings app, where the user can change a
+permission. Back in the app, [`system.permissions`](variables.md#system-values) has
+the new values.
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines skip it.
+
+```json
+{ "type": "openSettings" }
+```
+
+| Platform | What it does |
+|----------|--------------|
+| iOS | `UIApplication.openSettingsURLString` |
+| Web renderer | The host's `openSettings` hook; without one nothing happens |
+
 ### Capture Photo
 
 `capturePhoto` opens the camera or the photo library, stores the photo on the device

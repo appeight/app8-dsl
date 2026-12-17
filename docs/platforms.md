@@ -246,6 +246,7 @@ A new DSL feature lands only when both columns are filled (see
 | Horizontal `itemHeight: "tallest"`, `itemAlignment` (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md#tallest-item) |
 | File and form bodies (`file`, `multipart`, `image`) in `request` and operations (0.7.27) | ✓ (0.7.27) | planned | See [operations.md](operations.md#sending-files). Only `photo://` references the engine made are read. Earlier engines send the body as JSON |
 | `request` `scope: "app"`, `progressVariable`, `id`, `cancelRequest`; `wait` `scope: "app"` (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#request) and [wait](actions.md#wait). iOS: progress from `URLSessionTaskDelegate`; web: `XMLHttpRequest` upload progress. Calls and waits end at `clearPersistedData()`. Earlier engines end them with the screen and skip `cancelRequest` |
+| `system.permissions`, `requestPermission`, `openSettings` (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#system-values) and [actions.md](actions.md#request-permission). A permission whose usage text the host does not declare is never asked for. Web renderer: simulated prompts. Earlier engines leave `system` empty and skip both actions |
 | `app.platforms` floors | planned | planned | DSL 1.1 |
 
 Exact Android chrome numbers (heights, paddings, icon sizes, motion) and their

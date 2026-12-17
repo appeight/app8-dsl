@@ -278,6 +278,37 @@ whose housing differs from the others of its size gets the row above (the
 notch of the first 390 × 844 phones was wider; a later 402 × 874 phone has a
 narrower island). The web renderer uses the simulated device's own housing.
 
+### System values
+
+`system` holds what the device tells the app about itself. It is read-only: actions do
+not write it, and an app variable named `system` takes its place.
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines leave
+> `system` empty.
+
+| Name | Values | Description |
+|------|--------|-------------|
+| `system.permissions.notifications` | `notDetermined`, `denied`, `authorized` | Notifications |
+| `system.permissions.contacts` | same | The contacts |
+| `system.permissions.camera` | same | The camera |
+| `system.permissions.photos` | same | The photo library. A limited choice of photos counts as `authorized` |
+| `system.permissions.microphone` | same | The microphone |
+
+- `notDetermined`: never asked; [`requestPermission`](actions.md#request-permission)
+  shows the system prompt. `denied`: the user (or a device policy) refused; only the
+  Settings app can change it ([`openSettings`](actions.md#open-settings)).
+- The values are live: they change after `requestPermission`, and when the user comes
+  back to the app from Settings.
+
+```json
+{
+  "type": "label",
+  "content": { "properties": {
+    "text": "{{system.permissions.contacts == 'denied' ? 'Allow contacts in Settings' : 'Find friends'}}"
+  } }
+}
+```
+
 ### Numbers that follow the screen
 
 > Since 0.7.26 on iOS and the web renderer; Android is planned. Earlier engines
