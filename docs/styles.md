@@ -43,6 +43,11 @@ The short form (no `"type"`) is preferred for pointers. `"type"` may still be in
 ```
 
 When `content` is absent, the engine treats the entity as a pointer and resolves it by `id` from the shared styles.
+The `id` is a name, not an expression: `{ "id": "{{item.big ? 'h1' : 'body'}}" }` names no style, and the
+component keeps its default look (the default font for a label), in a list cell as anywhere else. To switch
+between looks, use [states](states.md) with a [dynamic default](states.md#dynamic-default-expression) or [triggers](states.md#triggers), or an expression in a field that takes one
+(colours, see [Color Expressions](#color-expressions)). The linter reports an expression id
+(`style.expressionId`).
 
 ### Short material layers
 

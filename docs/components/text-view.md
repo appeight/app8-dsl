@@ -16,11 +16,24 @@ Multi-line text input.
 | `properties.autocorrection` | boolean | true | Auto-correction |
 | `properties.maxLength` | number | | Max character count |
 | `properties.isEnabled` | boolean/expression | true | Enable input; false on the focused view keeps the focus and refuses changes (as [text field](text-field.md#disabled-while-focused)) |
-| `properties.scrollEnabled` | boolean | true | Enable scrolling |
-| `properties.autoGrow` | boolean | false | Auto-expand height |
-| `properties.minHeight` | number | | Minimum height when autoGrow |
-| `properties.maxHeight` | number | | Maximum height when autoGrow |
+| `properties.scrollEnabled` | boolean | true | Enable scrolling. `false`: without a height in the layout, the view is as tall as its text (see [Height from the text](#height-from-the-text)) |
+| `properties.autoGrow` | boolean | false | The height follows the text, between `minHeight` and `maxHeight`; the view scrolls past `maxHeight` |
+| `properties.minHeight` | number | 44 | Minimum height when autoGrow |
+| `properties.maxHeight` | number | 200 | Maximum height when autoGrow |
 | `properties.isHidden` | [boolean](../variables.md#boolean-coercion)/expression | | Hide component; see [Visibility](../components.md#visibility) |
+
+## Height from the text
+
+A text view with `autoGrow: true`, or with `scrollEnabled: false`, is as tall as
+its text at the width the layout gives it, plus `style.padding` (12 on every
+edge by default), and never less than one line. With `autoGrow` the height stays
+between `minHeight` (default 44) and `maxHeight` (default 200) and the text
+scrolls past it; it grows and shrinks as the text changes, typed or set through
+`bindVariable`. A height in the layout wins over it. So a read-only text view
+(`isEnabled: false`) that shows a bound text needs no height of its own.
+
+Before 0.7.27, iOS made no height for `autoGrow` (a text view without a height
+drew nothing until the first edit) and the web left `autoGrow` out.
 
 ## Triggers
 
