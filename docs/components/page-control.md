@@ -13,6 +13,7 @@ Commonly paired with a horizontally-paged [carousel collection](../collections.m
 | `properties.bindVariable` | string | | Variable name the tapped page index is written to (no `{{}}`) |
 | `properties.hidesForSinglePage` | boolean | `true` | Hide the control when there is only one page |
 | `properties.style` | string | `automatic` | `automatic`, `light` or `dark`: the look of the capsule and the default dot colors. `light`: a light capsule with dark dots; `dark`: a dark capsule with light dots; `automatic` follows the screen's appearance. Unknown values read as `automatic`. See [Light and dark](#light-and-dark). Since 0.7.16 |
+| `properties.backgroundStyle` | string | | `automatic`, `prominent` or `minimal`: draw the system page control with this background instead of the media capsule. Unknown values read as `automatic`. See [System dots](#system-dots). Since 0.7.27 |
 | `properties.isHidden` | [boolean](../variables.md#boolean-coercion)/expression | | Hide component; see [Visibility](../components.md#visibility) |
 
 > **Binding direction**: `bindVariable` is **write-on-tap** — when the user taps a dot the new index is written to the variable. To drive the dots from elsewhere (e.g. a scrolling carousel), bind `currentPage` to the same variable with `"{{...}}"`.
@@ -60,6 +61,50 @@ Engines before 0.7.16 ignore `style` and always draw the `dark` look. An app tha
       "style": "dark"
     },
     "layout": { "centerX": 0, "bottom": 12 }
+  }
+}
+```
+
+## System dots
+
+`properties.backgroundStyle` (since 0.7.27) draws the platform's own page
+control instead of the media capsule. On iOS it is `UIPageControl` with that
+`backgroundStyle`; measured on iOS 26:
+
+| Value | Background | Size for `n` pages |
+|-------|------------|--------------------|
+| `automatic` | None at rest; the system shows the capsule while a finger is on the control | `n × 17.67 + 20` wide, 25.67 tall |
+| `prominent` | Always a capsule: light grey on a light screen, dark grey on a dark one | `n × 17.67 + 20` wide, 25.67 tall |
+| `minimal` | None | `n × 17.67 − 8` wide (the dots only), 9.67 tall |
+
+The dots are 9.67 pt (`circlebadge.fill`) with their centres 17.67 pt apart.
+Without tints the current dot is white in both appearances and the others are
+white at about half opacity (grey on the `prominent` capsule), so on a white
+screen `automatic` and `minimal` need `pageIndicatorTintColor` and
+`currentPageIndicatorTintColor`. `style` still picks light or dark. Engines
+before 0.7.27 ignore `backgroundStyle` and draw the media capsule. Android
+(planned) draws its own dots.
+
+```json
+{
+  "type": "pageControl",
+  "id": "onboardingDots",
+  "content": {
+    "properties": {
+      "numberOfPages": 4,
+      "currentPage": "{{step}}",
+      "backgroundStyle": "minimal"
+    },
+    "style": {
+      "pageIndicatorTintColor": "#C7C7CC",
+      "currentPageIndicatorTintColor": "#1C1C1E"
+    },
+    "layout": {
+      "constraints": [
+        { "type": "bottom", "target": "safeArea", "constant": -16 },
+        { "type": "centerX", "target": "superview" }
+      ]
+    }
   }
 }
 ```
