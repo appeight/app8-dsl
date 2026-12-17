@@ -147,7 +147,7 @@ Icon with inline style:
 {
   "type": "icon",
   "content": {
-    "properties": { "icon": "star.fill" },
+    "properties": { "type": "symbol", "name": "star.fill" },
     "style": {
       "icon": {
         "id": "starIcon",
