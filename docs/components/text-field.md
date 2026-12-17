@@ -284,6 +284,11 @@ follows its variables while the field is on screen. Use it when something is lai
 field, such as a chip at its leading end or a button at its trailing end, so the text stops
 before it and scrolls under nothing.
 
+While the field is being edited, its text keeps the caret in sight when the text rect
+narrows (an inset that grows as a badge appears at the trailing end) or the text is set from
+outside: with the caret at the end, the end of the text shows and its start scrolls out, as
+UITextField does (web since 0.7.27). A field not being edited shows the start.
+
 ```json
 {
   "type": "view",
