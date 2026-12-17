@@ -300,6 +300,8 @@ A new DSL feature lands only when both columns are filled (see
 | Icon `contentMode` for symbols (web 0.7.27) | ✓ | planned | See [icon.md](components/icon.md#style-iconstyle). iOS always followed it (UIImageView); the web renderer drew the point size in every mode before 0.7.27 |
 | Screen variables per screen instance: a screen opened again starts from its declared values; a screen pushed over itself has its own values (web 0.7.27) | ✓ | planned | See [variables.md](variables.md#screen-scope). The web renderer kept a closed screen's values, and shared one set among open instances, before 0.7.27 |
 | Expressions that fail: empty value, never the raw `{{…}}` (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#expressions-that-fail) |
+| `random(min, max)`, `shuffle(list)` in action values and initial values (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#random). Hosts may fix a seed for tests (iOS launch environment `APP8_RANDOM_SEED` or argument `-App8RandomSeed`, web `?seed=` in the dev simulator); the seeded draws are mulberry32 on every engine |
+| Transition `presentation.background: "clear"` (0.7.27) | ✓ (0.7.27) | planned | See [transitions.md](transitions.md#clear-card). Touches where nothing is drawn go to the dimming |
 | `pageControl` `backgroundStyle`: the system dots (0.7.27) | ✓ (0.7.27) | planned | See [page-control.md](components/page-control.md#system-dots). Web: measured on iOS 26 |
 | `showAlert` `style: "actionSheet"` with `anchor` (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#show-alert). Web: a popover measured on iOS 26 |
 | `app.platforms` floors | planned | planned | DSL 1.1 |

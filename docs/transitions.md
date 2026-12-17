@@ -300,6 +300,36 @@ Fully spelled out:
   still apply. With the keyboard down nothing changes. Since 0.7.27; older engines
   use the default, so the card sits a little higher or lower.
 
+### Clear card
+
+`presentation.background` (since 0.7.27) says what the card draws behind its screen:
+
+- `"app"` (the default): a copy of the app background ([navigation.md](navigation.md)),
+  the card's surface and its `shadow`, as before.
+- `"clear"`: nothing. No copy of the app background, no surface and no shadow: the dimmed
+  screen below shows wherever the presented screen draws nothing (a screen without
+  `backgroundColor` of its own). A touch on such a spot is a touch on the dimming, so
+  `dimming.dismissOnTap` decides whether it closes the card. What the screen draws (its
+  components, its navigation bar) takes touches as usual.
+
+```json
+{
+  "type": "navigation",
+  "nextScreen": "badge",
+  "transition": {
+    "preset": "popup",
+    "dimming": { "color": "#000000", "opacity": 0.4, "dismissOnTap": true },
+    "presentation": { "width": 300, "height": 400, "corner": 28, "background": "clear" }
+  }
+}
+```
+
+Only a modal card has a background to leave out (`mode: "modal"` or a modal preset:
+`popup`, `sheet`, `scale`, `zoom`, `cover`); on a push it does nothing, and bundle lint
+says so (`transition.background`). `appBackground: false` on the action
+([navigation.md](navigation.md)) is a different thing: it keeps the system surface.
+Engines before 0.7.27 draw the card as `"app"`.
+
 ### Dimming & dismissal
 
 `dimming` fades a backdrop in behind the card. `dismissOnTap` (default `true`) makes
