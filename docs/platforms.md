@@ -200,6 +200,7 @@ A new DSL feature lands only when both columns are filled (see
 | Line height `leading: "above"` (0.7.27) | ✓ (0.7.27) | planned | See [styles.md](styles.md#leading). Earlier engines split the leading |
 | Collection `reorder` (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md#reorder). iOS: UICollectionView interactive movement. Web renderer: pointer drags, no haptics. Earlier engines ignore it (no drag) |
 | `reorder.acrossSections`, section `accepts` (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md#across-sections). An empty section takes no drop. Earlier engines do not reorder a collection with several sections |
+| `reorder.longPress`, `reorder.lift` (0.7.27) | planned | planned | See [collections.md](collections.md#reorder). Web: done (a grip-only list, a drag with no lift). iOS: start the interactive movement only from the handle's pan; no scale or shadow on the moving cell |
 | `openURL` presentation `sheet` | ✓ | planned | Custom Tabs |
 | `haptic` styles | ✓ | planned | Nearest `HapticFeedbackConstants` |
 | Vertical paging collection (`pagingStyle: paging`, `itemHeight: "fill"`, `currentPageVariable` on `type: vertical`) | ✓ | ✓ | One page per swipe or flick, no automatic safe-area insets. iOS: `isPagingEnabled` when a page is the frame, else a one-page snap; Android: `VerticalPager` with `PagerSnapDistance.atMost(1)`. Web renderer: one page per wheel notch or trackpad swipe |

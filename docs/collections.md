@@ -1220,14 +1220,16 @@ well, or alone for a list of `data`.
 ## Reorder
 
 `reorder` lets the user drag items into a new order (since 0.7.27): a long press on an item lifts it, or a press on its
-`handle` lifts it at once. The lifted item grows to 1.03 times its size with a shadow and follows the finger, the
-others make room (0.25 s), the list scrolls when the finger nears its edge, and a light haptic marks the pick-up and
-each new place. It works in vertical and horizontal lists, grids and masonry, inside one section.
+`handle` lifts it at once (only the handle with `longPress: false`). The lifted item grows to 1.03 times its size with
+a shadow (none with `lift: false`) and follows the finger, the others make room (0.25 s), the list scrolls when the
+finger nears its edge, and a light haptic marks the pick-up and each new place. It works in vertical and horizontal lists, grids and masonry, inside one section.
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `reorder.enabled` | [boolean](variables.md#boolean-coercion)/expression | `true` | Whether items can be dragged now, e.g. `"{{editing}}"` |
 | `reorder.handle` | string | | The id of a component in the item template that starts a drag at once (a grip). A long press anywhere on the item works with or without it |
+| `reorder.longPress` | boolean | `true` | `false`: only the `handle` starts a drag; a press elsewhere on the item is an ordinary press (its pressed look, its `tap`), as a list whose rows move only by their grip (since 0.7.27). Ignored without a `handle` |
+| `reorder.lift` | boolean | `true` | `false`: the dragged item follows the finger at its own size with no shadow, as a UICollectionView interactive movement driven by the app's own gesture draws it (since 0.7.27) |
 | `reorder.onReorder` | action or [action] | | Runs when an item is dropped at a new place |
 | `reorder.acrossSections` | boolean | `false` | Items move between sections too (since 0.7.27); see [Across sections](#across-sections) |
 | `reorder.accepts` | [boolean](variables.md#boolean-coercion)/expression | | Whether a section takes the dragged `item`, for every section; a section definition's own `accepts` comes first |
