@@ -34,6 +34,12 @@ scrolls past it; it grows and shrinks as the text changes, typed or set through
 `bindVariable`. A height in the layout wins over it. So a read-only text view
 (`isEnabled: false`) that shows a bound text needs no height of its own.
 
+A text view that is read-only (`isEnabled: false`) before it takes the focus stays
+selectable, as a `UITextView` with `isEditable` false: a long press selects the word
+under the finger. It brings no keyboard, no focus look and no `focus` / `blur`
+trigger. One that turns read-only while focused keeps its focus and keyboard (see
+`isEnabled` above). The web renderer selects too since 0.7.27.
+
 Before 0.7.27, iOS made no height for `autoGrow` (a text view without a height
 drew nothing until the first edit) and the web left `autoGrow` out.
 

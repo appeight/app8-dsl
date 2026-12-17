@@ -109,7 +109,9 @@ Engines before 0.7.27 skip divider entries (no `id`), so the groups run together
 `"trigger": "tap"` opens the same items with a tap, as the system's button
 menu: iOS draws the pull-down menu that grows out of the component
 (`UIButton.showsMenuAsPrimaryAction`), Android the dropdown menu, the web
-renderer the same as iOS. There is no preview and no lift; `preview` and
+renderer the same as iOS. On iOS and the web the menu opens as the finger goes
+down, not on the lift, and a finger slid onto an item and lifted there picks it
+(the web since 0.7.27). There is no preview and no lift; `preview` and
 `onPreviewTap` are ignored. The tap replaces a `tap` action on the component.
 Item actions run as the menu closes.
 
