@@ -31,6 +31,7 @@ collection cell's root view.
 | `items` | ContextMenuItem[] | No | Menu actions, top to bottom, and `{ "type": "divider" }` entries between groups. Empty or missing: preview only |
 | `onPreviewTap` | Action[] | No | Runs when the preview is tapped (iOS commit). Usually a navigation to the full screen. Since 0.7.11 it runs as the preview starts to expand, and a navigation it starts skips its own transition: the expanding preview is the transition, and it dissolves straight into the new screen (as Mail and Photos open a previewed item). Before 0.7.11 the navigation ran after the expansion ended, with its own transition |
 | `isEnabled` | [boolean](variables.md#boolean-coercion)/expression | No | Default `true`. `false` turns the long press off |
+| `trigger` | string | No | `"longPress"` (default) or `"tap"`: a tap opens the items as the system's button menu, with no preview ([Menu on tap](#menu-on-tap)). Since 0.7.27 |
 
 The menu replaces a `longPress` action on the same component. If both are set,
 `contextMenu` wins and the engine logs `contextMenu.longPressIgnored`.
@@ -97,7 +98,37 @@ Engines before 0.7.27 skip divider entries (no `id`), so the groups run together
 | `destructive` | boolean | No | Red style |
 | `isEnabled` | [boolean](variables.md#boolean-coercion)/expression | No | Default `true` |
 | `hidden` | [boolean](variables.md#boolean-coercion)/expression | No | Default `false` |
+| `selected` | [boolean](variables.md#boolean-coercion)/expression | No | Default `false`. The row carries the checkmark (the current sort, filter or choice). Since 0.7.27 |
 | `actions` | Action[] | Yes | Run after the menu closes. A navigation here keeps its own transition (a zoom from the source element runs once the preview has shrunk back onto it), as the system "Open" item does |
+
+### Menu on tap
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier
+> engines open the menu on a long press only.
+
+`"trigger": "tap"` opens the same items with a tap, as the system's button
+menu: iOS draws the pull-down menu that grows out of the component
+(`UIButton.showsMenuAsPrimaryAction`), Android the dropdown menu, the web
+renderer the same as iOS. There is no preview and no lift; `preview` and
+`onPreviewTap` are ignored. The tap replaces a `tap` action on the component.
+Item actions run as the menu closes.
+
+```json
+{
+  "type": "button",
+  "id": "sortButton",
+  "content": {
+    "properties": { "text": "Sort" },
+    "contextMenu": {
+      "trigger": "tap",
+      "items": [
+        { "id": "name", "title": "Name", "selected": "{{sort == 'name'}}", "actions": [ { "type": "updateVariable", "variableName": "sort", "value": "name" } ] },
+        { "id": "date", "title": "Date", "selected": "{{sort == 'date'}}", "actions": [ { "type": "updateVariable", "variableName": "sort", "value": "date" } ] }
+      ]
+    }
+  }
+}
+```
 
 ### Scope
 
