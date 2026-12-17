@@ -138,7 +138,7 @@ do the same.
 
 | Trigger | When |
 |---------|------|
-| `onTextChange` | Each change; `$value` holds the new text |
+| `onTextChange` | Each change; `$value` holds the new text, and the `bindVariable` already holds it too (with `inputMask`, the masked text), so the actions may read or write it |
 | `onSubmit` | Return on the keyboard |
 | `tap` | Return on the keyboard, after `onSubmit` (not a tap on the field) |
 | `onFocus` | The field gains the focus (since 0.7.27) |
