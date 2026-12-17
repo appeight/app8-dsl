@@ -55,6 +55,8 @@ User interactions that trigger state changes.
 | `blur` | TextField loses focus |
 | `hover` | Pointer hovers (iPad) |
 | `hoverEnd` | Pointer leaves |
+| `lift` | The item of a reorderable collection is picked up (on the root of its template; since 0.7.27, web; iOS planned) |
+| `drop` | That item is let go; without `drop` it goes back to its default state |
 
 ### Example
 

@@ -1249,6 +1249,43 @@ well, or alone for a list of `data`.
 a shadow (none with `lift: false`) and follows the finger, the others make room (0.25 s), the list scrolls when the
 finger nears its edge, and a light haptic marks the pick-up and each new place. It works in vertical and horizontal lists, grids and masonry, inside one section.
 
+An app draws its own lifted look with the item template's `triggers.lift` and `triggers.drop` ([states.md](states.md#trigger-types),
+since 0.7.27; web, iOS planned): the template's root enters the `lift` state as the item is picked up and the `drop`
+state (else its default) as it is let go. With `lift: false`, a lifted state that shows a white card behind the row
+(a child laid a few points outside it) gives the look of a table row raised onto a card, the content at its own size:
+
+```json
+{
+  "type": "view",
+  "id": "row",
+  "content": {
+    "defaultStateName": "rest",
+    "triggers": { "lift": "lifted", "drop": "rest" },
+    "states": {
+      "lifted": { "childStates": { "liftCard": "on" } },
+      "rest": { "childStates": { "liftCard": "off" } }
+    },
+    "children": [
+      {
+        "type": "view",
+        "id": "liftCard",
+        "content": {
+          "defaultStateName": "off",
+          "states": { "on": { "style": { "alpha": 1 } }, "off": { "style": { "alpha": 0 } } },
+          "style": { "material": [{ "type": "fill", "content": { "solid": "#FFFFFF" } }, { "type": "corner", "content": { "radius": 14 } }] },
+          "layout": { "constraints": [
+            { "type": "leading", "target": "superview", "constant": -12 },
+            { "type": "trailing", "target": "superview", "constant": 12 },
+            { "type": "top", "target": "superview", "constant": -4 },
+            { "type": "bottom", "target": "superview", "constant": 4 }
+          ] }
+        }
+      }
+    ]
+  }
+}
+```
+
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `reorder.enabled` | [boolean](variables.md#boolean-coercion)/expression | `true` | Whether items can be dragged now, e.g. `"{{editing}}"` |
