@@ -522,6 +522,7 @@ expression and follow it live.
 | `sortBy(array, key)` | Objects sorted by the value at `key` (a dot path such as `'price.amount'`), ascending. See [sortBy](#sortby) | `{{sortBy(products, 'price')}}` |
 | `sortBy(array, key, ascending)` | Same; pass `false` for descending | `{{sortBy(products, 'name', false)}}` |
 | `groupRows(array, key)` | Objects grouped by the value of the field `key`: a list of `{ "key": …, "items": […] }` in order of first appearance. See [groupRows](#grouprows). Since 0.7.27 | `{{groupRows(tasks, 'day')}}` |
+| `parseJSON(text)` | The value a JSON text holds (object, array, text, number, boolean or `null`); null when `text` is not text or not JSON. See [parseJSON](#parsejson). Since 0.7.27 | `{{parseJSON(payload).items}}` |
 | `reverse(array)` | Reversed copy | `{{reverse(items)}}` |
 | `slice(array, start)` | Sub-array from `start` to end | `{{slice(items, 1)}}` |
 | `slice(array, start, end)` | Sub-array `[start, end)` | `{{slice(items, 0, 3)}}` |
@@ -574,6 +575,28 @@ it gives `[{ "key": "Mon", "items": [Plan, Review] }, { "key": "Tue", "items": [
   different keys; elements without the field (or not objects) share one group with key `null`.
 - An `array` that is not an array gives `[]`.
 - Engines before 0.7.27 do not know `groupRows`: the expression fails and the value stays empty.
+
+#### parseJSON
+
+`parseJSON(text)` reads a JSON text, as a value that arrives as a string (a message
+payload, a stored setting, a field of an answer):
+
+```json
+{
+  "variables": {
+    "prefs": { "type": "object", "computed": "{{parseJSON(storedPrefs)}}" }
+  }
+}
+```
+
+With `storedPrefs` = `"{\"size\": \"M\", \"colours\": [\"red\", \"blue\"]}"`,
+`{{prefs.colours[1]}}` is `"blue"`.
+
+- The result is plain data: a string in it that looks like `{{…}}` stays that text and is
+  never evaluated.
+- Not text, or text that is not JSON: null. A JSON `null` is null too.
+- Numbers without a fraction read as whole numbers, others as decimals.
+- Engines before 0.7.27 do not know `parseJSON`: the expression fails and the value stays empty.
 
 ### Higher-Order Array Functions
 
