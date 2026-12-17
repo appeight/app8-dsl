@@ -496,6 +496,10 @@ from any of them down, or from the screen. When no field or more than one field 
 action does nothing (the engines log it). Before 0.7.27, iOS looked up an id only among the
 children of the acting component.
 
+A `focus` from a screen's `appear` event or an early timer works on a modal that is still
+coming in (a popup, a sheet): the engine gives the focus as soon as the platform lets it,
+at the latest when the presentation ends, so the keyboard comes up with the modal. Since 0.7.27.
+
 ### Focus Next
 
 Move focus to next focusable component.
