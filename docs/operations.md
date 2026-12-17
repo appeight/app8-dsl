@@ -307,3 +307,71 @@ Rules:
 - `GET` sends no body, as always.
 - A file body is read when the call starts. Deleting the photo afterwards does not stop
   a call already running.
+
+## Live sources
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. An operation without
+> `url` breaks `app.json` on earlier iOS engines (the app does not open): ship live
+> sources to hosts on 0.7.27 or later. The web renderer before 0.7.27 leaves the query
+> failed.
+
+A live source is data the host pushes while it changes: a shared list that others edit,
+a status that moves. The operation names the source instead of a URL; a query of it
+holds the latest value and changes with every new one.
+
+```json
+{
+  "app": {
+    "operations": {
+      "watchNotes": {
+        "live": true,
+        "source": "notes",
+        "params": { "folder": "{{params.folder}}" },
+        "result": "{{response.body.items}}",
+        "itemId": "id"
+      }
+    }
+  }
+}
+```
+
+```json
+{
+  "variables": {
+    "notes": { "type": "object", "query": { "operation": "watchNotes", "params": { "folder": "{{folder}}" } } }
+  }
+}
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `live` | boolean | `true`: the operation is a live source, not an HTTP call |
+| `source` | string | The source's name, as the host knows it |
+| `params` | object | What the host gets with the name. Values accept expressions over `params` and the app's variables, at any depth |
+| `result` | expression | As for any operation, over `response` |
+| `itemId` | string | As for any operation |
+
+`method`, `url`, `headers`, `body` and `paging` do not apply.
+
+- **The query** has the same fields as any query. It is `loading` until the first
+  value, then `loaded`; every value replaces `data` (with `result` applied, `response`
+  being `{ status: 200, body: <the value>, headers: {} }`). An error from the host sets
+  `error` (`{ status: 0, body: <message> }`): `failed` before the first value, otherwise
+  `data` stays. `hasMore` is always false; `loadMore` does nothing.
+- **Subscribing.** The query subscribes when it loads, and again when its params change
+  (the old subscription ends first) or on `reloadQuery`. It unsubscribes when its scope
+  goes (the screen closes) and when the app's session ends
+  ([account change](variables.md#persisted-variables)); nothing that arrives afterwards
+  is written.
+- **Values are data.** A value is used as it is: text in it that looks like an
+  expression is never evaluated.
+- `runOperation` on a live operation runs `onError` with status `0` (diagnostic
+  `operation.live`).
+
+**The host side.**
+
+| Platform | Hook |
+|----------|------|
+| iOS | The data source conforms to `App8LiveSource`: `func subscribe(name: String, params: [String: Any]) -> AsyncThrowingStream<Data, Error>`. Each element is one value, JSON. The engine cancels the iteration to unsubscribe |
+| Web renderer | `AppRuntime.liveSource?: (name, params, emit, fail) => unsubscribe`. `emit(value)` delivers a value, `fail(message)` an error. The dev tools feed it from the bundle folder's `live/<name>.json`: a list of `{ "afterMs": 0, "value": … }` |
+| Without a hook | The query fails at once (`error.status` 0) |
