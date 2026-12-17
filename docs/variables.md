@@ -19,7 +19,7 @@ Variables hold dynamic data. Expressions evaluate to values at runtime.
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
 | `type` | VariableType | Yes | Data type |
-| `initialValue` | any | No | Initial value |
+| `initialValue` | any | No | Initial value. Without one: `""`, `0`, `false`, `[]`, and `null` for an `object` (iOS up to 0.7.26: `{}`) |
 | `computed` | string | No | Expression for computed variables |
 | `query` | object | No | Live result of an [operation](operations.md#queries), with its loading and error status |
 | `source` | string | No | Datasource path to load value from (e.g. `"datasources/listings"`) |
@@ -694,7 +694,7 @@ Use these to convert raw data values into human-readable display strings.
 
 #### Clock, date arithmetic and the week
 
-Dates are strings: a date `"2026-11-25"` (`yyyy-MM-dd`, a calendar day in the device time zone) or an ISO 8601 date-time with `Z` or an offset (`"2026-11-25T09:30:00Z"`, `"…+01:00"`). A date function given anything else (another string, a number, `null`) returns `null`.
+Dates are strings: a date `"2026-11-25"` (`yyyy-MM-dd`, a calendar day in the device time zone) or an ISO 8601 date-time with `Z` or an offset (`"2026-11-25T09:30:00Z"`, `"…+01:00"`). Since 0.7.27 a number counts too: milliseconds since 1 January 1970 UTC (`1795599000000` is `"2026-11-25T09:30:00Z"`), an instant like a date-time, so `addDays` on it gives a date-time. A date function given anything else (another string, a boolean, `null`) returns `null`; engines before 0.7.27 return `null` for a number.
 
 | Function | Description | Example output |
 |----------|-------------|----------------|
