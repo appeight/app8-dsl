@@ -67,6 +67,27 @@ Every image style applies. A deleted or unknown photo draws nothing, like an emp
 { "type": "image", "content": { "properties": { "url": "{{entry.photo}}" }, "style": { "contentMode": "scaleAspectFill" } } }
 ```
 
+## Blur radius
+
+> Since 0.7.27 on the web renderer; iOS is planned, Android too.
+
+`blurRadius` blurs the image's own picture, as a Gaussian blur whose radius is the
+standard deviation in points (as CSS `blur()` and Core Image `CIGaussianBlur`
+`inputRadius`), from 0 (sharp, the default) to 200; other values are clamped.
+The picture is blurred as `contentMode` places it, and its edges are extended
+before the blur, so the edges stay opaque instead of fading to clear (a blurred
+photo behind a card fills its frame to the corners). It changes only the picture:
+`material`, `corner` and children are drawn sharp.
+
+The blur is drawn once per picture, size and radius, not live: it is not a
+backdrop blur and does not blur what is behind the image (for that, see
+`visualEffect.blurRadius` in [styles.md](../styles.md#blur-radius), 0 to 30). A
+state can change it (see [states.md](../states.md)); the change is not tweened.
+
+```json
+{ "type": "image", "content": { "properties": { "url": "https://example.com/cover.jpg" }, "style": { "contentMode": "scaleAspectFill", "blurRadius": 24 } } }
+```
+
 ## Style: ImageStyle
 
 | Property | Type | Description |
@@ -78,6 +99,7 @@ Every image style applies. A deleted or unknown photo draws nothing, like an emp
 | `material` | Material | Background material |
 | `alpha` | number | Opacity |
 | `blendMode` | BlendMode | How the view composites with content beneath it (`normal`, `multiply`, `screen`, `overlay`, `darken`, `lighten`, `colorDodge`, `colorBurn`, `softLight`, `hardLight`, `difference`, `exclusion`, `hue`, `saturation`, `color`, `luminosity`). Same as Figma / CSS `mix-blend-mode`. |
+| `blurRadius` | number | Blurs the picture itself by this radius in points (0 to 200), edges extended. See [Blur radius](#blur-radius). Since 0.7.27 |
 
 ## ContentMode Values
 
