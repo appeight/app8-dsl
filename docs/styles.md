@@ -885,6 +885,17 @@ tall.
 This rule is for `fixed` only. `multiplier` is unchanged: its extra height
 stays above each line's glyphs, as described above.
 
+#### Leading
+
+`leading` on a `fixed` line height says where the leading goes (since 0.7.27): `"split"` (default) half above and
+half below the glyphs, as above; `"above"` all of it above the glyphs (a line lower than the font's own: all the
+missing height comes off the top), as UIKit draws a fixed line height by itself. Use it to match a design laid
+out that way; the distance between lines and the label's height are the same either way.
+
+```json
+"lineHeight": { "type": "fixed", "value": 22, "leading": "above" }
+```
+
 > Up to 0.7.18 the native engines put the whole leading of a `fixed` line above
 > the glyphs, so centred one-line text sat (line height − (ascent + descent)) / 2
 > lower than on the web renderer (14 pt system text on a 22 pt line: 2.67 pt).

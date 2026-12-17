@@ -115,6 +115,31 @@ wins over it.
 | Name | Value |
 |------|-------|
 | `system.region` | The region set on the device, an ISO 3166 code (`"GB"`, `"JP"`); `""` when it has none. The web renderer takes the browser's language (`en-GB` is `"GB"`; a language alone gives its likely region) |
+| `system.keyboard.isVisible` | `true` while the on-screen keyboard is up |
+| `system.keyboard.height` | The keyboard's height above the bottom safe area, in points; `0` when it is down |
+
+`system.keyboard` is live: constraint constants, styles, states and conditions that read it follow the keyboard,
+and a layout change it causes moves with the keyboard, on its own duration and curve. A bar pinned above the keyboard:
+
+```json
+{
+  "type": "view",
+  "id": "composer",
+  "content": {
+    "layout": {
+      "height": 56,
+      "constraints": [
+        { "type": "leading", "target": "superview" },
+        { "type": "trailing", "target": "superview" },
+        { "type": "bottom", "target": "safeArea", "constant": "{{0 - system.keyboard.height}}" }
+      ]
+    }
+  }
+}
+```
+
+The web renderer reads the keyboard from the browser's visual viewport; the dev simulator draws a stand-in
+keyboard of the device's height (a plain panel) while a field has the focus when its URL has `&keyboard=1`.
 
 ```json
 {

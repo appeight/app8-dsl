@@ -121,6 +121,8 @@ Single-line text input.
 | `onTextChange` | Each change; `$value` holds the new text |
 | `onSubmit` | Return on the keyboard |
 | `tap` | Return on the keyboard, after `onSubmit` (not a tap on the field) |
+| `onFocus` | The field gains the focus (since 0.7.27) |
+| `onBlur` | The field loses the focus (since 0.7.27) |
 
 On Return the text is written into `bindVariable` first, then `onSubmit` runs, then the
 field's `tap` actions, then the keyboard closes unless one of the actions moved the focus
@@ -242,6 +244,28 @@ before it and scrolls under nothing.
 `isEnabled` takes a boolean or an expression and follows it. When it turns false on the
 field that has the focus, the field keeps the focus and the keyboard and refuses every change;
 it takes the disabled look once it loses the focus. Before 0.7.27, iOS closed the keyboard.
+
+## Disabled look
+
+A field whose `isEnabled` is false shows its state named `disabled`, when it has one (since 0.7.27), as a
+button's states give it its disabled look: its `style` (text colour, material, placeholder) merges over the base
+style. A focused field takes it once it loses the focus. Enabled again, the field goes back to the state it had.
+Text views do the same.
+
+```json
+{
+  "type": "textField",
+  "id": "promoCode",
+  "content": {
+    "properties": { "placeholder": "Code", "bindVariable": "promoCode", "isEnabled": "{{!codeApplied}}" },
+    "style": { "text": { "fontSize": 17, "color": "#1C1C1E" } },
+    "states": {
+      "disabled": { "style": { "text": { "fontSize": 17, "color": "#8E8E93" } } }
+    },
+    "layout": { "leading": 16, "trailing": -16, "height": 44 }
+  }
+}
+```
 
 ## Example
 

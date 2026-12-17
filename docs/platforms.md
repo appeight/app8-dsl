@@ -190,6 +190,11 @@ A new DSL feature lands only when both columns are filled (see
 | Modal over a modal (0.7.27) | ✓ (0.7.27) | planned | See [navigation.md](navigation.md#modal-over-a-modal). Earlier iOS engines do not open a modal from a modal |
 | `webView` component (0.7.27) | ✓ (0.7.27) | planned | See [components/web-view.md](components/web-view.md). iOS: `WKWebView`, own data store, no bridge. Web renderer: an `iframe`; `onNavigate` only for the address the view opens; a site that forbids framing shows a card with a link where the host checks it. Earlier engines draw nothing |
 | `system.region`, `regionName()`, `regionFlag()` (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#system-values). Web renderer: the region of the browser's language. Earlier engines: an expression with them fails and shows its raw text |
+| `system.keyboard` (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#system-values). Web renderer: the visual viewport; dev simulator stand-in with `&keyboard=1`. Earlier engines: undefined, expressions fall back |
+| Text field `onFocus`, `onBlur` (0.7.27) | ✓ (0.7.27) | planned | See [text-field.md](components/text-field.md#actions) |
+| Text field `disabled` state (0.7.27) | ✓ (0.7.27) | planned | See [text-field.md](components/text-field.md#disabled-look). Web renderer: the disabled look also while focused |
+| Span `fontWeight`, `fontStyle` (0.7.27) | ✓ (0.7.27) | planned | See [label.md](components/label.md#spans). Earlier engines draw the label's font |
+| Line height `leading: "above"` (0.7.27) | ✓ (0.7.27) | planned | See [styles.md](styles.md#leading). Earlier engines split the leading |
 | Collection `reorder` (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md#reorder). iOS: UICollectionView interactive movement. Web renderer: pointer drags, no haptics. Earlier engines ignore it (no drag) |
 | `openURL` presentation `sheet` | ✓ | planned | Custom Tabs |
 | `haptic` styles | ✓ | planned | Nearest `HapticFeedbackConstants` |
