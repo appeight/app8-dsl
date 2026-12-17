@@ -23,7 +23,32 @@ General-purpose container for grouping and layout.
 | `alpha` | number | Opacity (0.0-1.0) |
 | `contentMode` | ContentMode | Content alignment |
 | `transform` | Transform | View transform |
-| `blendMode` | BlendMode | How the view composites with content beneath it (`normal`, `multiply`, `screen`, `overlay`, `darken`, `lighten`, `colorDodge`, `colorBurn`, `softLight`, `hardLight`, `difference`, `exclusion`, `hue`, `saturation`, `color`, `luminosity`). Same as Figma / CSS `mix-blend-mode`. |
+| `blendMode` | BlendMode | How the view composites with content beneath it (`normal`, `multiply`, `screen`, `overlay`, `darken`, `lighten`, `colorDodge`, `colorBurn`, `softLight`, `hardLight`, `difference`, `exclusion`, `hue`, `saturation`, `color`, `luminosity`, and since 0.7.27 `plusDarker`, `plusLighter`). Same as Figma / CSS `mix-blend-mode`. See [Blend mode](view.md#blend-mode). |
+
+## Blend mode
+
+`blendMode` composites the whole view (its material, content and children, drawn
+together first) with what is drawn beneath it, as Core Animation's
+`compositingFilter` and CSS `mix-blend-mode`. The default `normal` draws it over.
+
+`plusLighter` adds the colours (a glow: black does nothing, light parts brighten
+towards white); `plusDarker` adds them the other way (white does nothing, dark parts
+darken towards black). Both since 0.7.27.
+
+A single fill layer has no blend mode: to blend a gradient (a glow over a photo,
+a dark wash that keeps the picture's colour), put the gradient on a view of its own
+and give that view the `blendMode`.
+
+```json
+{ "type": "view", "id": "glow", "content": {
+  "style": { "blendMode": "plusLighter", "material": [ { "id": "glowFill", "type": "fill", "content": { "gradient": {
+    "start": { "x": 0.5, "y": 0, "color": "#FFFFFF66" }, "end": { "x": 0.5, "y": 1, "color": "#00000000" } } } } ] },
+  "layout": { "top": 0, "leading": 0, "trailing": 0, "height": 240 } } }
+```
+
+Web: `plusLighter` is `plus-lighter` in every browser; `plus-darker` exists only in
+Safari, so the other browsers draw `plusDarker` as `multiply` (close on dark parts,
+lighter where both colours are mid-tones). See [platforms.md](../platforms.md).
 
 ## ContentMode Values
 

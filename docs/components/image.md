@@ -98,7 +98,7 @@ state can change it (see [states.md](../states.md)); the change is not tweened.
 | `corner` | Corner | Corner radius |
 | `material` | Material | Background material |
 | `alpha` | number | Opacity |
-| `blendMode` | BlendMode | How the view composites with content beneath it (`normal`, `multiply`, `screen`, `overlay`, `darken`, `lighten`, `colorDodge`, `colorBurn`, `softLight`, `hardLight`, `difference`, `exclusion`, `hue`, `saturation`, `color`, `luminosity`). Same as Figma / CSS `mix-blend-mode`. |
+| `blendMode` | BlendMode | How the view composites with content beneath it (`normal`, `multiply`, `screen`, `overlay`, `darken`, `lighten`, `colorDodge`, `colorBurn`, `softLight`, `hardLight`, `difference`, `exclusion`, `hue`, `saturation`, `color`, `luminosity`, and since 0.7.27 `plusDarker`, `plusLighter`). Same as Figma / CSS `mix-blend-mode`. See [Blend mode](view.md#blend-mode). |
 | `blurRadius` | number | Blurs the picture itself by this radius in points (0 to 200), edges extended. See [Blur radius](#blur-radius). Since 0.7.27 |
 
 ## ContentMode Values
