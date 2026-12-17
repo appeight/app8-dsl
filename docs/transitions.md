@@ -497,6 +497,11 @@ element automatically.
   the frame — use it for co-located elements. `frame` slides a single opaque source
   render into place with **no** dissolve, revealing the real destination at the end
   — use it when source and destination are visually identical.
+- **Corners** morph with the frame: the source render's corner moves from
+  the source's to the destination's, and the real destination starts with the
+  source's corner and ends with its own (20 to 0 squares off, 20 to 30 rounds
+  further). Since 0.7.27; earlier the real destination kept its own corner,
+  scaled with the frame.
 - **`fallback`** — what happens to a keyed element with **no** counterpart on the
   other screen: `fade` (default), `slideTop` / `slideBottom` (fade + slide), or
   `none` (ride the backdrop).
@@ -596,6 +601,7 @@ dismiss finishes once the finger lifts, and how a cancelled one returns:
 | `duration` | number | | Seconds for the rest of the way, whatever is left: a release at 90% and one at 20% both take this long |
 | `curve` | string | `easeInOut` | `linear`, `easeIn`, `easeOut` or `easeInOut`, the [animation](animations.md) curve names |
 | `cubicBezier` | number[4] | | A custom curve, as in an animation. Wins over `curve` |
+| `spring` | object | | `{ "damping": 0.8 }`, 0 to 1: a [free drag](#free-drag) returns and flies home on this spring, over `duration` (the transition's own without it). Since 0.7.27; an edge drag ignores it |
 
 Without `settle` the release settles as described above: an ease-in-out over
 the rest of the `animation` duration. A `settle` without `duration` keeps that
@@ -613,6 +619,55 @@ rubber-band via transform instead (nothing to stretch).
 
 For a custom interactive push, the engine installs its own screen-edge gesture and
 disables the system swipe-back so the two never fight.
+
+### Free drag
+
+`"follow": "free"` lets the finger take a pushed screen anywhere on its way
+back, the way a photo leaves a full-screen viewer. It works on the pop of a
+`shared` or a `slide` push:
+
+```json
+{
+  "preset": "shared",
+  "animation": { "spring": { "damping": 0.85, "velocity": 0 }, "duration": 0.5 },
+  "dimming": { "color": "#000000", "opacity": 0.3 },
+  "interactive": {
+    "enabled": true,
+    "follow": "free",
+    "scale": 0.6,
+    "threshold": 0.3,
+    "velocity": 600,
+    "settle": { "duration": 0.45, "spring": { "damping": 0.8 } }
+  }
+}
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `follow` | string | `edge` | `edge`: the screen slides along the dismissal edge. `free`: it follows the finger on both axes |
+| `scale` | number | `0.6` | The smallest the screen shrinks to, 0.2 to 1 |
+
+- The drag starts at the leading edge, or with a mostly horizontal drag
+  toward the dismissal anywhere a horizontal list under the finger does not
+  want it. A vertical drag scrolls as usual.
+- The screen follows the finger: 1:1 toward the dismissal, with a rubber band
+  the other way and vertically. It shrinks with the horizontal distance down
+  to `scale`, takes the display's corners, and the screen below shows through
+  `dimming` (black at 30% without one), lighter as the drag goes on.
+- Progress is the horizontal distance over the screen's width. Lifting the
+  finger past `threshold`, or faster than `velocity` points a second toward the
+  dismissal, completes the pop: each matched element flies from where it is in
+  the card to its counterpart, and the rest of the card fades and shrinks into
+  it. A `slide` push has no matched elements; its card fades and shrinks where
+  it is.
+- Otherwise the screen springs back to full size. Both take `settle`:
+  its `spring`, its `duration`, or its curve; without a settle a spring
+  with damping 0.86 over the transition's duration (0.42 s on the way back).
+- The `from` and `to` keyframes do not play on a free pop: the card is the
+  exit. A pop from a back button plays them as before.
+
+Android plans it (platforms.md). Earlier engines ignore `follow` and pop
+from the edge.
 
 ---
 

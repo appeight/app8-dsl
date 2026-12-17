@@ -221,6 +221,8 @@ A new DSL feature lands only when both columns are filled (see
 | App `background` behind every screen (0.7.26) | ✓ (0.7.26) | planned | See [navigation.md](navigation.md#app-background). Earlier engines leave it out |
 | `routes`, `linkHosts`, `openRoute`, `openURL` into the app, host `open(link:)` (0.7.27) | ✓ (0.7.27) | planned | See [routes.md](routes.md). Earlier engines ignore routes and skip `openRoute` |
 | `interactive.settle` (0.7.27) | ✓ (0.7.27) | planned | See [transitions.md](transitions.md#interactive-dismiss--pop). Earlier engines settle over the rest of the animation |
+| `interactive.follow: free`, `scale`, `settle.spring` (0.7.27) | ✓ (0.7.27) | planned | See [transitions.md](transitions.md#free-drag). Earlier engines pop from the edge |
+| Shared-element corner morph on the destination (0.7.27) | ✓ (0.7.27) | planned | See [transitions.md](transitions.md#morph-fallback-stagger-per-element-timing) |
 | `fill.image` in materials (0.7.27) | ✓ (0.7.27) | planned | See [styles.md](styles.md#image-fill). Earlier engines draw nothing for the layer |
 | Glass `tint` (0.7.27) | ✓ (0.7.27) | planned | See [styles.md](styles.md#glass-tint). Earlier engines draw the glass without the colour |
 | `selectTab` `reselect` (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#select-tab). Earlier engines do nothing on the selected tab |
