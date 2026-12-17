@@ -649,6 +649,12 @@ the glass instead — children then refract and morph with the iOS 26 liquid gla
 and the glass becomes touch-interactive. All of the view's children move together
 (their mutual constraints are preserved); this is a view-level switch, not per child.
 
+Interactive glass grows while a finger is down on it, from its centre, with its content,
+and springs back when the finger lifts (`UIGlassEffect.isInteractive` on iOS 26: a top-bar
+glass pill of 81 x 44 pt is about 97 x 52 while held, a scale of about 1.19). The view's
+own `transform` and pressed state still apply. Glass with `container` false or absent
+does not react to touches (web since 0.7.27, as iOS 26).
+
 ```json
 {
   "type": "view",

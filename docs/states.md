@@ -114,6 +114,14 @@ States can override properties, styles, and layouts.
 }
 ```
 
+A state's `style` merges over the component's base `style`, key by key: the keys the state
+sets replace the base's, every other key of the base stays. The pressed state above keeps the
+component's colours, font, material and size and changes only `alpha` and `transform`. A key
+holding an object (`text`, `material`, `transform`) is replaced whole, not merged further.
+`properties` and `layout` of a state replace the base's whole (web since 0.7.27; iOS planned:
+the iOS SDK merges only text field and text view styles so far, other components take the
+state's style alone).
+
 ### Layout Override
 
 ```json
