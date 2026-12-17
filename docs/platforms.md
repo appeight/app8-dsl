@@ -270,6 +270,7 @@ A new DSL feature lands only when both columns are filled (see
 | Web flow: `openURL` `returnURL`, `onReturn`, `onCancel`, `returned` (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#web-flow-with-a-return). iOS: `ASWebAuthenticationSession` for a custom-scheme `returnURL`, else the in-app browser closed by `open(link:)` |
 | Account change in two steps: `endSession`, `startSession`, `session: "none"` (0.7.27) | ✓ (0.7.27) | planned | See [host-integration.md](host-integration.md#account-change). iOS `App8.endSession()` / `App8.startSession()`, web `endSession()` / `startSession()`; `clearPersistedData` is both |
 | Videos: `captureVideo`, `video://` references in `video`, `share`, requests (`video` export), `deletePhoto` (0.7.27) | ✓ (0.7.27) | planned | See [photos.md](photos.md#videos). iOS: `PHPickerViewController` / `UIImagePickerController`, `AVAssetExportSession`; web: the file picker, no re-encoding (over the limits not sent) |
+| Query `pages` (0.7.27) | ✓ (0.7.27) | planned | Paged queries keep each page beside `data`; array actions change both. See [operations.md](operations.md#pages) |
 | `app.platforms` floors | planned | planned | DSL 1.1 |
 
 Exact Android chrome numbers (heights, paddings, icon sizes, motion) and their

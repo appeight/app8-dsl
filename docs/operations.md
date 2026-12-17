@@ -103,6 +103,7 @@ The variable's value is an object:
 | `isLoadingMore` | boolean | A later page is loading |
 | `hasMore` | boolean | The last page gave a cursor |
 | `error` | object | `{ status, body }` of the last failure, else `null` |
+| `pages` | array | A paged operation only (since 0.7.27): the loaded pages in the order they came, `[{ "items": […], "index": 0, "isLast": false }]`; `[]` while there is no data. See [pages](#pages) |
 
 - **Changed params** start over: `data` becomes `null` and the first page loads. An
   answer to the old params that arrives later is dropped.
@@ -116,6 +117,37 @@ The variable's value is an object:
   and its `onSuccess` / `onError` do not run. A query goes back to `loading` without
   data (a `manual` one to `idle`) and sends nothing until the host opens the next
   session; then a query still on screen loads again for the next account.
+
+### Pages
+
+Since 0.7.27 on iOS and the web renderer; Android is planned. A paged query keeps each
+page beside the joined `data`, for a screen that builds a section per page or puts its own
+items between pages, where the joined list is not enough.
+
+```json
+{
+  "type": "collection",
+  "id": "feed",
+  "content": {
+    "properties": { "data": "{{members.pages}}" },
+    "layout": { "type": "vertical" },
+    "template": { "type": "label", "id": "pageRow", "content": { "properties": { "text": "{{length(item.items)}} members" } } }
+  }
+}
+```
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `items` | array | The page's items, without the ones an earlier page already had |
+| `index` | number | The page's number, `0` for the first; the `page.index` it was asked with |
+| `isLast` | boolean | The page gave no cursor |
+
+- A first-page load and a [`reloadQuery`](#reloadquery) start again with one page.
+- [Changing items](#changing-items) changes both: an item stays on the page it came
+  with (found by its `id` field, or as the same value when it has none), a removed item
+  leaves its page, and a new item goes on the page of the item before it (the first page
+  when it is first).
+- A query of an operation without `paging`, or of a live source, has no `pages`.
 
 ### Changing items
 
