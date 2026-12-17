@@ -477,6 +477,20 @@ Scopes are relative to the component running the action.
 
 See [states.md](states.md) for state definitions.
 
+### Seek Video
+
+```json
+{ "type": "seekVideo", "component": "intro", "to": 0 }
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `component` | string | | The `id` of a `video` component on the screen (an expression is resolved) |
+| `to` | number / expression | `0` | Seconds into the clip, clamped to its length |
+
+A playing video goes on from there; a paused one shows that frame and stays paused.
+Since 0.7.27; see [position and control](components/video.md#position-and-control).
+
 ---
 
 ## Focus Actions

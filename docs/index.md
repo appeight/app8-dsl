@@ -219,6 +219,7 @@ A minimal app with one screen and a button:
 | `loadMore` | Load a query's next page | [operations.md](operations.md#loadmore) |
 | `executeFunction` | Call backend function | [actions.md](actions.md#function-actions) |
 | `setState` | Change component state | [actions.md](actions.md#state-actions) |
+| `seekVideo` | Move a `video` component to a time | [actions.md](actions.md#seek-video) |
 | `focus` | Focus component | [actions.md](actions.md#focus-actions) |
 | `focusNext` | Focus next focusable | [actions.md](actions.md#focus-actions) |
 | `focusPrevious` | Focus previous focusable | [actions.md](actions.md#focus-actions) |
