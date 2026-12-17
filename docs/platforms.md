@@ -229,6 +229,7 @@ A new DSL feature lands only when both columns are filled (see
 | Date functions take milliseconds (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#clock-date-arithmetic-and-the-week). Earlier engines return `null` for a number |
 | `hidesTabBar` per screen (0.7.27) | ✓ (0.7.27) | planned | See [screen.md](components/screen.md). Earlier engines keep the bar hidden above a screen that hides it |
 | List layout expressions (0.7.27) | ✓ (0.7.27) | planned | `contentInsets` sides, `itemWidth`, `itemHeight` as expressions; earlier iOS read 0 and 100 |
+| `scrollToItem` `offset` (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md). Earlier engines ignore it (rest at `position`) |
 | `selectTab` `reselect` (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#select-tab). Earlier engines do nothing on the selected tab |
 | Tab `isHidden` (0.7.27) | ✓ (0.7.27) | planned | See [tab-bar-screen.md](components/tab-bar-screen.md#hidden-tabs). Earlier engines show every tab |
 | `tabTransition` (0.7.27) | ✓ (0.7.27) | planned | See [tab-bar-screen.md](components/tab-bar-screen.md#tab-transition). Earlier engines change tabs at once on iOS; Android keeps its fade through |
