@@ -778,21 +778,24 @@ The rest of the action list continues straight away, like `request`.
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `permission` | string | `notifications`, `contacts`, `camera`, `photos` or `microphone` |
+| `permission` | string | `notifications` or `camera` (the engine's own), or a name the host handles: `contacts`, `photos`, `microphone`, … |
 | `onSuccess` | Action \| Action[] | Runs when the permission is given, now or earlier |
-| `onError` | Action \| Action[] | Runs when it is not, with `error` in scope: `error.code` is `denied` (refused now or earlier) or `unavailable` (the host does not declare it, or the device has no such thing); `error.message` is for developers |
+| `onError` | Action \| Action[] | Runs when it is not, with `error` in scope: `error.code` is `denied` (refused now or earlier) or `unavailable` (the host does not handle it or declares no usage text, or the device has no such thing); `error.message` is for developers |
 
 - The prompt shows only while [`system.permissions`](variables.md#system-values) says
   `notDetermined`. After an answer the action answers at once with it; to change a
   refusal the user goes to Settings ([`openSettings`](#open-settings)).
-- **Usage texts.** The system prompt shows a text the host app declares, one per
-  permission. A permission without one is never asked for: `onError` runs with
-  `unavailable` and a diagnostic names the missing text. Notifications need none.
+- **Who asks.** The engine asks for notifications and the camera. Every other name goes
+  to the host ([permissions from the host](host-integration.md#permissions-from-the-host)),
+  which shows the system prompt and answers; without that, `onError` runs at once with
+  `unavailable` and a message that names what the host lacks.
+- **Usage texts.** The camera prompt shows the host's usage text; without one the camera
+  is never asked for (`unavailable`). Notifications need none.
 
 | Platform | What it does |
 |----------|--------------|
-| iOS | `UNUserNotificationCenter`, `CNContactStore`, `AVCaptureDevice` (video), `PHPhotoLibrary` (read and write), `AVAudioApplication`. Usage texts in the host's `Info.plist`: `NSContactsUsageDescription`, `NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription`, `NSMicrophoneUsageDescription` |
-| Web renderer | A simulated system prompt drawn the platform's way; the answer is kept per app (`app8:<appId>:permission.<name>` in `localStorage`). Usage texts come from the host's `permissionTexts` option; notifications need none |
+| iOS | `UNUserNotificationCenter` and `AVCaptureDevice` (video, with `NSCameraUsageDescription` in the host's `Info.plist`); every other name through the data source's `App8PermissionSource`. The engine uses no contacts, photo library or microphone API, so a host needs those usage texts only if it handles them |
+| Web renderer | Notifications and camera: a simulated system prompt drawn the platform's way, the answer kept per app (`app8:<appId>:permission.<name>` in `localStorage`); the camera's text from the host's `permissionTexts`. Every other name through `AppRuntime.permissionSource`; the dev tools set one that simulates the device the same way |
 
 `requestNotificationPermission` stays as it is: it is `requestPermission` with
 `notifications`, with `onGranted` / `onDenied`.

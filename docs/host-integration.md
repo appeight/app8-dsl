@@ -205,6 +205,77 @@ func handle(_ url: URL) async {
 
 ---
 
+## Permissions from the host
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned.
+
+The engine asks for notifications and the camera itself. Every other permission
+(`contacts`, `photos`, `microphone`, or a name of your own) is the host's: the engine
+links none of their system APIs, so an app store does not ask every host for their usage
+texts. A host that wants one adopts the permission hook; without it the permission is
+`unavailable` in [`system.permissions`](variables.md#system-values) and
+[`requestPermission`](actions.md#request-permission) answers `onError` at once.
+
+| Platform | Hook |
+|----------|------|
+| iOS | The data source conforms to `App8PermissionSource`: `func status(of permission: String) async -> App8PermissionStatus` and `func request(_ permission: String) async -> App8PermissionStatus` (`notDetermined`, `denied`, `authorized`, `unavailable`) |
+| Web renderer | `AppRuntime.permissionSource?: { status(name), request(name, { screenId }) }`, `status` answers at once, `request` a promise |
+
+The engine reads the statuses when the app starts, when it comes back to the foreground
+and after every `requestPermission`.
+
+An example host for contacts: the permission, and a [live source](operations.md#live-sources)
+that delivers them once they are allowed (`NSContactsUsageDescription` in `Info.plist`).
+
+```swift
+import App8Engine
+import Contacts
+
+final class Host: App8DataSource, App8PermissionSource, App8LiveSource {
+    // … the App8DataSource methods …
+
+    func status(of permission: String) async -> App8PermissionStatus {
+        guard permission == "contacts" else { return .unavailable }
+        switch CNContactStore.authorizationStatus(for: .contacts) {
+        case .notDetermined: return .notDetermined
+        case .denied, .restricted: return .denied
+        default: return .authorized
+        }
+    }
+
+    func request(_ permission: String) async -> App8PermissionStatus {
+        guard permission == "contacts" else { return .unavailable }
+        _ = try? await CNContactStore().requestAccess(for: .contacts)
+        return await status(of: permission)
+    }
+
+    func subscribe(name: String, params: [String: Any]) -> AsyncThrowingStream<Data, Error> {
+        AsyncThrowingStream { continuation in
+            guard name == "contacts" else { return continuation.finish() }
+            let keys = [CNContactGivenNameKey, CNContactFamilyNameKey] as [CNKeyDescriptor]
+            var people: [[String: String]] = []
+            try? CNContactStore().enumerateContacts(with: CNContactFetchRequest(keysToFetch: keys)) { c, _ in
+                people.append(["id": c.identifier, "name": "\(c.givenName) \(c.familyName)"])
+            }
+            continuation.yield(try! JSONSerialization.data(withJSONObject: ["items": people]))
+        }
+    }
+}
+```
+
+```json
+{
+  "app": {
+    "operations": {
+      "contacts": { "live": true, "source": "contacts", "result": "{{response.body.items}}" }
+    }
+  }
+}
+```
+
+A screen asks with `{ "type": "requestPermission", "permission": "contacts" }` and lists
+a query of `contacts` once `system.permissions.contacts` is `authorized`.
+
 ## Photos
 
 The [`capturePhoto`](photos.md) action uses the system camera and photo library. On

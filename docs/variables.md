@@ -289,14 +289,18 @@ not write it, and an app variable named `system` takes its place.
 | Name | Values | Description |
 |------|--------|-------------|
 | `system.permissions.notifications` | `notDetermined`, `denied`, `authorized` | Notifications |
-| `system.permissions.contacts` | same | The contacts |
-| `system.permissions.camera` | same | The camera |
-| `system.permissions.photos` | same | The photo library. A limited choice of photos counts as `authorized` |
-| `system.permissions.microphone` | same | The microphone |
+| `system.permissions.camera` | same, or `unavailable` | The camera. `unavailable` when the host declares no usage text for it |
+| `system.permissions.contacts` | same, or `unavailable` | The contacts, [from the host](host-integration.md#permissions-from-the-host) |
+| `system.permissions.photos` | same, or `unavailable` | The photo library, from the host |
+| `system.permissions.microphone` | same, or `unavailable` | The microphone, from the host |
 
 - `notDetermined`: never asked; [`requestPermission`](actions.md#request-permission)
   shows the system prompt. `denied`: the user (or a device policy) refused; only the
   Settings app can change it ([`openSettings`](actions.md#open-settings)).
+  `unavailable`: the app cannot ask for it (the host does not handle it).
+- The engine holds notifications and the camera itself. Every other permission comes
+  from the host ([permissions from the host](host-integration.md#permissions-from-the-host)):
+  without it they are `unavailable`.
 - The values are live: they change after `requestPermission`, and when the user comes
   back to the app from Settings.
 
