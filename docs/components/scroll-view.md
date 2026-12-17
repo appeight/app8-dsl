@@ -15,6 +15,7 @@ Scrollable container.
 | `properties.pagingEnabled` | boolean | false | Snap scrolling to multiples of the scroll view's bounds |
 | `properties.keyboardDismissMode` | KeyboardDismissMode | `none` | How an on-screen keyboard is dismissed while scrolling. Web renderer since 0.7.27 |
 | `properties.touchDelay` | boolean | true | `false`: touches reach the content at once (iOS `delaysContentTouches` off), and a drag that starts on a button still scrolls. Since 0.7.27; the web renderer shows presses at once already |
+| `properties.keyboardScroll` | KeyboardScroll | `{ "position": "visible" }` | Where a focused field comes to rest above the keyboard; see [Where the field comes to rest](#where-the-field-comes-to-rest). Since 0.7.27 |
 | `properties.decelerationRate` | DecelerationRate | `normal` | Deceleration rate after a scroll gesture ends |
 | `properties.autoScroll` | AutoScroll | | Continuous auto-scroll / marquee — see [Auto-scroll](#auto-scroll) |
 | `properties.minimumZoomScale` | number | 1 | Smallest pinch zoom. See [Zoom](#zoom) |
@@ -37,6 +38,60 @@ Scrollable container.
 | `none` | Default. The keyboard is not dismissed by scrolling. |
 | `onDrag` | The keyboard is dismissed when a drag begins. |
 | `interactive` | The keyboard follows the drag, and can be dismissed interactively. |
+
+## The keyboard
+
+A vertical scroll view keeps the field that has the focus above the keyboard, also in a sheet:
+
+- While a field inside it has the focus and the keyboard covers part of it, that part is added to its
+  bottom content inset (beyond the bottom safe area already there), so the last field can scroll above
+  the keyboard. The room goes when the keyboard closes or the focus leaves the scroll view.
+- When a field takes the focus, and when the keyboard appears or changes height, the scroll view moves
+  as little as it can to show the field and, if the field and the space fit, the space down to the next
+  focusable field below it (the gap between them). A field already in view does not move it; a field
+  above the visible part comes to its top.
+- It moves with the keyboard, on the keyboard's duration and curve. The innermost vertical scroller
+  that holds the field does it: a scroll view, or a vertical collection that scrolls itself (its cells
+  and section headers, see [collections.md](../collections.md#the-keyboard)). A collection that sizes to
+  its content inside a scroll view is part of that scroll view's content.
+
+### Where the field comes to rest
+
+`keyboardScroll` on a scroll view (or a vertical collection) chooses where the focused field stops:
+
+```json
+"keyboardScroll": { "position": "top", "offset": 20 }
+```
+
+| `position` | The field comes to rest |
+|------------|-------------------------|
+| `visible` | Default, the behaviour above: the least movement that shows it, with the space to the next field below it. `offset` replaces that space |
+| `top` | Its top `offset` points (default 0) under the top of the visible area (under the bars) |
+| `center` | Its middle at the middle of the visible area (between the top and the keyboard), moved up by `offset` |
+| `none` | Where it is: the scroll view does not scroll for it (it still gets the room under the keyboard) |
+
+The position is always held within the range the content and the keyboard's room allow: a field near
+the start of the content cannot come further down than the start, one near the end no further up than
+the end plus the room. An unknown `position` reads as `visible`. Since 0.7.27; earlier engines use
+`visible`.
+
+### A layout that moves with the keyboard
+
+An app may move its own layout with the keyboard: a constraint constant reading
+[`system.keyboard.height`](../variables.md#system-values), such as a bar pinned above the keyboard with the
+scroll view ending on it. The content then moves once, not twice:
+
+- The covered part is measured after the layout has moved: a scroll view the layout lifts clear of the
+  keyboard is not covered and gets no extra room.
+- The field is shown above the scroll view's lifted bottom, with the gap to the next field; the scroll
+  view does not add the keyboard's height on top of the app's move.
+- So do not also add the keyboard's height to a scroll view's own insets or content (a spacer of
+  `system.keyboard.height` at the end of the content): that moves the content a second time.
+
+The web renderer does the same with the browser's keyboard (its visual viewport) and with the dev
+simulator's stand-in keyboard (`&keyboard=1`). Before 0.7.27, iOS scrolled only when the keyboard was
+already up and added no room, so a field low in the content stayed under the keyboard; the web did not
+scroll.
 
 ## DecelerationRate Values
 

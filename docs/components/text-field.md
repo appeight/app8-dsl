@@ -19,6 +19,7 @@ Single-line text input.
 | `properties.maxLength` | number | | Max character count; a change that would go over is refused |
 | `properties.advanceWhenFull` | boolean | false | With `maxLength`: the next field takes the focus once the text is full |
 | `properties.inputMask` | string | | Digit mask: `#` takes one digit, every other character is written as is (`"(###) ###-####"`). See [Input rules](#input-rules) |
+| `properties.inputMaskPlaceholder` | string | | With `inputMask`: the part not typed yet, drawn after the typed text in the placeholder colour (`"MM / DD / YYYY"`). See [Input rules](#input-rules). Since 0.7.27 |
 | `properties.characters` | string | | The characters that may be typed or pasted, as a regex character class (`"0-9"`, `"[A-Z ]"`); others are left out |
 | `properties.allowedCharacters` | string | | Regex pattern matched against each insertion (typed character or pasted text); an insertion with no match is refused. Prefer `characters` |
 | `properties.clearButtonMode` | ClearButtonMode | `never` | When the clear (✕) button shows |
@@ -114,11 +115,31 @@ Single-line text input.
 | `focus` | Field gains focus |
 | `blur` | Field loses focus |
 
+### Colour while editing
+
+The text colour at rest and while editing (any key of the style: placeholder, material) come
+from two states the triggers name; the state's `style` merges over the base style. No new
+property is needed.
+
+```json
+"style": { "text": { "fontSize": 17, "color": "#8E8E93" } },
+"triggers": { "focus": "editing", "blur": "rest" },
+"defaultStateName": "rest",
+"states": {
+  "rest": { "style": { "text": { "fontSize": 17, "color": "#8E8E93" } } },
+  "editing": { "style": { "text": { "fontSize": 17, "color": "#1C1C1E" } } }
+}
+```
+
+iOS has done this since the triggers came. The web renderer takes the `focus` state's
+style while the field is edited since 0.7.27; before, it kept the look at rest. Text views
+do the same.
+
 ## Actions
 
 | Trigger | When |
 |---------|------|
-| `onTextChange` | Each change; `$value` holds the new text |
+| `onTextChange` | Each change; `$value` holds the new text, and the `bindVariable` already holds it too (with `inputMask`, the masked text), so the actions may read or write it |
 | `onSubmit` | Return on the keyboard |
 | `tap` | Return on the keyboard, after `onSubmit` (not a tap on the field) |
 | `onFocus` | The field gains the focus (since 0.7.27) |
@@ -158,6 +179,14 @@ new screens use `onSubmit`.
 - `inputMask` is a digit mask, not a pattern: each `#` takes the next digit, the other
   characters are written in between, and characters that are not digits are dropped. The
   variable holds the formatted text (`"(555) 123-4567"`). Typing stops at the mask's end.
+- `inputMaskPlaceholder` is as long as `inputMask`, one character for each mask position
+  (`"## / ## / ####"` with `"MM / DD / YYYY"`). Once something is typed, the placeholder
+  from the typed length on is drawn right after the typed text, in `style.placeholder`'s
+  colour (the system placeholder colour by default) and the field's font: `03 / 1` shows
+  `03 / 1D / YYYY`. It is never part of the text or the variable, and the caret and the
+  delete key do not see it. With nothing typed the field's `placeholder` shows as usual
+  (give it the same text to show the whole mask). It is not drawn on a secure field or
+  when the text is centred or aligned right. Engines before 0.7.27 draw only the typed text.
 - `maxLength` refuses a change that would make the text longer. With `"advanceWhenFull": true`
   the next field on the screen takes the focus once the text reaches `maxLength`, as
   one-time-code boxes do. Engines before 0.7.27 moved the focus for every field with a
@@ -238,6 +267,15 @@ before it and scrolls under nothing.
   }
 }
 ```
+
+## Focus and menus
+
+A system menu leaves the focus where it is: the field that has the focus keeps it, and the
+keyboard stays up, while a picker's menu or a [context menu](../context-menu.md) opens, is open and
+closes. Choosing an item does not move it either; an action of the item can (`focus`, `dismissKeyboard`).
+The tap that opens a menu does not count as a tap that closes the keyboard (`dismissKeyboardOnTap`).
+Before 0.7.27, iOS closed the keyboard when a menu opened and opened it again on the next tap in a field,
+and the layout jumped twice.
 
 ## Disabled while focused
 

@@ -276,6 +276,10 @@ Fully spelled out:
 - **`align`** — which edge the box anchors to; the cross axis always centers.
   `center` centers both. `bottom` makes a sheet; `top` a banner.
 - **`margin`** — inset from the available area (a single number or per-edge).
+  An edge may be an expression only when it reads nothing but `screen` (see
+  [numbers that follow the screen](variables.md#numbers-that-follow-the-screen)).
+  Any other expression, such as one over `system.keyboard.isVisible`, counts as 0.
+  For a card that keeps clear of the keyboard, use `keyboardAlignment: "safeArea"`.
 - **`corner`** — corner radius clipped onto the container. Reuses the
   [`Corner`](styles.md) grammar but `curve` is optional here (defaults to
   `continuous`), so `28` or `"50%"` work directly. For `bottom`/`top` alignment only
@@ -286,6 +290,13 @@ Fully spelled out:
   safe area (default `false`; the `sheet` preset sets `true` to hug the bottom edge).
 - **`avoidsKeyboard`** — re-center the container above the keyboard when it appears
   (default `true`).
+- **`keyboardAlignment`** — where a card with `align` `center`, `leading` or
+  `trailing` centres while the keyboard is up. Default: in the room the card has
+  without the keyboard (`margin` and `ignoresSafeArea` included), cut at the keyboard's
+  top. `"safeArea"`: halfway between the top of the safe area and the keyboard's top,
+  whatever `margin.top` and `ignoresSafeArea` say; the leading and trailing margins
+  still apply. With the keyboard down nothing changes. Since 0.7.27; older engines
+  use the default, so the card sits a little higher or lower.
 
 ### Dimming & dismissal
 
