@@ -8,6 +8,9 @@ Three pieces:
 1. The [`capturePhoto`](#capturephoto) action opens the camera or the photo library,
    downscales the result, stores it on the device and hands back a **photo
    reference**, a short string like `photo://3f2b9c1e-6a4d-4e2f-9b1a-7c8d9e0f1a2b`.
+   [`importImage`](actions.md#import-an-image) (a picture from a web address) and
+   [`readClipboard`](actions.md#read-the-clipboard) (a picture on the clipboard) store
+   theirs the same way (0.7.27).
 2. The app keeps that string where it keeps any other data: a
    [persisted variable](variables.md#persisted-variables), or a field of an item in a
    persisted list.

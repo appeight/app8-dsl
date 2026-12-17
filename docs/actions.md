@@ -125,6 +125,10 @@ Close the current modal screen.
 }
 ```
 
+`result` hands a value to the action that opened the modal (its `onResult`), and
+`count` closes more than one modal level: see
+[Result from a modal](navigation.md#result-from-a-modal) (0.7.27).
+
 #### Dismiss, then navigate
 
 In one action list, a `navigation` after `dismiss` waits until the modal has
@@ -592,6 +596,81 @@ Puts text on the system clipboard. The actions after it in the list run as usual
 |----------|--------------|
 | iOS | `UIPasteboard.general.string` |
 | Web renderer | `navigator.clipboard.writeText` (a page without clipboard access copies nothing) |
+
+### Read the Clipboard
+
+Reads the system clipboard: its text, a web link and a picture. Like `request`, it runs
+after the rest of the action list, and its callbacks are dropped when the screen is gone.
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines skip it.
+
+```json
+{
+  "type": "readClipboard",
+  "onSuccess": [ { "type": "updateVariable", "variableName": "pasted", "value": "{{clipboard.url ?? clipboard.text}}" } ],
+  "onError": [ { "type": "showAlert", "alertTitle": "Nothing to paste" } ]
+}
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `check` | boolean/expression | `true`: only tells which kinds the clipboard holds, without reading them (no paste prompt). Default `false` |
+| `onSuccess` | Action[] | Runs with `clipboard` in scope |
+| `onError` | Action[] | Runs with `error` (`code`, `message`) in scope |
+
+`clipboard` after a read:
+
+| Key | Value |
+|-----|-------|
+| `text` | The text, or `null` |
+| `url` | A web link (http or https): the clipboard's link, or the text when it is one link and nothing else; else `null` |
+| `image` | A picture on the clipboard, stored as a [photo](photos.md#photo-references) (`photo://` reference); else `null`. The file never goes into a variable |
+
+With `check: true`, `clipboard` is `{ "hasText", "hasUrl", "hasImage" }` (booleans); `hasUrl` is
+also true for a text that looks like a web link.
+
+`error.code` is `empty` (nothing on the clipboard) or `denied` (the person did not allow it, or
+the platform gives no access).
+
+| Platform | What it does |
+|----------|--------------|
+| iOS | `UIPasteboard.general`. Reading another app's clipboard shows the system's paste prompt by itself; "Don't Allow" ends in `denied`. `check` uses `hasStrings` / `hasURLs` / `hasImages` and `detectPatterns` (`probableWebURL`), which show no prompt. The picture is stored as JPEG (longest side 1600, quality 0.8) |
+| Web renderer | `navigator.clipboard.read` (text only where the browser reads text only); the browser asks by itself. A browser cannot look without reading: `check` reads when the page already may, and ends in `denied` otherwise |
+
+### Import an Image
+
+Loads a picture from an `http` or `https` address into the [photo store](photos.md): `onSuccess`
+gets `photo`, whose reference operations can send as a file ([sending files](operations.md#sending-files)). Like
+`request`, it runs after the rest of the action list.
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines skip it.
+
+```json
+{
+  "type": "importImage",
+  "url": "{{product.imageUrl}}",
+  "maxDimension": 1200,
+  "resultVariable": "picked",
+  "onSuccess": [ { "type": "runOperation", "operation": "uploadAvatar", "params": { "file": "{{photo.ref}}" } } ],
+  "onError": [ { "type": "showAlert", "alertTitle": "The picture could not be loaded" } ]
+}
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `url` | string/expression | The picture's address. Only `http` and `https` |
+| `maxDimension`, `quality`, `aspectRatio` | number/expression | As [`capturePhoto`](photos.md#capturephoto): longest side (default 1600), JPEG quality (default 0.8), centre crop |
+| `resultVariable` | string | Receives the `photo://` reference |
+| `onSuccess` | Action[] | Runs with `photo` in scope: `ref`, `width`, `height`, `createdAt`, `source` (`"url"`) |
+| `onError` | Action[] | Runs with `error` (`code`, `message`) in scope |
+
+- Only pictures: a response that is not an image, or that does not decode as one, ends in `notAnImage`.
+- At most 25 MB: a larger body ends in `tooLarge` (the download stops there).
+- Without the app's credentials: no cookies, no stored credentials, no app headers.
+- File bodies keep their rule: a variable holds the reference, never the picture.
+
+`error.code`: `invalidURL` (not http or https), `notAnImage`, `tooLarge`, `network` (the address
+did not answer, answered with an error status, or, on the web, does not allow other pages to read it).
 
 ### Share
 

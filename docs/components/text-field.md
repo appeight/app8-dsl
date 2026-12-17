@@ -114,6 +114,26 @@ Single-line text input.
 | `focus` | Field gains focus |
 | `blur` | Field loses focus |
 
+### Colour while editing
+
+The text colour at rest and while editing (any key of the style: placeholder, material) come
+from two states the triggers name; the state's `style` merges over the base style. No new
+property is needed.
+
+```json
+"style": { "text": { "fontSize": 17, "color": "#8E8E93" } },
+"triggers": { "focus": "editing", "blur": "rest" },
+"defaultStateName": "rest",
+"states": {
+  "rest": { "style": { "text": { "fontSize": 17, "color": "#8E8E93" } } },
+  "editing": { "style": { "text": { "fontSize": 17, "color": "#1C1C1E" } } }
+}
+```
+
+iOS has done this since the triggers came. The web renderer takes the `focus` state's
+style while the field is edited since 0.7.27; before, it kept the look at rest. Text views
+do the same.
+
 ## Actions
 
 | Trigger | When |

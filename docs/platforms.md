@@ -246,6 +246,9 @@ A new DSL feature lands only when both columns are filled (see
 | Collection `scrollToItem` (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md#scroll-to-an-item). Earlier engines leave the list where it is |
 | Popup `height: "content"`, `maxHeight` (0.7.27) | ✓ (0.7.27) | planned | See [transitions.md](transitions.md#height-from-the-content). Earlier engines open the card at the preset height |
 | Modal `dimming.material` (0.7.27) | ✓ (0.7.27) | planned | See [transitions.md](transitions.md#dimming-as-a-material). Earlier engines draw the colour |
+| Query `debounce` (0.7.27) | ✓ (0.7.27) | planned | See [operations.md](operations.md#queries). Earlier engines load on every change of the params |
+| Modal result: `dismiss` `result`/`count`, `onResult` (0.7.27) | ✓ (0.7.27) | planned | See [navigation.md](navigation.md#result-from-a-modal). Earlier engines close one level and run nothing |
+| Actions `readClipboard`, `importImage` (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#read-the-clipboard). Web: `navigator.clipboard.read` (the browser asks; `check` only where the page may already read), `fetch` without credentials (a site that forbids other pages to read its pictures ends in `network`). Earlier engines skip them |
 | Actions `copyToClipboard`, `share`, `wait` (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#copy-to-clipboard). Web: `navigator.clipboard`, `navigator.share` (else the link is copied). Earlier engines skip them |
 | App overlay `level: belowModals` (0.7.27) | ✓ (0.7.27) | planned | See [navigation.md](navigation.md#overlay-level). Earlier engines draw the overlay above modals |
 | View style `cutouts` (0.7.27) | ✓ (0.7.27) | planned | See [styles.md](styles.md#cutouts). Earlier engines draw the whole view |
