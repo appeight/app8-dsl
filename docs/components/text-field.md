@@ -24,6 +24,8 @@ Single-line text input.
 | `properties.allowedCharacters` | string | | Regex pattern matched against each insertion (typed character or pasted text); an insertion with no match is refused. Prefer `characters` |
 | `properties.clearButtonMode` | ClearButtonMode | `never` | When the clear (✕) button shows |
 | `properties.spellCheck` | boolean | true | Spell checking. `false` also switches off autocorrection and the prediction bar above the keyboard |
+| `properties.keyboardAppearance` | string | `default` | `default` (the screen's appearance), `light` or `dark`: the keyboard's colours. See [Keyboard appearance](#keyboard-appearance) |
+| `properties.inputAccessory` | Component | | A component shown above the keyboard while this field has the focus. See [Input accessory](#input-accessory) |
 | `properties.textInsets` | object | | `leading`, `trailing`, `top`, `bottom`: where the text starts and ends inside the field, numbers or expressions followed live. See [Text insets](#text-insets) |
 | `properties.isHidden` | [boolean](../variables.md#boolean-coercion)/expression | | Hide component; see [Visibility](../components.md#visibility) |
 
@@ -97,6 +99,55 @@ Single-line text input.
 ## ReturnKeyType Values
 
 `default`, `go`, `google`, `join`, `next`, `route`, `search`, `send`, `yahoo`, `done`, `emergencyCall`, `continue`
+
+iOS 26 draws the return key as a symbol: `default` a return arrow; `go`, `join` and `route` a right arrow,
+`search`, `google` and `yahoo` a magnifying glass, `send` an up arrow, `done` a check mark and `emergencyCall`
+a phone, all on the accent colour; `next` and `continue` a chevron on a plain key.
+
+## Keyboard Appearance
+
+`keyboardAppearance` sets the keyboard's colours while the field has the focus: `default` follows the screen
+(light or dark), `light` and `dark` keep one look whatever the screen's (`UITextInputTraits.keyboardAppearance`).
+A `dark` keyboard over a light screen is a lighter grey than the dark-mode keyboard, as on iOS.
+
+## Input Accessory
+
+`inputAccessory` is a component the keyboard carries above itself while this field has the focus
+(`inputAccessoryView`): full width, as tall as its own layout says (`layout.height`, or its content's
+height), moving in and out with the keyboard. It counts as part of the keyboard: `system.keyboard.height`,
+the `keyboard` layout target and the keyboard events include it, as UIKit counts an input accessory view
+in the keyboard's frame. Its actions and bindings run in the screen's scope.
+
+```json
+{
+  "type": "textField",
+  "id": "message",
+  "content": {
+    "properties": {
+      "bindVariable": "message",
+      "inputAccessory": {
+        "type": "view",
+        "id": "accessory",
+        "content": {
+          "style": { "backgroundColor": "#F2F2F7" },
+          "layout": { "height": 44 },
+          "children": [
+            {
+              "type": "button",
+              "id": "done",
+              "content": {
+                "properties": { "title": "Done" },
+                "layout": { "trailing": -16, "centerY": 0 },
+                "actions": { "tap": { "type": "dismissKeyboard" } }
+              }
+            }
+          ]
+        }
+      }
+    }
+  }
+}
+```
 
 ## Style: TextFieldStyle
 

@@ -1401,6 +1401,29 @@ Screen lifecycle and timer events.
 | `appear` | Screen appeared |
 | `disappear` | Screen will disappear |
 | `timer` | Timer fired |
+| `keyboardWillShow` | The keyboard starts to come up (see [Keyboard events](#keyboard-events)) |
+| `keyboardWillHide` | The keyboard starts to go down |
+| `keyboardWillChangeFrame` | The keyboard's frame is about to change: before each show and hide, and when its height changes while up (another keyboard type, the prediction bar, an accessory) |
+
+### Keyboard Events
+
+The keyboard events run on the visible screen with `keyboard` in scope, as UIKit's keyboard notifications give it:
+`keyboard.frame` (`x`, `y`, `width`, `height`, the end frame on the screen, an `inputAccessory` included),
+`keyboard.isVisible` (after the move), `keyboard.duration` (seconds) and `keyboard.curve` (`"keyboard"`).
+`keyboardWillChangeFrame` runs first, then `keyboardWillShow` or `keyboardWillHide`. A keyboard dismissed by a
+finger (`keyboardDismissMode: "interactive"`) sends nothing while it follows the finger and `keyboardWillHide`
+when it is released. Layout that reads `system.keyboard` moves by itself; use the events for steps.
+
+```json
+{
+  "onEvent": [
+    {
+      "event": "keyboardWillShow",
+      "action": { "type": "updateVariable", "variableName": "keyboardTop", "value": "{{keyboard.frame.y}}" }
+    }
+  ]
+}
+```
 
 ### On Appear
 

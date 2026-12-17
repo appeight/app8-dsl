@@ -127,7 +127,10 @@ wins over it.
 |------|-------|
 | `system.region` | The region set on the device, an ISO 3166 code (`"GB"`, `"JP"`); `""` when it has none. The web renderer takes the browser's language (`en-GB` is `"GB"`; a language alone gives its likely region) |
 | `system.keyboard.isVisible` | `true` while the on-screen keyboard is up |
-| `system.keyboard.height` | The keyboard's height above the bottom safe area, in points; `0` when it is down |
+| `system.keyboard.height` | The keyboard's height above the bottom safe area, in points; `0` when it is down. An `inputAccessory` counts in it |
+| `system.keyboard.frame` | `{ x, y, width, height }`: the keyboard's frame on the screen, in points, accessory included; while it is down the frame below the screen (`y` = the screen's height) with the last height |
+| `system.keyboard.duration` | Seconds of the keyboard's current or last move (0.3833 on iOS 26) |
+| `system.keyboard.curve` | Its curve: `"keyboard"`, UIKit's keyboard curve (curve 7, settling like a critically damped spring by `duration`) |
 
 `system.keyboard` is live: constraint constants, styles, states and conditions that read it follow the keyboard,
 and a layout change it causes moves with the keyboard, on its own duration and curve. A bar pinned above the keyboard:
@@ -153,8 +156,15 @@ A scroll view or collection that ends on such a bar is lifted with it; the engin
 above its new bottom and adds nothing for the keyboard, so the content moves once (see
 [a layout that moves with the keyboard](components/scroll-view.md#a-layout-that-moves-with-the-keyboard)).
 
-The web renderer reads the keyboard from the browser's visual viewport; the dev simulator draws a stand-in
-keyboard of the device's height (a plain panel) while a field has the focus when its URL has `&keyboard=1`.
+`bottom` to `safeArea` with `{{0 - system.keyboard.height}}`, or `bottom` to the `keyboard` target, is the keyboard
+layout guide (`UIKeyboardLayoutGuide`): it is the bottom safe area while the keyboard is down and the keyboard's top
+while it is up, and follows a keyboard dismissed interactively by the finger. Screens that must react in steps (scroll
+a list, start an animation) use the [keyboard events](actions.md#keyboard-events).
+
+The web renderer reads the keyboard from the browser's visual viewport. The dev simulator draws the iOS keyboard
+(keys, prediction bar, light and dark, per device width and keyboard type) while a field has the focus when its URL
+has `&keyboard=1`; taps on its keys type into the field. `&region=GB` draws a region's keys (currency, the domain
+key of `URL`), US by default.
 
 ```json
 {

@@ -154,6 +154,7 @@ See [actions.md — Event Triggers](../actions.md#event-triggers) for full refer
 | `appear` | Screen has appeared (viewDidAppear) |
 | `disappear` | Screen has disappeared (viewDidDisappear) |
 | `timer` | Fires once after a `delay` (seconds) |
+| `keyboardWillShow`, `keyboardWillHide`, `keyboardWillChangeFrame` | The keyboard moves; `keyboard` holds its frame, duration and curve. See [keyboard events](../actions.md#keyboard-events) |
 
 ```json
 "onEvent": [

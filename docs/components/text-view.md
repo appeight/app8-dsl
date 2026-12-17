@@ -12,6 +12,8 @@ Multi-line text input.
 | `properties.keyboardType` | KeyboardType | `default` | Keyboard type |
 | `properties.textContentType` | TextContentType | | Autofill hint |
 | `properties.returnKeyType` | ReturnKeyType | `default` | Return key label |
+| `properties.keyboardAppearance` | string | `default` | `default`, `light` or `dark`, as on a [text field](text-field.md#keyboard-appearance) |
+| `properties.inputAccessory` | Component | | Shown above the keyboard while this view has the focus, as on a [text field](text-field.md#input-accessory) |
 | `properties.autocapitalization` | Autocap | `sentences` | Auto-capitalization |
 | `properties.autocorrection` | boolean | true | Auto-correction |
 | `properties.maxLength` | number | | Max character count |
