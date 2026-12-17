@@ -278,8 +278,10 @@ Fully spelled out:
 - **`align`** — which edge the box anchors to; the cross axis always centers.
   `center` centers both. `bottom` makes a sheet; `top` a banner.
 - **`margin`** — inset from the available area (a single number or per-edge).
-  An edge may be an expression only when it reads nothing but `screen` (see
-  [numbers that follow the screen](variables.md#numbers-that-follow-the-screen)).
+  The margin, or an edge of it, may be an expression only when it reads nothing but
+  `screen` (see [numbers that follow the screen](variables.md#numbers-that-follow-the-screen);
+  a single expression for the whole margin since 0.7.27, as are `corner`, `maxHeight`,
+  `width`, `height` and the `pointer` sizes).
   Any other expression, such as one over `system.keyboard.isVisible`, counts as 0.
   For a card that keeps clear of the keyboard, use `keyboardAlignment: "safeArea"`.
 - **`corner`** — corner radius clipped onto the container. Reuses the

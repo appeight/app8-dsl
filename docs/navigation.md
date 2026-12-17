@@ -328,6 +328,7 @@ drag between them. Each entry is one of:
 | a number, e.g. `320` | Custom detent at a fixed height in points. |
 | `"NN%"`, e.g. `"60%"` | Custom detent at a fraction of the largest available height. |
 | `"content"` | As tall as the screen's content, up to the largest height; it follows the content while open. See [Sheet as tall as its content](#sheet-as-tall-as-its-content). |
+| an expression, e.g. `"{{ screen.height * 0.45 }}"` | Custom detent at the height it works out to, in points. It may read only `screen` and app variables computed from it ([numbers that follow the screen](variables.md#numbers-that-follow-the-screen)). Since 0.7.27 on the web renderer; iOS planned. |
 
 ```json
 { "type": "navigation", "nextScreen": "peer", "presentation": "pageSheet",

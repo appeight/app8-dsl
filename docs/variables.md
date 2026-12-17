@@ -420,6 +420,29 @@ name, in every object of a screen, component or style, wherever the object sits:
 | Sizes | `itemWidth`, `itemHeight`, `estimatedItemWidth`, `estimatedItemHeight`, `estimatedWidth`, `estimatedHeight`, `size`, `indicatorSize`, `lineWidth`, `columns` |
 | Text | `fontSize`, `symbolFontSize`, `lineHeight`, `letterSpacing`, `numberOfLines` |
 | Shape | `radius`, `cornerRadius`, `blurRadius` |
+| Bars (0.7.27) | `bottomOffset`, `sideInset`, and `height` inside `barStyle` |
+| Presentation (0.7.27) | `margin` (a single number as well as each edge), `corner`, `maxHeight`, and `width` and `height` inside a transition's `presentation`; `width` and `height` inside an anchored popup's `pointer`; each entry of a sheet's `detents` |
+| More (0.7.27) | `insets`, and `width` and `height` inside a context menu `preview`; `x` and `y` inside a shadow's `offset`; `value` inside a `lineHeight` or `letterSpacing` object; `imagePadding`, `minItemWidth`, `minHeight`, `trackLineWidth`, `loopGap`, `startOffset` |
+
+The Bars row works on iOS and the web renderer since 0.7.27. The Presentation
+and More rows work on the web renderer since 0.7.27; on iOS they are planned, and
+until then iOS reads such an expression as it did before (a whole margin as 0, a
+detent as `large`).
+
+A sheet that is a fixed share of the screen and a popup whose margin shrinks on
+small phones:
+
+```json
+{ "type": "navigation", "nextScreen": "edit", "presentation": "sheet",
+  "detents": ["{{ screen.height * 0.45 }}", "large"] }
+```
+
+```json
+"transition": { "preset": "popup", "presentation": { "margin": "{{ 10 * unit }}", "corner": "{{ 20 * unit }}" } }
+```
+
+A detent may read only `screen` and app variables computed from it, like every
+number here; `"NN%"` stays the way to give a share of the largest height.
 
 The engine works these numbers out when it loads the document, so an expression
 here cannot read other variables, `item` or `view`. On iOS an open screen keeps
