@@ -1061,6 +1061,31 @@ The value written is the vertical (or horizontal) content offset in points, adju
 - Web renderer: presses show at once already, so `touchDelay` changes nothing there;
   `interactive` closes the keyboard when a vertical drag moves down.
 
+### Stretchy top
+
+> Since 0.7.27 on the web renderer. iOS and Android: planned. Older engines ignore it (the list rubber-bands as before).
+
+```json
+{
+  "type": "collection",
+  "content": {
+    "properties": { "data": "{{posts}}", "stretchesTopChild": true },
+    "template": { "type": "view", "content": { "children": [] } }
+  }
+}
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `stretchesTopChild` | boolean | `false` | Vertical lists only (not `inverted`). Pull-down at the top grows the first item or header by the pull with its top on the collection's top edge; only its background scales |
+
+It works as on a scroll view ([Stretchy top](components/scroll-view.md#stretchy-top)), with the topmost cell in place of the
+scroll view's first child: the first section header (`defaultSectionHeader`, `sectionHeaders`) when there is one, else
+the first item, such as a cover section first in `sectionDefinitions`. Inside that cell the engine
+finds the hero the same way (descending through containers pinned to the top), its background scales by `(h + d) / h`
+about its bottom centre and its other children keep their anchors. The items below move down with the pull. A pull to
+refresh still works; the spinner shows over the stretched hero.
+
 ### Scroll to an Item
 
 > Since 0.7.27 on iOS and the web renderer. Android: planned. Older engines ignore it and

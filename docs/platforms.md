@@ -172,6 +172,7 @@ A new DSL feature lands only when both columns are filled (see
 | `contextMenu` (preview, items, `onPreviewTap`) | ✓ | ✓ | iOS `UIContextMenuInteraction`; Android long press opens a quick-view `ModalBottomSheet` |
 | `scrollView` zoom (`minimumZoomScale`, `maximumZoomScale`, `doubleTapZoom`) | ✓ | ✓ | Android: telephoto `zoomable` |
 | `scrollView` `stretchesTopChild` | ✓ | ✓ | The hero (first child, descending into containers) grows by the pull; only its background scales, its other children keep their constraints (0.7.14; 0.7.11 scaled the whole hero) |
+| `collection` `stretchesTopChild` (0.7.27) | planned | planned | See [collections.md](collections.md#stretchy-top). Web: done (the topmost cell's hero, as on a scroll view). iOS: the same stretch on the first cell (`UICollectionView` top overscroll), reusing CScrollViewView's hero code |
 | `scrollView` `contentInsetAdjustment: bottom` | ✓ | ✓ | Only the bottom edge follows the safe area (0.7.11) |
 | `tabBarScreen` engine-drawn bar (`shape`, `cornerRadius`, `badgePlacement`, exact `height`) | ✓ | ✓ | Non-glass background: floating (inset, any corners) or edge stripe (0.7.11) |
 | `contextMenu.preview.cornerRadius` | ✓ | ✓ | iOS `UIPreviewParameters.visiblePath`; Android sheet preview clip (0.7.11) |
