@@ -239,6 +239,15 @@ before it and scrolls under nothing.
 }
 ```
 
+## Focus and menus
+
+A system menu leaves the focus where it is: the field that has the focus keeps it, and the
+keyboard stays up, while a picker's menu or a [context menu](../context-menu.md) opens, is open and
+closes. Choosing an item does not move it either; an action of the item can (`focus`, `dismissKeyboard`).
+The tap that opens a menu does not count as a tap that closes the keyboard (`dismissKeyboardOnTap`).
+Before 0.7.27, iOS closed the keyboard when a menu opened and opened it again on the next tap in a field,
+and the layout jumped twice.
+
 ## Disabled while focused
 
 `isEnabled` takes a boolean or an expression and follows it. When it turns false on the
