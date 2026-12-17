@@ -107,6 +107,25 @@ When referencing `{{userName}}`, the system looks in:
 2. Screen's variables
 3. App's variables
 
+### System values
+
+`system` holds the device's settings, read like any object (since 0.7.27). A variable of your own named `system`
+wins over it.
+
+| Name | Value |
+|------|-------|
+| `system.region` | The region set on the device, an ISO 3166 code (`"GB"`, `"JP"`); `""` when it has none. The web renderer takes the browser's language (`en-GB` is `"GB"`; a language alone gives its likely region) |
+
+```json
+{
+  "type": "label",
+  "id": "shipsTo",
+  "content": {
+    "properties": { "text": "Ships to {{regionFlag(system.region)}} {{regionName(system.region)}}" }
+  }
+}
+```
+
 ---
 
 ## Boolean coercion
@@ -712,6 +731,16 @@ Dates are strings: a date `"2026-11-25"` (`yyyy-MM-dd`, a calendar day in the de
 "text": "{{i18n(item.statusKey)}}"
 "text": "{{count}} {{i18n(count == 1 ? 'unit.item' : 'unit.items')}}"
 ```
+
+#### Regions
+
+| Function | Description | Example |
+|----------|-------------|---------|
+| `regionName(code)` | A region's name in the user's language, from its ISO 3166 code (any letter case). `""` for anything else | `{{regionName('GB')}}` → `"United Kingdom"` (en), `"Vereinigtes Königreich"` (de) |
+| `regionFlag(code)` | The region's flag (an emoji of two regional indicator letters). `""` for anything but two letters | `{{regionFlag('JP')}}` → 🇯🇵 |
+
+Codes are the ISO ones: the United Kingdom is `GB` (`UK` is not a code; lint `inputs.regionCode` says so).
+Since 0.7.27; the device's own region is [`system.region`](#system-values).
 
 > Date, number, and currency formatters (`formatDate`, `formatCurrency`, `formatNumber`) also follow the active locale automatically — see [localization.md](localization.md).
 
