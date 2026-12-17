@@ -286,6 +286,13 @@ Fully spelled out:
   safe area (default `false`; the `sheet` preset sets `true` to hug the bottom edge).
 - **`avoidsKeyboard`** — re-center the container above the keyboard when it appears
   (default `true`).
+- **`keyboardAlignment`** — where a card with `align` `center`, `leading` or
+  `trailing` centres while the keyboard is up. Default: in the room the card has
+  without the keyboard (`margin` and `ignoresSafeArea` included), cut at the keyboard's
+  top. `"safeArea"`: halfway between the top of the safe area and the keyboard's top,
+  whatever `margin.top` and `ignoresSafeArea` say; the leading and trailing margins
+  still apply. With the keyboard down nothing changes. Since 0.7.27; older engines
+  use the default, so the card sits a little higher or lower.
 
 ### Dimming & dismissal
 

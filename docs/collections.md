@@ -1264,7 +1264,9 @@ bottom inset while the field has the focus. The collection's own `contentInsets`
 content, not covered: the field may stand in front of them, right above the keyboard. A collection the
 app's layout lifts above the keyboard (`system.keyboard.height`) is not covered and is not moved again.
 A horizontal collection, or one that sizes to its content inside a scroll view, leaves it to the scroll
-view around it. Since 0.7.27; before, iOS did nothing for collections.
+view around it. `keyboardScroll` in the collection's `properties` chooses where the field comes to rest,
+as on a scroll view ([Where the field comes to rest](components/scroll-view.md#where-the-field-comes-to-rest)).
+Since 0.7.27; before, iOS did nothing for collections.
 
 ## Nested Collections
 
