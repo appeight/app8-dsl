@@ -63,6 +63,7 @@ shutter button. Nothing about the look is built in.
 | `properties.pinchToZoom` | boolean | `false` | A pinch on the picture changes the zoom; `outputVariables.zoom` follows it. The next change of `zoom` itself wins again |
 | `properties.mirrorFront` | boolean | `true` | The front camera's picture is shown mirrored, as in a mirror. Photos and videos are stored as the camera sees them (not mirrored), as the system camera does |
 | `properties.maxDuration` | number/expression | | Seconds: a recording stops there by itself (as `stopRecording`) |
+| `properties.codes` | array of strings | | The kinds of code to read, see [Reading codes](#reading-codes): `qr`, `ean8`, `ean13`, `upce`, `code128`, `code39`, `pdf417`, `aztec`, `dataMatrix`. Without it nothing is read, at no cost. Works in both modes, beside `takePhoto` and recordings |
 | `properties.outputVariables` | object | | Names of variables the camera writes, see below |
 
 ### `outputVariables`
@@ -78,6 +79,45 @@ shutter button. Nothing about the look is built in.
 the box then stays its background colour. While `isActive` is `false` or the screen is
 hidden, `state` keeps its last value. Each key is optional; the variables must exist
 (declare them on the screen or the app, as for any variable an action writes).
+
+## Reading codes
+
+With `properties.codes` the camera looks for those kinds of code in its picture and runs
+the component action `codeDetected` (in `content.actions`, as a button's `tap`) for each
+one it reads. Its actions see `code`:
+
+| Field | Meaning |
+|-------|---------|
+| `code.value` | The text the code holds |
+| `code.type` | Its kind, one of the names in `codes` |
+
+<!-- @dsl-type: Component -->
+```json
+{
+  "type": "camera",
+  "id": "reader",
+  "content": {
+    "properties": { "codes": ["qr", "ean13"], "isActive": "{{lastCode == ''}}" },
+    "actions": {
+      "codeDetected": { "type": "updateVariable", "variableName": "lastCode", "value": "{{code.value}}" }
+    },
+    "layout": { "top": 0, "leading": 0, "trailing": 0, "height": 400 }
+  }
+}
+```
+
+- **Once per code.** A code runs `codeDetected` once. The same value (and kind) does not
+  run again while it stays in the picture; it runs again only after it was out of sight
+  for 1 second.
+- **Several codes at once** run once each, the largest in the picture first.
+- **Nothing runs while `isActive` is `false`** (or the screen is hidden). A screen that has
+  what it needs sets `isActive` to `false`, as the example does.
+- **The value is untrusted text from outside the app.** Anyone can print a code. Check it
+  before it is used: a screen opens a URL from a code only after checking its host
+  (for example `{{startsWith(code.value, 'https://example.com/')}}` in an `if`), and never
+  sends it on as if it were the app's own data.
+- `codes` is read once when the camera starts; names outside the list are ignored (the
+  linter warns).
 
 ## Actions
 
@@ -158,7 +198,7 @@ sound when it is refused.
 |----------|--------------------|
 | iOS | `NSCameraUsageDescription` in `Info.plist`; without it `state` is `unavailable` (diagnostic `camera.usageDescriptionMissing`). For sound, `NSMicrophoneUsageDescription` and the `microphone` permission in its `App8PermissionSource` |
 | Web renderer | A secure context (HTTPS or localhost). `getUserMedia` for the picture, `MediaRecorder` for videos (WebM or MP4, as the browser records) |
-| Android | Planned: CameraX `PreviewView`, `ImageCapture`, `VideoCapture` |
+| Android | Planned: CameraX `PreviewView`, `ImageCapture`, `VideoCapture`; codes with ML Kit barcode scanning |
 
 ## Platform notes
 
@@ -170,3 +210,7 @@ sound when it is refused.
   cover`, mirrored for the front camera when `mirrorFront`), a photo is drawn from it
   into a canvas and stored as JPEG; `zoom` uses the track's `zoom` constraint where the
   browser offers it (Chrome on Android), else it scales the picture.
+- **Codes.** iOS reads them with `AVCaptureMetadataOutput`. The web renderer uses the
+  browser's `BarcodeDetector` about ten times a second where the browser has it (Chrome
+  on Android and macOS); where it does not, nothing is read and the diagnostic
+  `camera.codesUnsupported` is logged once. No library is added for it.
