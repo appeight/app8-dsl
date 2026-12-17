@@ -91,6 +91,8 @@ A variable with `query` runs an operation and holds its result.
 | `operation` | string | | Name of the operation |
 | `params` | object | | Inputs. Values accept expressions over the variable's scope |
 | `load` | string | `"auto"` | `"auto"`: load when the screen is created, and again when a param changes. `"manual"`: load only on [`reloadQuery`](#reloadquery) |
+| `onSuccess` | Action / Action[] | | Since 0.7.27. Runs after an answer is in the variable. See [query callbacks](#query-callbacks) |
+| `onError` | Action / Action[] | | Since 0.7.27. Runs after a failed load, refresh or page, with the error in the variable |
 
 The variable's value is an object:
 
@@ -117,6 +119,42 @@ The variable's value is an object:
   and its `onSuccess` / `onError` do not run. A query goes back to `loading` without
   data (a `manual` one to `idle`) and sends nothing until the host opens the next
   session; then a query still on screen loads again for the next account.
+
+### Query callbacks
+
+Since 0.7.27 on iOS and the web renderer; Android is planned. Older engines ignore them.
+`onSuccess` and `onError` on a `query` run after the variable holds the answer, for work
+that needs the data on screen, such as opening a pager on the first step not done yet.
+
+```json
+{
+  "variables": {
+    "stepIndex": { "type": "number", "initialValue": 0 },
+    "steps": {
+      "type": "object",
+      "query": {
+        "operation": "listSteps",
+        "onSuccess": { "type": "updateVariable", "variableName": "stepIndex", "value": "{{isFirst ? length(filter(steps.data, item.done == true)) : stepIndex}}" }
+      }
+    }
+  }
+}
+```
+
+In scope while they run:
+
+| Name | Description |
+|------|-------------|
+| `result` | The answer's result, as `result` after [`runOperation`](#runoperation): for a page, that page's items |
+| `response` | The response, as on a [`request`](actions.md#request) |
+| `isFirst` | `true` for the first answer this query has had on this screen |
+| `reason` | `"load"` (the first load, or again after an [account change](host-integration.md#account-change)), `"params"` (a param changed), `"refresh"` ([`reloadQuery`](#reloadquery), pull to refresh) or `"page"` ([`loadMore`](#loadmore)) |
+
+- They run only while the screen lives, and never for an answer that was dropped (old
+  params, the session's end).
+- Not a place to load the same query again: a `reloadQuery` or `loadMore` of the query
+  from its own callbacks is refused with a log line (`query.callbackLoop`).
+- A live source runs `onSuccess` with `reason` `"load"` for every value.
 
 ### Pages
 
