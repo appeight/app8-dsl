@@ -1069,7 +1069,7 @@ middle, a list opens on the row it was given.
 | `position` | string | `"center"` | Where the item rests: `"center"`, `"start"`, `"end"`, or `"visible"` (the least scroll that shows it whole; none when it already shows) |
 | `animated` | boolean | `true` | Animate changes of `id`. The first placement is never animated |
 | `offset` | number / expression | `0` | Points added to the resting place that `position` gives, before it is held within the list's range. Positive scrolls further: `"position": "start", "offset": "{{screen.safeArea.top}}"` moves the item up under the status bar by its height. With `"visible"` it counts only when the list moves. Since 0.7.27 |
-| `clamp` | boolean | `true` | `false`: the resting place is not held within the list's range, so the first and last items can be centred or put at the start, past the content's end, as `setContentOffset` allows. The list stays there until it is dragged (it then bounces back) or its content size changes. Since 0.7.27 |
+| `clamp` | boolean | `true` | `false`: the resting place is not held within the list's range, so the first and last items can be centred or put at the start, past the content's end, as `setContentOffset` allows. The list stays there until it is dragged (it then bounces back) or its content size changes. No effect on a horizontal list other than a full-width pager (`pagingStyle: "paging"` without `itemWidth`): iOS keeps that list within its range. Since 0.7.27 |
 
 - The list scrolls along its own axis: a horizontal collection sideways, a vertical one up and
   down. The content insets count as part of the content, so `"start"` puts the item at the

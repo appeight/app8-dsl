@@ -93,6 +93,13 @@ Defined in `screen.content.variables`. Available within that screen.
 }
 ```
 
+The variables live as long as the screen. A screen that is closed (popped or dismissed)
+and opened again starts from its declared `initialValue`s and the navigation's `params`,
+as a new screen. A `wait` of the closed screen ends with it and never runs on the new
+one. A screen still on the stacks (a tab, a screen under a pushed one)
+keeps its values. Web renderers before 0.7.27 kept a closed screen's values for its next
+opening.
+
 ### Component Scope
 
 Defined within a component. Local to that component.
@@ -406,6 +413,34 @@ its numbers when the window changes size. `width` and `height` take any
 expression and follow it live.
 
 ---
+
+### Expressions that fail
+
+An expression can fail: it reads a name that is not defined (yet), such as an app
+variable a query has not filled, or it calls a function with the wrong values. The raw
+`{{…}}` text never reaches the screen:
+
+- An `initialValue` that fails gives the variable its type's empty value (`""`, `0`,
+  `false`, `[]`; an object is `null`), with a warning in the log.
+- An action value (`updateVariable` and the other variable actions) that is one whole
+  `{{…}}` and fails writes nothing: the variable keeps its value, and the log says why.
+- Inside a longer text, a part that reads a name that is not defined reads as empty
+  (`"Note: {{me.note}}"` gives `"Note: "`), as in a label's text.
+
+Write the expression so that it does not fail when it can: `{{me && me.note ? me.note : ''}}`
+reads `me` only once it exists. Since 0.7.27; before, iOS kept the raw text of an
+`initialValue` that failed, and the web renderer kept the raw text of an action value.
+
+```json
+{
+  "type": "screen",
+  "content": {
+    "variables": {
+      "note": { "type": "string", "initialValue": "{{profile && profile.note ? profile.note : ''}}" }
+    }
+  }
+}
+```
 
 ## Operators
 
