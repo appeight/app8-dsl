@@ -91,6 +91,7 @@ A variable with `query` runs an operation and holds its result.
 | `operation` | string | | Name of the operation |
 | `params` | object | | Inputs. Values accept expressions over the variable's scope |
 | `load` | string | `"auto"` | `"auto"`: load when the screen is created, and again when a param changes. `"manual"`: load only on [`reloadQuery`](#reloadquery) |
+| `debounce` | number | | Seconds a change of `params` waits before the load (at most 10). Since 0.7.27 |
 | `onSuccess` | Action / Action[] | | Since 0.7.27. Runs after an answer is in the variable. See [query callbacks](#query-callbacks) |
 | `onError` | Action / Action[] | | Since 0.7.27. Runs after a failed load, refresh or page, with the error in the variable |
 
@@ -109,6 +110,20 @@ The variable's value is an object:
 
 - **Changed params** start over: `data` becomes `null` and the first page loads. An
   answer to the old params that arrives later is dropped.
+- **`debounce`** (a search field's text as a param): a change waits that long, and each
+  change in the wait starts it again, so the last one counts and one call is made. The
+  variable does not change while it waits: `data` and `status` stay as they were, and
+  `isLoading` starts with the call. Back to the params already loaded before the wait ends,
+  nothing is loaded. The first load and [`reloadQuery`](#reloadquery) do not wait; a
+  `reloadQuery` cancels a waiting change. Engines up to 0.7.26 ignore `debounce` and load on
+  every change.
+
+```json
+"results": {
+  "type": "object",
+  "query": { "operation": "search", "params": { "q": "{{searchText}}" }, "debounce": 0.3 }
+}
+```
 - **A failed first page** sets `status` to `"failed"`. A failed refresh keeps `data` and
   sets `error`. A failed later page keeps `data`, `hasMore` and the cursor, so the next
   scroll tries again.

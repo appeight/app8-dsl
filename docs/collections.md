@@ -793,6 +793,7 @@ Each entry in `sectionDefinitions`:
 | `templateName` | string | Name of the registered template to use for items in this section |
 | `templateKey` | string | Item property path for heterogeneous templates within this section |
 | `groupBy` | string | Since 0.7.26. Splits this definition into one section for each value, e.g. `"item.month"`. See below |
+| `accepts` | [boolean](variables.md#boolean-coercion)/expression | Since 0.7.27. Whether this section takes an item dragged from another section (`item` in scope); see [Across sections](#across-sections) |
 
 ### Groups inside a Definition
 
@@ -1165,6 +1166,8 @@ each new place. It works in vertical and horizontal lists, grids and masonry, in
 | `reorder.enabled` | [boolean](variables.md#boolean-coercion)/expression | `true` | Whether items can be dragged now, e.g. `"{{editing}}"` |
 | `reorder.handle` | string | | The id of a component in the item template that starts a drag at once (a grip). A long press anywhere on the item works with or without it |
 | `reorder.onReorder` | action or [action] | | Runs when an item is dropped at a new place |
+| `reorder.acrossSections` | boolean | `false` | Items move between sections too (since 0.7.27); see [Across sections](#across-sections) |
+| `reorder.accepts` | [boolean](variables.md#boolean-coercion)/expression | | Whether a section takes the dragged `item`, for every section; a section definition's own `accepts` comes first |
 
 In scope of `onReorder`:
 
@@ -1174,6 +1177,12 @@ In scope of `onReorder`:
 | `reorder.from` | The item's old index (from 0) |
 | `reorder.to` | Its new index |
 | `reorder.id` | The item's `id` (or the key `changes.itemId` names) |
+| `reorder.item` | The dragged item (since 0.7.27) |
+| `reorder.fromSection` | The key of the section it came from (since 0.7.27) |
+| `reorder.toSection` | The key of the section it was dropped in (since 0.7.27) |
+| `reorder.fromItems` | The items left in the section it came from (since 0.7.27; the same as `reorder.items` within one section) |
+
+`from` and `to` count within their sections, and `items` is the section it was dropped in.
 
 When `data` reads one variable (`"{{tasks}}"`), that variable is written in the new order the moment the item is
 dropped; `onReorder` only saves it (a request, a persisted variable). With any other `data` (a computed list), the
@@ -1212,8 +1221,50 @@ list shows the new order until its data changes, and `onReorder` decides what ha
 }
 ```
 
-A collection with several sections (`sectionDefinitions`, `groupBy`), or with sections side by side in rows, does not
-reorder. The web renderer has no haptics.
+A collection with several sections (`sectionDefinitions`, `groupBy`) reorders only with `acrossSections`; one
+with sections side by side in rows does not reorder. The web renderer has no haptics.
+
+### Across sections
+
+With `reorder.acrossSections: true` an item can be dropped in another section (a board of columns as a list, tasks
+moved from "To do" to "Done"). A section refuses the item with `accepts`, an expression over the dragged `item`
+(and `section`: `key`, `$index`, `items`): on a section definition, or `reorder.accepts` for all sections. A refused
+section does not open a place for the item, and a drop there puts it back.
+
+- A section definition whose `data` reads one variable (`"{{todo}}"`) has that variable written the moment the item
+  is dropped, both the one it left and the one it joined. `onReorder` only saves them.
+- With `groupBy` (one variable, split by a property) the list shows the new place until its data changes;
+  `onReorder` sets the property that puts the item in its new group (`reorder.toSection` is the group's value).
+- An empty section has no place to drop on; give it a placeholder item or a header.
+
+```json
+"properties": {
+  "sectionDefinitions": [
+    { "key": "todo", "data": "{{todo}}", "templateName": "task" },
+    { "key": "done", "data": "{{done}}", "templateName": "task", "accepts": "{{item.locked != true}}" }
+  ],
+  "reorder": {
+    "acrossSections": true,
+    "onReorder": [
+      { "type": "runOperation", "operation": "moveTask",
+        "params": { "id": "{{reorder.id}}", "list": "{{reorder.toSection}}", "position": "{{reorder.to}}" } }
+    ]
+  }
+}
+```
+
+Engines up to 0.7.26 do not reorder a collection with several sections.
+
+## The keyboard
+
+A vertical collection that scrolls itself keeps the focused field above the keyboard, as a scroll view
+does ([scroll-view.md, "The keyboard"](components/scroll-view.md#the-keyboard)): a field in a cell or a
+section header comes into view with the gap to the next field, and the covered part is added to the
+bottom inset while the field has the focus. The collection's own `contentInsets` are padding around the
+content, not covered: the field may stand in front of them, right above the keyboard. A collection the
+app's layout lifts above the keyboard (`system.keyboard.height`) is not covered and is not moved again.
+A horizontal collection, or one that sizes to its content inside a scroll view, leaves it to the scroll
+view around it. Since 0.7.27; before, iOS did nothing for collections.
 
 ## Nested Collections
 

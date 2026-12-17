@@ -1002,6 +1002,38 @@ A `navigation` that follows `dismiss` in the same action list waits until the mo
 is gone and then runs from the presenting screen's navigation stack. See
 [Dismiss, then navigate](actions.md#dismiss-then-navigate).
 
+## Result from a modal
+
+Since 0.7.27 a modal can hand a value back to the screen that opened it. The
+`navigation` that presents it takes `onResult`; the `dismiss` that closes it takes
+`result`, and `count` to close more than one level at once.
+
+| On | Field | Type | Description |
+|----|-------|------|-------------|
+| `navigation` (a modal presentation) | `onResult` | action list | Runs on the opening screen once the modal has gone, with `result` in scope |
+| `dismiss` | `result` | any (expression) | The value handed back; evaluated before the modal closes |
+| `dismiss` | `count` | integer | How many modals close, from the top (default 1; more than are open closes all of them) |
+
+```json
+{ "type": "navigation", "nextScreen": "colourPicker", "presentation": "sheet",
+  "onResult": [ { "type": "updateVariable", "variableName": "colour", "value": "{{result.colour}}" } ] }
+```
+
+```json
+{ "type": "dismiss", "result": { "colour": "{{selected}}" } }
+```
+
+- `onResult` runs once, after the modal has gone, in the scope of the action that
+  opened it (its `item`, its screen's variables).
+- When `count` closes several modals, only the opener of the lowest one hears the
+  result; the ones above it close without one.
+- Closed by the person (a sheet swiped down, back on the modal's root) or by
+  `dismiss` without `result`: `onResult` runs with `result` null. Write the
+  actions so null means "nothing chosen".
+- A route, `completeFlow` or a closed screen does not run `onResult`.
+- A push carries no result; pass a value back down a stack with a shared variable.
+- Engines up to 0.7.26 ignore all three: the modal closes one level and nothing runs.
+
 ---
 
 ## Going Back

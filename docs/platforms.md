@@ -196,6 +196,7 @@ A new DSL feature lands only when both columns are filled (see
 | Span `fontWeight`, `fontStyle` (0.7.27) | ✓ (0.7.27) | planned | See [label.md](components/label.md#spans). Earlier engines draw the label's font |
 | Line height `leading: "above"` (0.7.27) | ✓ (0.7.27) | planned | See [styles.md](styles.md#leading). Earlier engines split the leading |
 | Collection `reorder` (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md#reorder). iOS: UICollectionView interactive movement. Web renderer: pointer drags, no haptics. Earlier engines ignore it (no drag) |
+| `reorder.acrossSections`, section `accepts` (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md#across-sections). An empty section takes no drop. Earlier engines do not reorder a collection with several sections |
 | `openURL` presentation `sheet` | ✓ | planned | Custom Tabs |
 | `haptic` styles | ✓ | planned | Nearest `HapticFeedbackConstants` |
 | Vertical paging collection (`pagingStyle: paging`, `itemHeight: "fill"`, `currentPageVariable` on `type: vertical`) | ✓ | ✓ | One page per swipe or flick, no automatic safe-area insets. iOS: `isPagingEnabled` when a page is the frame, else a one-page snap; Android: `VerticalPager` with `PagerSnapDistance.atMost(1)`. Web renderer: one page per wheel notch or trackpad swipe |
@@ -256,6 +257,9 @@ A new DSL feature lands only when both columns are filled (see
 | Collection `scrollToItem` (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md#scroll-to-an-item). Earlier engines leave the list where it is |
 | Popup `height: "content"`, `maxHeight` (0.7.27) | ✓ (0.7.27) | planned | See [transitions.md](transitions.md#height-from-the-content). Earlier engines open the card at the preset height |
 | Modal `dimming.material` (0.7.27) | ✓ (0.7.27) | planned | See [transitions.md](transitions.md#dimming-as-a-material). Earlier engines draw the colour |
+| Query `debounce` (0.7.27) | ✓ (0.7.27) | planned | See [operations.md](operations.md#queries). Earlier engines load on every change of the params |
+| Modal result: `dismiss` `result`/`count`, `onResult` (0.7.27) | ✓ (0.7.27) | planned | See [navigation.md](navigation.md#result-from-a-modal). Earlier engines close one level and run nothing |
+| Actions `readClipboard`, `importImage` (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#read-the-clipboard). Web: `navigator.clipboard.read` (the browser asks; `check` only where the page may already read), `fetch` without credentials (a site that forbids other pages to read its pictures ends in `network`). Earlier engines skip them |
 | Actions `copyToClipboard`, `share`, `wait` (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#copy-to-clipboard). Web: `navigator.clipboard`, `navigator.share` (else the link is copied). Earlier engines skip them |
 | App overlay `level: belowModals` (0.7.27) | ✓ (0.7.27) | planned | See [navigation.md](navigation.md#overlay-level). Earlier engines draw the overlay above modals |
 | View style `cutouts` (0.7.27) | ✓ (0.7.27) | planned | See [styles.md](styles.md#cutouts). Earlier engines draw the whole view |

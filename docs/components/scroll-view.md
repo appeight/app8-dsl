@@ -48,8 +48,23 @@ A vertical scroll view keeps the field that has the focus above the keyboard, al
   as little as it can to show the field and, if the field and the space fit, the space down to the next
   focusable field below it (the gap between them). A field already in view does not move it; a field
   above the visible part comes to its top.
-- It moves with the keyboard, on the keyboard's duration and curve. The innermost vertical scroll view
-  that holds the field does it; a collection that sizes to its content inside it is part of its content.
+- It moves with the keyboard, on the keyboard's duration and curve. The innermost vertical scroller
+  that holds the field does it: a scroll view, or a vertical collection that scrolls itself (its cells
+  and section headers, see [collections.md](../collections.md#the-keyboard)). A collection that sizes to
+  its content inside a scroll view is part of that scroll view's content.
+
+### A layout that moves with the keyboard
+
+An app may move its own layout with the keyboard: a constraint constant reading
+[`system.keyboard.height`](../variables.md#system-values), such as a bar pinned above the keyboard with the
+scroll view ending on it. The content then moves once, not twice:
+
+- The covered part is measured after the layout has moved: a scroll view the layout lifts clear of the
+  keyboard is not covered and gets no extra room.
+- The field is shown above the scroll view's lifted bottom, with the gap to the next field; the scroll
+  view does not add the keyboard's height on top of the app's move.
+- So do not also add the keyboard's height to a scroll view's own insets or content (a spacer of
+  `system.keyboard.height` at the end of the content): that moves the content a second time.
 
 The web renderer does the same with the browser's keyboard (its visual viewport) and with the dev
 simulator's stand-in keyboard (`&keyboard=1`). Before 0.7.27, iOS scrolled only when the keyboard was
