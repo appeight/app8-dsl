@@ -1279,6 +1279,7 @@ How a view positions or scales its content within its bounds. Available on `view
 | `fontId` | string | Custom font identifier |
 | `symbolFontSize` | number | Symbol font size |
 | `symbolWeight` | FontWeight | Weight of a symbol's strokes, with the names of [`fontWeight`](#fontweight-values). Since 0.7.26 on iOS and the web renderer |
+| `symbolScale` | string | `"small"`, `"medium"` (default) or `"large"`: the symbol's scale at its `symbolFontSize`, as `UIImage.SymbolConfiguration(scale:)` (a small `xmark` in a close button). The scale changes the drawn glyph and the icon's size; the point size stays the same. Since 0.7.27 |
 | `contentMode` | ContentMode | Content alignment |
 | `transform` | Transform | Icon transform |
 | `material` | Material | Background material |

@@ -27,7 +27,7 @@ Displays an icon — an SF Symbol, a bundled asset, or a remote image — with a
 | `remote` | Remote image | `url` |
 | `none` | Renders nothing | — |
 
-> SF Symbol **weight and scale** are set through the icon's [IconStyle](../styles.md#iconstyle) (`symbolFontSize`, `symbolWeight`, `renderingMode`, …), not as `properties`.
+> SF Symbol **weight and scale** are set through the icon's [IconStyle](../styles.md#iconstyle) (`symbolFontSize`, `symbolWeight`, `symbolScale`, `renderingMode`, …), not as `properties`.
 
 ## Style: IconStyle
 
