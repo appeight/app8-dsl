@@ -281,6 +281,8 @@ A new DSL feature lands only when both columns are filled (see
 | Videos: `captureVideo`, `video://` references in `video`, `share`, requests (`video` export), `deletePhoto` (0.7.27) | ✓ (0.7.27) | planned | See [photos.md](photos.md#videos). iOS: `PHPickerViewController` / `UIImagePickerController`, `AVAssetExportSession`; web: the file picker, no re-encoding (over the limits not sent) |
 | Query `onSuccess` / `onError` (0.7.27) | ✓ (0.7.27) | planned | With `result`, `response`, `isFirst`, `reason`; a reload from them is refused. See [operations.md](operations.md#query-callbacks) |
 | Query `pages` (0.7.27) | ✓ (0.7.27) | planned | Paged queries keep each page beside `data`; array actions change both. See [operations.md](operations.md#pages) |
+| Day readers of the clock, computed values passed on only when changed (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#computed-variables). `today()`, `daysUntil`, `ageInYears` readers are evaluated again when the day, time zone or locale changes; `now()`/`timeAgo` readers on every tick. A computed list or object equal to the previous one is not passed on. Web: computed values kept until what they read changes |
+| A number as `value` of a view's transform and `alpha` (0.7.27) | ✓ (0.7.27) | planned | See [animations.md](animations.md#repeating-animations). iOS up to 0.7.26 dropped a number there, so a constant `repeat` loop stood still |
 | `app.platforms` floors | planned | planned | DSL 1.1 |
 
 Exact Android chrome numbers (heights, paddings, icon sizes, motion) and their

@@ -248,6 +248,10 @@ property keeps that value. With `autoreverse` it goes back and forth instead.
 - **Stopping.** A change to a value without `repeat` (or to a bare value) stops
   the loop and animates (or jumps) to the new value. A rest-value loop (`0 → 0`)
   does nothing.
+- **A number or an expression.** `"value": -820` and `"value": "-820"` are the
+  same, wrapped or bare, for every property here. (iOS up to 0.7.26 dropped a
+  number for `transformTranslateX`, `transformTranslateY`, `transformScale` and
+  `alpha`, so a constant loop written with a number stood still.)
 - Repeat applies to the per-property `animation` of `transformRotation`,
   `transformTranslateX`, `transformTranslateY`, `transformScale` and `alpha`.
   State transitions ignore `repeat`.
