@@ -251,6 +251,7 @@ A new DSL feature lands only when both columns are filled (see
 | Text and symbol shadow (0.7.27) | ✓ (0.7.27) | planned | `style.text.shadow` on labels, `properties.shadow` on icons. See [styles.md](styles.md#text-shadow) |
 | Context menu dividers and the component on a platter (0.7.27) | ✓ (0.7.27) | planned | `{ "type": "divider" }` items; `preview.insets`, `corner`, `material` without a component. See [context-menu.md](context-menu.md#the-component-on-a-platter) |
 | Inline symbol `align: "baseline"` (0.7.27) | ✓ (0.7.27) | planned | The system's own placement of a symbol in text. See [label.md](components/label.md#inline-symbols) |
+| `requestReview` action (0.7.27) | ✓ (0.7.27) | planned | The system's review prompt; it may show nothing. Web renderer: logged only. See [actions.md](actions.md#request-review) |
 | `selectTab` `reselect` (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#select-tab). Earlier engines do nothing on the selected tab |
 | Tab `isHidden` (0.7.27) | ✓ (0.7.27) | planned | See [tab-bar-screen.md](components/tab-bar-screen.md#hidden-tabs). Earlier engines show every tab |
 | `tabTransition` (0.7.27) | ✓ (0.7.27) | planned | See [tab-bar-screen.md](components/tab-bar-screen.md#tab-transition). Earlier engines change tabs at once on iOS; Android keeps its fade through |
@@ -267,6 +268,7 @@ A new DSL feature lands only when both columns are filled (see
 | Actions `copyToClipboard`, `share`, `wait` (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#copy-to-clipboard). Web: `navigator.clipboard`, `navigator.share` (else the link is copied). Earlier engines skip them |
 | App overlay `level: belowModals` (0.7.27) | ✓ (0.7.27) | planned | See [navigation.md](navigation.md#overlay-level). Earlier engines draw the overlay above modals |
 | View style `cutouts` (0.7.27) | ✓ (0.7.27) | planned | See [styles.md](styles.md#cutouts). Earlier engines draw the whole view |
+| `camera` component, `takePhoto`, `startRecording`, `stopRecording` (0.7.27) | ✓ (0.7.27) | planned | See [camera.md](components/camera.md). iOS: `AVCaptureSession`, preview layer, photo and movie outputs; sound only with the host's `microphone` permission. Web renderer: `getUserMedia`, `MediaRecorder` (WebM or MP4 as the browser records), `zoom` through the track constraint or a scaled picture. Earlier engines skip the component and the actions |
 | Shimmer `target: content` (0.7.27) | ✓ (0.7.27) | planned | See [shimmer.md](components/shimmer.md#target). Earlier engines light the whole box |
 | Text style and span `kerning: none` (0.7.27) | ✓ (0.7.27) | planned | See [styles.md](styles.md#kerning). Earlier engines kern the text |
 | `groupRows(list, key)` (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#grouprows) |
