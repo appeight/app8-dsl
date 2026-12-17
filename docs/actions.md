@@ -577,6 +577,26 @@ Trigger haptic feedback.
 |----------|------|-------------|
 | `hapticStyle` | string | `light`, `medium`, `heavy`, `success`, `warning`, `error`, `selection` |
 
+### Request Review
+
+Ask the system for its app review prompt.
+
+```json
+{ "type": "requestReview" }
+```
+
+No properties. The system decides whether the prompt shows: it limits how
+often an app may ask, and in apps from TestFlight or in development it may show
+nothing at all. So never tell the person that a prompt is coming, and do not
+wait for an answer; the action has no result. Ask after a moment that went
+well (an order received, a goal reached), not on launch.
+
+- iOS: `AppStore.requestReview(in:)` for the active window scene.
+- Android: Google Play's in-app review (planned).
+- Web renderer: nothing is shown; the request is logged.
+
+Since 0.7.27.
+
 ### Copy to Clipboard
 
 Puts text on the system clipboard. The actions after it in the list run as usual

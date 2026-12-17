@@ -247,6 +247,7 @@ A new DSL feature lands only when both columns are filled (see
 | Text and symbol shadow (0.7.27) | ✓ (0.7.27) | planned | `style.text.shadow` on labels, `properties.shadow` on icons. See [styles.md](styles.md#text-shadow) |
 | Context menu dividers and the component on a platter (0.7.27) | ✓ (0.7.27) | planned | `{ "type": "divider" }` items; `preview.insets`, `corner`, `material` without a component. See [context-menu.md](context-menu.md#the-component-on-a-platter) |
 | Inline symbol `align: "baseline"` (0.7.27) | ✓ (0.7.27) | planned | The system's own placement of a symbol in text. See [label.md](components/label.md#inline-symbols) |
+| `requestReview` action (0.7.27) | ✓ (0.7.27) | planned | The system's review prompt; it may show nothing. Web renderer: logged only. See [actions.md](actions.md#request-review) |
 | `selectTab` `reselect` (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#select-tab). Earlier engines do nothing on the selected tab |
 | Tab `isHidden` (0.7.27) | ✓ (0.7.27) | planned | See [tab-bar-screen.md](components/tab-bar-screen.md#hidden-tabs). Earlier engines show every tab |
 | `tabTransition` (0.7.27) | ✓ (0.7.27) | planned | See [tab-bar-screen.md](components/tab-bar-screen.md#tab-transition). Earlier engines change tabs at once on iOS; Android keeps its fade through |
