@@ -47,6 +47,17 @@ selected option. The choice is written back on selection.
 The button hugs its content: label width plus `indicatorSpacing` plus the
 symbol. Leading-aligned in its frame.
 
+### While the menu is open
+
+iOS 26 grows the menu out of the button and draws nothing of the button while
+the menu shows; it comes back as the menu closes into it. A view the picker is
+laid over whole (the same frame within half a point: an app's select field,
+its fill, value label and chevron drawn by the view, a picker with a clear
+title on top) is that button's look and hides with it, as does a button-sized
+glass capsule (both sides up to 64 pt) the picker sits in. A picker over only
+part of a view leaves the view as it is. Android keeps the anchor shown. Since
+0.7.27 (web; iOS planned)
+
 ### Option Icons
 
 In the open menu an option's `icon` stands before its label. Since 0.7.26 the
