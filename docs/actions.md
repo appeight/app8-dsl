@@ -633,9 +633,18 @@ Runs `then` after a delay. The rest of the list does not wait.
 | `seconds` | number / expression | The delay. Negative or missing is 0 (the next turn of the run loop) |
 | `then` | Action \| Action[] | Runs when the delay is over, in the scope the `wait` ran in |
 | `id` | string | Optional. A `wait` with the same `id` on the same screen that is still waiting is stopped and starts again: tapping "Copy" twice hides the label 2 seconds after the second tap |
+| `scope` | string | `"screen"` (default): the `wait` ends with its screen. `"app"`: `then` runs when the screen that started it has closed, with the values the action had when it started; an `id` then names the wait across the app. Since 0.7.27 |
 
 A `wait` ends with its screen: when the screen closes before the delay is over, `then`
 does not run.
+With `"scope": "app"` it does not: `then` runs all the same, with the limits of an
+[app-scope request](#request): only app work there (app variables, `runOperation`,
+`request`, `emit`, `haptic`), and it ends without running when the app's session ends
+(an account change). A screen reminder that outlives the screen:
+
+```json
+{ "type": "wait", "seconds": 30, "scope": "app", "id": "sync", "then": { "type": "runOperation", "operation": "syncNotes" } }
+```
 
 ### Open URL
 
@@ -882,10 +891,13 @@ Make an HTTP request from the DSL.
 | `method` | string | `"GET"` | `GET`, `POST`, `PUT`, `PATCH` or `DELETE` |
 | `url` | string/expression | | Absolute `https://` or `http://` URL. Interpolates like `openURL` |
 | `headers` | object | | Header names and values. Values accept expressions |
-| `body` | any | | JSON body: an object, an array or an expression. Objects and arrays resolve expressions at any depth. Sent as `application/json` |
+| `body` | any | | JSON body: an object, an array or an expression. Objects and arrays resolve expressions at any depth. Sent as `application/json`. A file or a form: see [sending files](operations.md#sending-files) |
 | `resultVariable` | string | | Variable that receives the `response` object |
 | `onSuccess` | Action / Action[] | | Runs after a 2xx response |
 | `onError` | Action / Action[] | | Runs after any other status, a network failure, a timeout or a host rejection |
+| `progressVariable` | string | | Variable that follows the call from `0` to `1`: the share of the body sent so far, `1` when the answer has arrived. Since 0.7.27 |
+| `scope` | string | `"screen"` | `"screen"`: the callbacks end with the screen that started the call (the lifetime rule below). `"app"`: the call and its callbacks go on when that screen is gone. Since 0.7.27 |
+| `id` | string | | A name for the call, for [`cancelRequest`](#cancelrequest). A call with the same `id` that is still running is cancelled when this one starts. Since 0.7.27 |
 
 **The `response` object.** While `onSuccess` or `onError` run, `response` is in scope:
 
@@ -915,13 +927,63 @@ Rules:
   been removed, the callbacks are dropped, and so is a `resultVariable` write to a
   screen or component variable. A `resultVariable` that is an **app** variable is
   always written, even when the screen is gone. Other work that must outlive the
-  screen belongs in the host: [`emit`](events.md) an event instead.
+  screen belongs in the host: [`emit`](events.md) an event instead, or use
+  `"scope": "app"`.
+- **App scope** (since 0.7.27). With `"scope": "app"` the call goes on when the screen
+  that started it is gone, and `resultVariable`, `progressVariable`, `onSuccess` and
+  `onError` still run, with the values the action had when it started. Only app work
+  belongs there: app variables, [`runOperation`](operations.md#runoperation),
+  `request`, `emit`, `haptic`. A screen variable written there is not on screen any
+  more; the [linter](#request-lint) reports one. Several calls run at once, each on its
+  own. An app-scope call ends, without running its callbacks or writing anything,
+  when the app's session ends: the host's `App8.clearPersistedData()` at an account
+  change ([persisted variables](variables.md#persisted-variables)). Calls do not go
+  on after the app is closed: there is no background upload.
+- **Progress** (since 0.7.27). `progressVariable` is set to `0` when the call starts,
+  grows while the body is sent (a file upload shows its progress), and is `1` when the
+  answer arrives, before `onSuccess` or `onError`. A call without a body goes from `0`
+  to `1`. A cancelled call leaves it where it was.
 - **Host hook.** Before it is sent, every request goes through the host's
   `prepareRequest` hook, which can add authorization, rewrite the URL or reject the
   request (an error with status `0`). See
   [host-integration.md](host-integration.md#http-requests-from-the-dsl).
 - Never put secrets (API keys, tokens) in the bundle; the host adds them in
   `prepareRequest`.
+
+An upload that goes on when its screen closes, with its progress in an app variable:
+
+```json
+{
+  "type": "request",
+  "method": "PUT",
+  "url": "https://api.example.com/v1/notes/{{note.id}}/picture",
+  "body": { "file": "{{photo.ref}}", "contentType": "image/jpeg", "image": { "shorterSide": 1500, "quality": 0.9 } },
+  "scope": "app",
+  "id": "upload-{{note.id}}",
+  "progressVariable": "uploadProgress",
+  "onSuccess": { "type": "patchArrayItem", "variableName": "notes", "matchBy": "id", "value": "{{note.id}}", "set": { "picture": "{{response.body.url}}" } },
+  "onError": { "type": "updateVariable", "variableName": "uploadFailed", "value": true }
+}
+```
+
+<a id="request-lint"></a>
+The linter reports an app-scope `request` or `wait` whose callbacks write a screen
+variable, navigate or change the screen (`navigation`, `dismiss`, `setState`, `focus`).
+
+### cancelRequest
+
+Stops a running `request` by its `id`. Its `onSuccess` and `onError` do not run, its
+`resultVariable` is not written and its `progressVariable` stays where it was.
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines skip it.
+
+```json
+{ "type": "cancelRequest", "id": "upload-{{note.id}}" }
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `id` | string/expression | The `id` of the request. No running request with it: nothing happens |
 
 ### reloadDatasource
 

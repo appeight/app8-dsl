@@ -230,3 +230,80 @@ happens only for lists fed by a `query` that scroll vertically.
   used; give a section its own data for an empty message, for example
   `"data": "{{members.status == 'loaded' && members.data.length == 0 ? [{}] : []}}"`.
   This keeps a header or a tab row in the same scrolling list.
+
+## Sending files
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines send the
+> body as JSON (the reference as text).
+
+An operation's `body`, or a [`request`](actions.md#request)'s, can be a file instead of
+JSON: a photo the user just took, sent as the bytes of the call or as one part of a form.
+
+```json
+{
+  "app": {
+    "operations": {
+      "uploadPicture": {
+        "method": "PUT",
+        "url": "{{apiBase}}/notes/{{params.id}}/picture",
+        "body": { "file": "{{params.photo}}", "contentType": "image/jpeg", "image": { "shorterSide": 1500, "quality": 0.9 } }
+      },
+      "addNote": {
+        "method": "POST",
+        "url": "{{apiBase}}/notes",
+        "body": {
+          "multipart": {
+            "caption": "{{params.text}}",
+            "picture": { "file": "{{params.photo}}", "contentType": "image/jpeg", "name": "picture.jpg" }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+**The bytes as the body.** An object with exactly `file` and `contentType` (and, for a
+picture, `image`) is a file body: the call sends the file's bytes with that
+`Content-Type`.
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `file` | string/expression | A file reference made by the engine: the `photo://` reference of [`capturePhoto`](photos.md) |
+| `contentType` | string/expression | The `Content-Type` of the call, `image/jpeg` for a photo |
+| `image` | object | Optional. Scales and encodes a picture before it is sent, see below |
+
+**A form.** An object with the one key `multipart` sends `multipart/form-data`. Each key
+of `multipart` is one part; parts are sent sorted by key. A value that is an object with `file`
+is a file part; every other value is a text part (a number or boolean as its text, an
+object or array as JSON, `null` left out).
+
+| File part property | Type | Description |
+|----------|------|-------------|
+| `file` | string/expression | A file reference made by the engine |
+| `contentType` | string/expression | The part's `Content-Type`. Default `application/octet-stream` |
+| `name` | string/expression | The part's file name. Default the key |
+| `image` | object | Optional. Scales and encodes a picture before it is sent |
+
+**`image`** scales a picture down and encodes it as JPEG before it is sent. A picture
+already smaller is not enlarged.
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `shorterSide` | number/expression | | The shorter side in pixels after scaling. Missing: the size stays |
+| `quality` | number/expression | `0.8` | JPEG quality, `0.1`…`1` |
+
+Rules:
+
+- **Only references the engine made.** A file value is a reference the engine itself
+  created on this device for this app (a `photo://` reference of an existing photo).
+  Anything else, a path, a `file://` or `https://` link, a reference of a deleted photo
+  or of another app, is never read: the call is not sent and fails with status `0`
+  (`onError` runs, diagnostic `request.file.notAReference`). So a value from a response, a
+  link or a text field cannot make the app send a file of the device.
+- Credentials and headers come as for every call, through the host's
+  [`prepareRequest`](host-integration.md#http-requests-from-the-dsl). A `Content-Type`
+  in `headers` wins over `contentType`.
+- `GET` sends no body, as always.
+- A file body is read when the call starts. Deleting the photo afterwards does not stop
+  a call already running.

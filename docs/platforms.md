@@ -244,6 +244,8 @@ A new DSL feature lands only when both columns are filled (see
 | Live constraint constants (0.7.27) | ✓ (0.7.27) | planned | See [layout.md](layout.md#live-constants). Earlier engines drop a constraint whose constant reads more than `screen` |
 | Collection `layout.type: "masonry"` (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md#masonry). Older engines draw a vertical list |
 | Horizontal `itemHeight: "tallest"`, `itemAlignment` (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md#tallest-item) |
+| File and form bodies (`file`, `multipart`, `image`) in `request` and operations (0.7.27) | ✓ (0.7.27) | planned | See [operations.md](operations.md#sending-files). Only `photo://` references the engine made are read. Earlier engines send the body as JSON |
+| `request` `scope: "app"`, `progressVariable`, `id`, `cancelRequest`; `wait` `scope: "app"` (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#request) and [wait](actions.md#wait). iOS: progress from `URLSessionTaskDelegate`; web: `XMLHttpRequest` upload progress. Calls and waits end at `clearPersistedData()`. Earlier engines end them with the screen and skip `cancelRequest` |
 | `app.platforms` floors | planned | planned | DSL 1.1 |
 
 Exact Android chrome numbers (heights, paddings, icon sizes, motion) and their

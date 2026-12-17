@@ -753,7 +753,8 @@ a cart, a wishlist, a chosen variant per product.
   `App8.clearPersistedData()` (iOS) / `App8.clearPersistedData(context)`
   (Android) when its signed-in user changes, so the next user's apps start from
   `initialValue`. Close running app instances first. The same call deletes the
-  apps' stored [photos](photos.md#reset).
+  apps' stored [photos](photos.md#reset). It also ends the app's session (since 0.7.27): app-scope
+  [requests](actions.md#request) and waits stop and write nothing more.
 
 ## Computed Variables
 
