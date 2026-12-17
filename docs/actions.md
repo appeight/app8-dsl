@@ -662,10 +662,57 @@ Open a URL. `url` supports expressions.
 |----------|------|---------|-------------|
 | `url` | string/expression | | URL to open |
 | `urlPresentation` | string | `external` | `external` (system handler), `sheet`, or `fullScreen` (in-app Safari) |
+| `returnURL` | string/expression | | Since 0.7.27: makes this a [web flow](#web-flow-with-a-return), the address the site sends the user back to |
+| `onReturn` | action(s) | | Web flow: runs when the site sends the user back, with `returned` in scope |
+| `onCancel` | action(s) | | Web flow: runs when the user closes it |
 
 An `http` or `https` URL whose host is in the app's `linkHosts` and whose path
 matches one of its [`routes`](routes.md) opens that route inside the app
 instead (since 0.7.27). Every other URL opens as described above.
+
+#### Web flow with a return
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines open the
+> page and never run `onReturn` or `onCancel`.
+
+A web flow is a site page the user finishes something on (pays, signs in, confirms) and
+that then sends them back to the app. With `returnURL` the page opens in the app (a sheet;
+`fullScreen` if asked), and the address it sends the user back to closes it and runs
+`onReturn`:
+
+```json
+{
+  "type": "openURL",
+  "url": "{{payment.pageURL}}",
+  "urlPresentation": "sheet",
+  "returnURL": "https://example.com/paid",
+  "onReturn": [
+    { "type": "updateVariable", "variableName": "receipt", "value": "{{returned.query.receipt}}" },
+    { "type": "navigation", "nextScreen": "thanks" }
+  ],
+  "onCancel": { "type": "showAlert", "alertTitle": "Payment not finished" }
+}
+```
+
+- **The return.** A link counts when it is `returnURL` itself, or starts with it followed
+  by `/`, `?` or `#` (with a `returnURL` that ends in one of these, any link that starts
+  with it). Only while this flow is open: the flow closes, the link opens nothing else, and
+  `onReturn` runs with `returned`:
+  `{ "url": "<the whole link>", "query": { "<name>": "<value>" } }`. Values are text, as
+  they came (decoded), never evaluated; a name given twice keeps the last value.
+- **Cancel.** `onCancel` runs when the user closes the flow, and at once when `url` is not
+  an `http(s)` address or `returnURL` is empty. Only one flow is open at a time: a second
+  one runs its own `onCancel` at once and the first stays.
+- **A URL still on its way.** When `url` is empty the flow opens with a spinner and loads
+  the page as soon as the expression has a value (an app or screen variable another call is
+  filling).
+- **Callbacks** run only while the screen that opened the flow is there (a closed screen's
+  flow still takes its link). When the app's session ends
+  ([account change](variables.md#persisted-variables)) the flow closes and nothing runs.
+- **Where links come from.** iOS: a `returnURL` with its own scheme (`myapp://paid`) uses
+  the system's web sign-in sheet, which sees the return itself; an `https` one uses the
+  in-app browser, and the host hands the link over with `open(link:)` as for any link
+  ([routes.md](routes.md)). Web renderer: the host hands it to `AppRuntime.open(link)`.
 
 ### Open Route
 
