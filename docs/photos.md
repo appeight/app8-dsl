@@ -145,7 +145,7 @@ Rules:
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `ref` | string/expression | The photo reference. A `null`, a value that is not a `photo://` reference, or a photo that no longer exists makes the action a no-op |
+| `ref` | string/expression | The photo reference, or a video reference (since 0.7.27: removes the video and its poster). A `null`, a value that is not a `photo://` or `video://` reference, or a file that no longer exists makes the action a no-op |
 
 The file is removed at once; images that show it become empty. Variables that hold
 the reference keep it: remove it from them in the same action list (the reference of
@@ -216,6 +216,75 @@ it is passed to the system camera app as a hint, which most camera apps follow.
 | File storage, id generation, resolving a reference to pixels | SDK | Paths and storage APIs are per platform and must stay hidden so bundles stay portable |
 | Cleanup at launch, deletion through `clearPersistedData` | SDK | Lifecycle of device files; follows from the persisted-variable rules the DSL already has |
 | Usage strings (`NSCameraUsageDescription`) | Host | Apple reads them from the host app's `Info.plist`; the engine cannot supply them |
+
+## Videos
+
+Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier engines skip
+`captureVideo`.
+
+A video the user picked or recorded is a file value like a photo: the engine stores it
+and hands back a **video reference**, `video://<id>`, with the same rules as photo
+references. Its poster, the first frame, is a stored photo with the same id,
+`photo://<id>`, so whatever keeps the video keeps its poster too.
+
+### `captureVideo`
+
+```json
+{
+  "type": "captureVideo",
+  "source": "library",
+  "maxDuration": 60,
+  "resultVariable": "clip",
+  "onSuccess": { "type": "updateVariable", "variableName": "clipPoster", "value": "{{video.poster}}" },
+  "onCancel": [],
+  "onError": { "type": "updateVariable", "variableName": "clipError", "value": "{{error.code}}" }
+}
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `source` | string | `"cameraOrLibrary"` | `camera` (record), `library` (pick) or `cameraOrLibrary` (a chooser), as for `capturePhoto` |
+| `camera` | string | `"back"` | `back` or `front` |
+| `maxDuration` | number/expression | | Seconds: the camera stops recording there. A picked video can be longer; check `video.duration` |
+| `labels` | object | | Chooser texts: `camera` (default "Record Video"), `library`, `cancel` |
+| `resultVariable` | string | | Variable that receives the video reference string |
+| `onSuccess` | Action / Action[] | | Runs after the video is stored, with `video` in scope |
+| `onCancel` | Action / Action[] | | Runs when the user closes the camera, the library or the chooser without a video |
+| `onError` | Action / Action[] | | Runs with `error` in scope, codes as for `capturePhoto` |
+
+**The `video` object** (in `onSuccess`):
+
+| Field | Type | Description |
+|-------|------|-------------|
+| `video.ref` | string | The video reference, `video://<id>`. Store this |
+| `video.poster` | string/null | The first frame as a photo reference, `photo://<id>`; `null` when it could not be made |
+| `video.duration` | number | Seconds |
+| `video.width` | number | Width in pixels, upright |
+| `video.height` | number | Height in pixels, upright |
+| `video.size` | number | File size in bytes |
+| `video.createdAt` | string | When it was stored, ISO 8601 in UTC |
+| `video.source` | string | `camera` or `library` |
+
+Rules:
+
+- **As photos.** Asynchronous, the `request` lifetime rule for callbacks, one capture
+  at a time (with `capturePhoto` too), stored under the app's id, removed by the launch
+  [cleanup](#cleanup) when no persisted variable mentions it, and by the host's
+  [account change](host-integration.md#account-change). Nothing is uploaded unless a
+  call sends it.
+- **Where a reference goes.** A [`video`](components/video.md) component plays it
+  (`"url": "{{clip}}"`), an `image` shows its poster, [`share`](actions.md#share) shares
+  it (`{ "video": "{{clip}}" }`), a [request](operations.md#sending-files) sends it,
+  with `video` to export an MP4 first. [`deletePhoto`](#deletephoto) with a video
+  reference removes the video and its poster.
+- **What is stored.** The file as the camera or the library gave it, without changes.
+- **Recording.** The camera is the system's: iOS records with `UIImagePickerController`
+  (the host needs `NSCameraUsageDescription` and `NSMicrophoneUsageDescription`;
+  without them the camera is `unavailable`). The web renderer opens the system file
+  picker with `capture`, which mobile browsers open as their camera. A recording screen
+  inside the app comes later.
+- **Web renderer storage.** IndexedDB database `app8:<appId>:videos`, object store
+  `videos`, key `<id>`.
 
 ## Versioning
 

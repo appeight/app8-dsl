@@ -275,9 +275,10 @@ picture, `image`) is a file body: the call sends the file's bytes with that
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `file` | string/expression | A file reference made by the engine: the `photo://` reference of [`capturePhoto`](photos.md) |
-| `contentType` | string/expression | The `Content-Type` of the call, `image/jpeg` for a photo |
+| `file` | string/expression | A file reference made by the engine: the `photo://` reference of [`capturePhoto`](photos.md) or the `video://` reference of [`captureVideo`](photos.md#capturevideo) |
+| `contentType` | string/expression | The `Content-Type` of the call, `image/jpeg` for a photo, `video/mp4` for an exported video |
 | `image` | object | Optional. Scales and encodes a picture before it is sent, see below |
+| `video` | object | Optional. Exports a video as MP4 before it is sent, see below. Since 0.7.27 |
 
 **A form.** An object with the one key `multipart` sends `multipart/form-data`. Each key
 of `multipart` is one part; parts are sent sorted by key. A value that is an object with `file`
@@ -290,6 +291,7 @@ object or array as JSON, `null` left out).
 | `contentType` | string/expression | The part's `Content-Type`. Default `application/octet-stream` |
 | `name` | string/expression | The part's file name. Default the key |
 | `image` | object | Optional. Scales and encodes a picture before it is sent |
+| `video` | object | Optional. Exports a video as MP4 before it is sent |
 
 **`image`** scales a picture down and encodes it as JPEG before it is sent. A picture
 already smaller is not enlarged.
@@ -299,10 +301,26 @@ already smaller is not enlarged.
 | `shorterSide` | number/expression | | The shorter side in pixels after scaling. Missing: the size stays |
 | `quality` | number/expression | `0.8` | JPEG quality, `0.1`…`1` |
 
+**`video`** exports a video as MP4 (H.264 and AAC) before it is sent:
+
+```json
+{ "file": "{{params.clip}}", "contentType": "video/mp4", "video": { "maxHeight": 1280, "maxDuration": 60 } }
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `maxHeight` | number/expression | The longer side in pixels at most, rounded down to a standard size (640, 960, 1280, 1920, 3840; never below 640). Missing: the size stays |
+| `maxDuration` | number/expression | Seconds. A longer video is not sent: the call fails with status `0` (diagnostic `request.file.video`). Check `video.duration` before the call to tell the user |
+
+Without `video` the stored file goes as it is (often a QuickTime `.mov` from iOS). The
+web renderer cannot re-encode a video: it sends the stored file when it is within
+`maxHeight` and `maxDuration`, and refuses one over them.
+
 Rules:
 
 - **Only references the engine made.** A file value is a reference the engine itself
-  created on this device for this app (a `photo://` reference of an existing photo).
+  created on this device for this app (a `photo://` reference of an existing photo, a
+  `video://` reference of an existing video).
   Anything else, a path, a `file://` or `https://` link, a reference of a deleted photo
   or of another app, is never read: the call is not sent and fails with status `0`
   (`onError` runs, diagnostic `request.file.notAReference`). So a value from a response, a

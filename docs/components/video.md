@@ -25,7 +25,7 @@ behaviors, timing controls (`startDelay` / `startTime` / `rate`), per-clip audio
 | `properties.type` | string | Source type: `localAsset`, `remoteAsset`, or `none`. Optional: inferred from `name` / `id` / `url` (see Sources) |
 | `properties.name` | string | For `localAsset`: bundle resource name (`"intro"` / `"intro.mp4"`). For `remoteAsset`: the asset's name/filename as listed by the host (e.g. `assets.json`). |
 | `properties.id` | string | `remoteAsset` only — the backend asset id. The data source resolves by `id` first, then `name`. |
-| `properties.url` | string | `remoteAsset` only — an explicit URL to stream when the asset isn't in the data source. A value that is not an absolute URL is an asset name (as for `image`) and resolves through the data source by name. |
+| `properties.url` | string | `remoteAsset` only — an explicit URL to stream when the asset isn't in the data source. A value that is not an absolute URL is an asset name (as for `image`) and resolves through the data source by name. A `video://` reference of [`captureVideo`](../photos.md#capturevideo) plays the stored video (since 0.7.27); one that does not exist draws nothing. |
 | `properties.autoplay` | boolean | Start playing when on-screen. Default `true` |
 | `properties.loop` | boolean | Seamlessly loop playback. Default `true` |
 | `properties.muted` | boolean | Mute audio. Default `true` |

@@ -614,7 +614,7 @@ Opens the system share sheet with a link, text and pictures.
 
 | Property | Type | Description |
 |----------|------|-------------|
-| `items` | Item[] | What to share, in order. Each item is one of `{ "url" }` (a link), `{ "text" }`, `{ "image" }` (an `https` URL or an asset name). Expressions work in every value; an item whose value is empty is left out |
+| `items` | Item[] | What to share, in order. Each item is one of `{ "url" }` (a link), `{ "text" }`, `{ "image" }` (an `https` URL or an asset name), `{ "video" }` (a `video://` reference of [`captureVideo`](photos.md#capturevideo); any other value is left out). Expressions work in every value; an item whose value is empty is left out |
 | `onSuccess` | Action \| Action[] | Runs when the person shared (picked a target and it finished) |
 | `onCancel` | Action \| Action[] | Runs when the sheet closed without sharing |
 
