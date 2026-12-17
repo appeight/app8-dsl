@@ -155,7 +155,7 @@ z-ordering on **any** component. All fields accept a literal (`"true"`, `"2"`) o
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `enabled` | [boolean](variables.md#boolean-coercion)/expression | Explicit `isUserInteractionEnabled`. By default a component only handles touches when it declares `actions` / `triggers` / `gestures`; set this to force-enable a passive container or force-disable an otherwise-interactive subtree. |
+| `enabled` | [boolean](variables.md#boolean-coercion)/expression | Explicit `isUserInteractionEnabled`. By default a component only handles touches when it declares `actions` / `triggers` / `gestures`; set this to force-enable a passive container or force-disable an otherwise-interactive subtree. `false` on a collection stops taps in its cells and its scrolling; a touch on it reaches what lies under it (a collection inside a cell: the outer cell, which still selects). iOS read `interaction` on collections from 0.7.27 on. |
 | `clipsToBounds` | [boolean](variables.md#boolean-coercion)/expression | Clip children to the component's bounds. On a collection or scroll view, `false` also reaches its scroll views (a horizontal section's included), so shadows of cards in a rail show past its edges; scrolling and touches stay inside it (0.7.27). |
 | `zIndex` | number/expression | Raise/lower the component among its siblings (maps to `layer.zPosition`) without reordering the hierarchy. |
 
