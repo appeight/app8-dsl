@@ -580,6 +580,33 @@ Since 0.7.27; earlier engines show one button with the `title` as written.
 }
 ```
 
+**Action sheet.** `"style": "actionSheet"` shows the buttons as an action sheet that
+points at a component: `anchor` `{ "component": "<id>" }` (an expression is resolved),
+else the component that ran the action. iOS 26 draws it as a popover beside that
+component (`UIAlertController` `.actionSheet` with the popover's source view); earlier
+iOS and a component that is not on screen show the sheet from the bottom. The popover
+goes above the component when it fits, else beside it, else below; it draws no `cancel`
+button: a tap outside closes it and runs that button's action. The web renderer draws the
+same popover (without a component on screen it shows an alert). Since 0.7.27; earlier
+engines show an alert.
+
+```json
+{
+  "type": "showAlert",
+  "style": "actionSheet",
+  "anchor": { "component": "callButton" },
+  "alertActions": [
+    { "data": "{{phones}}", "title": "{{item.label}}", "action": { "type": "openURL", "url": "tel:{{item.number}}" } },
+    { "title": "Cancel", "style": "cancel" }
+  ]
+}
+```
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `style` | string | `"alert"` (default) or `"actionSheet"` |
+| `anchor` | object | Action sheet: `{ "component": "<id>" }`, the component it points at. Default: the component that ran the action |
+
 ### Haptic
 
 Trigger haptic feedback.
