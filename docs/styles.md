@@ -839,6 +839,35 @@ Typography styling for text content.
 | `strikethrough` | boolean | false | Draw a single strikethrough line through the text |
 | `adjustsFontSizeToFitWidth` | boolean | false | Shrink font to fit width instead of truncating |
 | `minimumScaleFactor` | number | 0.5 | Smallest font scale autoshrink may use (0–1); only used when `adjustsFontSizeToFitWidth` is true |
+| `shadow` | Shadow layer | | A shadow that follows the glyphs, with the fields of a [shadow layer](#shadow) (one layer; of a list the first counts). Labels draw it. See [Text shadow](#text-shadow). Since 0.7.27 |
+
+### Text shadow
+
+`shadow` in a text style casts a shadow from the letters themselves (inline symbols
+included), not from the label's box, for text over photos:
+
+```json
+{
+  "type": "label",
+  "id": "coverTitle",
+  "content": {
+    "properties": { "text": "Autumn walks" },
+    "style": {
+      "text": {
+        "fontSize": 34, "fontWeight": "bold", "color": "#FFFFFF",
+        "shadow": { "color": "#000000", "radius": 6, "offset": { "y": 2 }, "opacity": 0.45 }
+      }
+    }
+  }
+}
+```
+
+- The fields are those of a [shadow layer](#shadow): `color` and `radius` are needed,
+  `offset` and `opacity` are optional. A list is read too; its first layer counts.
+- `radius` blurs as a view's shadow does (iOS `shadowRadius`; the web blurs twice the radius).
+- An icon takes the same `shadow` in its properties: it follows the symbol's or the
+  image's shape. See [icon.md](components/icon.md).
+- Engines before 0.7.27 draw no shadow.
 
 ### Fonts
 

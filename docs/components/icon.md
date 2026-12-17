@@ -10,6 +10,7 @@ Displays an icon — an SF Symbol, a bundled asset, or a remote image — with a
 | `properties.name` | string | | SF Symbol name (`type: "symbol"`) or asset name (`type: "asset"`) |
 | `properties.url` | string | | Image URL (`type: "remote"`) |
 | `properties.tintColor` | color/expression | | Tint color. Accepts an expression, e.g. `"{{item.iconColor}}"`, or the wrapped `{ value, animation }` form |
+| `properties.shadow` | Shadow layer | | A shadow that follows the symbol's or image's shape, as a text style's `shadow` (see [Text shadow](../styles.md#text-shadow)). Since 0.7.27 |
 | `properties.backgroundColor` | color/expression | | Background color. Accepts an expression or the wrapped `{ value, animation }` form |
 | `properties.isHidden` | [boolean](../variables.md#boolean-coercion)/expression | | Hide via expression, e.g. `"{{!isChecked}}"` |
 | `style` | IconStyle | | Icon styling — see [styles.md → IconStyle](../styles.md#iconstyle) |

@@ -241,6 +241,10 @@ A new DSL feature lands only when both columns are filled (see
 | `hidesTabBar` per screen (0.7.27) | ✓ (0.7.27) | planned | See [screen.md](components/screen.md). Earlier engines keep the bar hidden above a screen that hides it |
 | List layout expressions (0.7.27) | ✓ (0.7.27) | planned | `contentInsets` sides, `itemWidth`, `itemHeight` as expressions; earlier iOS read 0 and 100 |
 | `scrollToItem` `offset` (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md). Earlier engines ignore it (rest at `position`) |
+| `parseJSON(text)` (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#parsejson) |
+| Screen `statusBar` (0.7.27) | ✓ (0.7.27) | planned | See [screen.md](components/screen.md#status-bar). Web: the tone and hidden state go to the host's device frame (`data-status-bar`) |
+| Text and symbol shadow (0.7.27) | ✓ (0.7.27) | planned | `style.text.shadow` on labels, `properties.shadow` on icons. See [styles.md](styles.md#text-shadow) |
+| Context menu dividers and the component on a platter (0.7.27) | ✓ (0.7.27) | planned | `{ "type": "divider" }` items; `preview.insets`, `corner`, `material` without a component. See [context-menu.md](context-menu.md#the-component-on-a-platter) |
 | `selectTab` `reselect` (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#select-tab). Earlier engines do nothing on the selected tab |
 | Tab `isHidden` (0.7.27) | ✓ (0.7.27) | planned | See [tab-bar-screen.md](components/tab-bar-screen.md#hidden-tabs). Earlier engines show every tab |
 | `tabTransition` (0.7.27) | ✓ (0.7.27) | planned | See [tab-bar-screen.md](components/tab-bar-screen.md#tab-transition). Earlier engines change tabs at once on iOS; Android keeps its fade through |
