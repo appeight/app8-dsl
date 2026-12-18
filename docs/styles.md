@@ -316,6 +316,9 @@ evaluates to one, like the color fields above:
   array), leaves `alpha` unset (1) with a `value.ignored` warning.
 - `properties.alpha` on a `view` (an expression with its own `animation`) stays
   the way to animate opacity with a custom timing.
+- `properties.alpha` is a `view`'s only. On any other component (a label, an image,
+  a button…) every engine ignores it and the lint warns (`alpha.notViewProperty`):
+  write `style.alpha` there.
 
 > Since 0.7.17 on iOS and Android; the web renderer always resolved it. Older iOS
 > engines failed the style on an expression: the component lost its style, and a
