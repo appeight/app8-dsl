@@ -299,6 +299,10 @@ narrows (an inset that grows as a badge appears at the trailing end) or the text
 outside: with the caret at the end, the end of the text shows and its start scrolls out, as
 UITextField does (web since 0.7.27). A field not being edited shows the start.
 
+A tap puts the caret where iOS does: not between two letters of a word but at the word's nearer
+end, and after the space that follows a word when the tap lands within about 2 points of that
+word's end (web since 0.7.27; in a text view the word's end only).
+
 ```json
 {
   "type": "view",

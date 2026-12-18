@@ -115,12 +115,16 @@ down, not on the lift, and a finger slid onto an item and lifted there picks it
 `onPreviewTap` are ignored. The tap replaces a `tap` action on the component.
 Item actions run as the menu closes.
 
-On a button-sized glass capsule (a view with glass material, both sides up to
-64 pt, or a component inside one) iOS 26 grows the menu out of the whole
-capsule: the platter reaches about 2.3 pt past the capsule's side and 2 pt
-above its top (a 45 pt capsule at 329,57 on a 390 x 844 iPhone: the 250 pt
-platter at 126.3,55), and nothing of the capsule is drawn while the menu is
-open; it comes back as the menu closes into it, as for a
+The platter opens from the component's own frame, whatever it draws: its
+trailing (or leading) edge on the component's, its top on the component's top,
+or its bottom on the component's bottom when it opens upward (App8 iOS 26.5
+lays a clear button over the whole component and UIKit places the menu on that
+button's frame: a 45 pt capsule at 329,57 on a 390 x 844 iPhone gets the 250 pt
+platter at 124,57). To match an app whose menu sits a few points outside the
+glass or icon it draws, give the component that app's button frame, not its
+look's. On a button-sized glass capsule (a view with glass material, both sides
+up to 64 pt, or a component inside one) nothing of the capsule is drawn while
+the menu is open; it comes back as the menu closes into it, as for a
 [picker](components/picker.md#while-the-menu-is-open). Android keeps the
 anchor shown. The web renderer since 0.7.27; iOS draws it so itself.
 

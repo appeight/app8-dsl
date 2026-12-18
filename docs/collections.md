@@ -894,6 +894,10 @@ enter and leave in place.
 The first items appear without animation, as does every change when the user has asked the
 system for less motion, and a change that puts the kept sections in another order.
 
+A change that leaves the list scrolled past its new end (rows removed at the end) brings the
+content back to the end within the same animation, with the rows, not at once (web since 0.7.27,
+as UICollectionView's batch updates).
+
 ---
 
 ## Empty / Loading / Error States

@@ -45,7 +45,9 @@ A vertical scroll view keeps the field that has the focus above the keyboard, al
 
 - While a field inside it has the focus and the keyboard covers part of it, that part is added to its
   bottom content inset (beyond the bottom safe area already there), so the last field can scroll above
-  the keyboard. The room goes when the keyboard closes or the focus leaves the scroll view.
+  the keyboard. The room goes when the keyboard closes or the focus leaves the scroll view. The content
+  stays where it was when the room goes, even past the shorter range's end (UIScrollView leaves its
+  offset when the bottom inset shrinks); a finger or the wheel brings it back to the end (the web since 0.7.27).
 - When a field takes the focus, and when the keyboard appears or changes height, the scroll view moves
   as little as it can to show the field and, if the field and the space fit, the space down to the next
   focusable field below it (the gap between them). A field already in view does not move it; a field
