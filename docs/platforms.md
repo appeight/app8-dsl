@@ -320,6 +320,7 @@ A new DSL feature lands only when both columns are filled (see
 | Transition `presentation.background: "clear"` (0.7.27) | ✓ (0.7.27) | planned | See [transitions.md](transitions.md#clear-card). Touches where nothing is drawn go to the dimming |
 | `pageControl` `backgroundStyle`: the system dots (0.7.27) | ✓ (0.7.27) | planned | See [page-control.md](components/page-control.md#system-dots). Web: measured on iOS 26 |
 | `showAlert` `style: "actionSheet"` with `anchor` (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#show-alert). Web: a popover measured on iOS 26 |
+| `showAlert` `style: "actionSheet"` `anchor: "none"`: no source view, the centred card with Cancel last (iOS 26 iPhone) | planned | planned | See [actions.md](actions.md#show-alert). Web: done (also a sheet whose component is not on screen). iOS: present the UIAlertController without a `sourceView` |
 | `alertActions` `preferred: true` (UIKit `preferredAction`, 0.7.27) | planned | planned | See [actions.md](actions.md#show-alert). Web: done (iOS 26: filled with the tint colour, semibold white title). iOS: set `preferredAction` on the UIAlertController |
 | `app.platforms` floors | planned | planned | DSL 1.1 |
 

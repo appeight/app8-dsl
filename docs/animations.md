@@ -96,6 +96,11 @@ What animates during a state transition:
 
 All run under one duration so the visual change reads as a single coordinated event. See [states.md](states.md) for the trigger / child-state model.
 
+A state without `animation` applies at once (no transition). Going back to the base look,
+when no state is in force (the state's name is cleared, or names a state that `states` does
+not have), runs 0.2 s easeInOut. This holds for touch triggers, `childStates` and a
+`defaultStateName` expression alike (iOS `StateManager`; web since 0.7.27 for alpha).
+
 ## Reusable Registry
 
 Define named animations once at the app level and reference them from anywhere:

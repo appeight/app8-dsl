@@ -607,8 +607,14 @@ component (`UIAlertController` `.actionSheet` with the popover's source view); e
 iOS and a component that is not on screen show the sheet from the bottom. The popover
 goes above the component when it fits, else beside it, else below; it draws no `cancel`
 button: a tap outside closes it and runs that button's action. The web renderer draws the
-same popover (without a component on screen it shows an alert). Since 0.7.27; earlier
-engines show an alert.
+same popover. Since 0.7.27; earlier engines show an alert.
+
+`"anchor": "none"` presents the sheet with no source view. iOS 26 on an iPhone then draws
+it as a card centred in the safe area, like an alert (320 pt wide, corner 34): the title
+and message on top, every button stacked as a 48 pt capsule (8 pt apart, 16 pt around),
+the `cancel` button last wherever it is listed, the screen dimmed behind it. A tap
+outside runs the `cancel` button's action. A sheet whose component is not on screen is
+drawn the same way. Web: done; iOS: planned (present without a source view).
 
 ```json
 {
@@ -625,7 +631,7 @@ engines show an alert.
 | Property | Type | Description |
 |----------|------|-------------|
 | `style` | string | `"alert"` (default) or `"actionSheet"` |
-| `anchor` | object | Action sheet: `{ "component": "<id>" }`, the component it points at. Default: the component that ran the action |
+| `anchor` | object / string | Action sheet: `{ "component": "<id>" }`, the component it points at, or `"none"`: no source view, a centred card. Default: the component that ran the action |
 
 ### Haptic
 
