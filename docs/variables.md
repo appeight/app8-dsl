@@ -163,8 +163,10 @@ a list, start an animation) use the [keyboard events](actions.md#keyboard-events
 
 The web renderer reads the keyboard from the browser's visual viewport. The dev simulator draws the iOS keyboard
 (keys, prediction bar, light and dark, per device width and keyboard type) while a field has the focus when its URL
-has `&keyboard=1`; taps on its keys type into the field. `&region=GB` draws a region's keys (currency, the domain
-key of `URL`), US by default; `&keyboards=2` draws a device with another keyboard besides emoji (a globe under
+has `&keyboard=1`; taps on its keys type into the field. `&region=GB` draws a region's keys (the currency; the
+`URL` keyboard's domain key is `.com` in both, as iOS 26.5 draws it), US by default; the `URL` keyboard has no
+dictation key; the prediction bar shows neutral stand-in words (I / The / I’m before a sentence, the typed word in
+quotes and two common words that start with it); `&keyboards=2` draws a device with another keyboard besides emoji (a globe under
 the keys and an emoji key in the bottom row) where one keyboard is the default.
 
 ```json
