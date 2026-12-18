@@ -658,7 +658,10 @@ does not react to touches (web since 0.7.27, as iOS 26). A disabled view
 glass button. When the finger's touch becomes a drag of what holds the view (a scroll view,
 a sheet, a pan), the press ends: the glass springs back while the finger keeps moving, as
 UIKit cancels a control's touch when a scroll view or the sheet's pan begins. Any pressed look
-(a button's, a `touchDown` state) ends the same way.
+(a button's, a `touchDown` state) ends the same way. A pan on the glass view itself or on its
+content (inside the glass) does not end its growth: the glass stays grown while that pan runs and
+springs back on the lift (iOS 26.5: a 346 x 60 glass bar whose content pans a selection marker is
+about 361 x 62 while dragged; web since 0.7.27).
 
 ```json
 {
