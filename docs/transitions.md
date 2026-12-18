@@ -694,13 +694,14 @@ back, the way a photo leaves a full-screen viewer. It works on the pop of a
 | `follow` | string | `edge` | `edge`: the screen slides along the dismissal edge. `free`: it follows the finger on both axes |
 | `scale` | number | `0.6` | The smallest the screen shrinks to, 0.2 to 1 |
 | `rubberBand` | bool or number | | Rubber-bands the drag and the shrink: `true` is UIKit's coefficient `0.55`, a number from 0 to 1 its own. Without it the screen follows the finger 1:1 and shrinks linearly. Since 0.7.27 |
+| `corner` | number | display's | The card's corner radius in points while it is dragged and flies, `0` for square corners. Without it the card takes the display's corners. Since 0.7.27 |
 
 - The drag starts at the leading edge, or with a mostly horizontal drag
   toward the dismissal anywhere a horizontal list under the finger does not
   want it. A vertical drag scrolls as usual.
 - The screen follows the finger: 1:1 toward the dismissal, with a rubber band
   the other way and vertically. It shrinks with the horizontal distance down
-  to `scale`, takes the display's corners, and the screen below shows through
+  to `scale`, takes the display's corners (or `corner`), and the screen below shows through
   `dimming` (black at 30% without one), lighter as the drag goes on.
 - Progress is the horizontal distance over the screen's width. Lifting the
   finger past `threshold`, or faster than `velocity` points a second toward the
