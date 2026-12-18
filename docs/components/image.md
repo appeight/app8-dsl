@@ -13,6 +13,8 @@ Image display component.
 | `style` | ImageStyle | Image styling |
 | `layout` | Layout | Position and size |
 | `properties.isHidden` | [boolean](../variables.md#boolean-coercion)/expression | Hide component; see [Visibility](../components.md#visibility) |
+| `properties.transformScale`, `properties.transformTranslateX`, `properties.transformTranslateY`, `properties.transformRotation` | number/expression/animated | Since 0.7.27 (web; iOS planned). As on a [view](view.md): scale, offset in points and rotation in degrees, composed with `style.transform`, animatable ([animations.md](../animations.md#where-it-works-today)) |
+| `gestures.pinch` | object | Since 0.7.27 (web; iOS planned). A pinch, and with `zoom` the photo zooms in place and springs back; see [gestures.md](../gestures.md#pinch) |
 
 ## Image source
 

@@ -849,7 +849,7 @@ then is removed. The behaviour is in [animations.md](animations.md#flight).
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `from` | string | | The `id` of the component whose picture flies (an expression is resolved); inside a list, the instance in the item that ran the action |
+| `from` | string | | The `id` of the component whose picture flies (an expression is resolved); inside a list, the instance in the item that ran the action; looked up on this screen, then on the screens under it (a sheet's presenter); hidden instances are skipped |
 | `to` | string / object | | The `id` of a component to land on (the picture fits inside its frame, aspect kept), or a frame `{ "x", "y", "width", "height" }` in screen points; none: it stays at `from`'s frame |
 | `duration` | number | `0.4` | Seconds |
 | `delay` | number | `0` | Seconds before it starts |
@@ -858,6 +858,8 @@ then is removed. The behaviour is in [animations.md](animations.md#flight).
 | `rotateTo` | number / object | `0` | Degrees at the end, clockwise; `{ "min", "max" }` draws one per run |
 | `opacityTo` | number | `1` | Opacity at the end, 0 to 1 |
 | `hideSource` | boolean | `false` | Hide the component itself while its picture flies; it shows again when the picture is removed |
+| `cornerRadiusTo` | number | | Corner radius it lands with, in points as drawn; none: the `to` component's, else its own. It starts with the source's |
+| `path` | object | | `{ "control": { "x", "y" } }`: fly along a quadratic curve whose control point is this offset (points) from the straight path's midpoint; none: straight |
 | `seed` | integer | | Draws the ranges from this seed, so every run is the same |
 | `onComplete` | action / array | | Runs after it lands and the picture is removed |
 

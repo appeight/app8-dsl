@@ -261,7 +261,7 @@ See [variables.md](variables.md) for full expression documentation.
 - [variables.md](variables.md) - Variables and expression syntax
 - [actions.md](actions.md) - Actions and event triggers
 - [photos.md](photos.md) - Capture, store and show photos on the device
-- [gestures.md](gestures.md) - Continuous gesture → variable bindings (`pan`), and composing custom controls
+- [gestures.md](gestures.md) - Continuous gesture → variable bindings (`pan`, `pinch` with in-place zoom), and composing custom controls
 - [context-menu.md](context-menu.md) - Long-press preview and actions (iOS context menu, Android quick-view sheet)
 - [navigation.md](navigation.md) - Navigation and flow system
 - [routes.md](routes.md) - Links into the app: routes, `openRoute`, host links, what a link may do

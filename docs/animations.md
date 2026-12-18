@@ -173,6 +173,7 @@ Property values that drive animatable view properties accept an optional `animat
 | Component | Animatable expression-driven properties |
 |---|---|
 | `view` | `transformScale`, `transformTranslateX`, `transformTranslateY`, `transformRotation`, `alpha`, `backgroundColor` |
+| `image` | `transformScale`, `transformTranslateX`, `transformTranslateY`, `transformRotation`, as on a `view` (since 0.7.27 on the web renderer; iOS planned, where an image ignores them) |
 | every component | `isHidden` (see [Animated visibility](#animated-visibility)) |
 | `label` | `backgroundColor` |
 | `icon` | `tintColor`, `backgroundColor` |
@@ -343,11 +344,24 @@ or a fulfilled card's cover lifting off a grid, without a screen change. The fie
 - **Inside a list** `from` is the instance in the item that ran the action: the tapped
   card's own cover, not the first cover of the list. Elsewhere it is the one component with
   that `id` drawn on the screen. A `to` component is looked up the same way, nearest `from`.
+  Only instances that are seen count: one hidden (`isHidden`, alpha 0, inside a hidden
+  view, a copy a list keeps out of sight) is skipped.
+- **Under a sheet**: `from` and `to` are looked up on the screen that runs the action, then
+  on the screens drawn under it, the nearest first: a sheet's button can fly a card of the
+  screen the sheet was presented from. There the instance is the one in the item last
+  touched on that screen (the card whose menu opened the sheet).
 - **Where it lands**: with `to` a component, the picture's centre moves onto that
   component's centre and it scales to fit inside its frame with its aspect kept (a 160 × 200
   cover flying to a 40 × 40 icon ends 32 × 40); `scaleTo` multiplies that. With `to` a frame
   (`{ x, y, width, height }` in screen points) the same. Without `to` it stays at its own
   frame and only `scaleTo`, `rotateTo` and `opacityTo` change.
+- **Corners**: the picture is drawn with the source's corner radius and lands with
+  `cornerRadiusTo` (points, as drawn on the screen); without it, with `to` a component, with
+  that component's corner radius, else its own. The radius changes on the same curve as the
+  rest (a square cover landing on a round avatar rounds as it shrinks).
+- **Path**: straight by default. `path: { "control": { "x", "y" } }` flies along a curve
+  (a quadratic Bézier) whose control point is that offset, in points, from the midpoint of
+  the straight path: `{ "x": 0, "y": -120 }` arcs up on the way.
 - **Timing**: `duration` (seconds, default `0.4`), `delay`, and `curve`, `cubicBezier` or
   `spring` as in [Anatomy](#anatomy), on the action itself or as an `animation` descriptor
   (inline or `{ "id" }` from the [registry](#reusable-registry)). Transform and opacity run

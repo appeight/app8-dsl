@@ -45,11 +45,11 @@ zero-distance drag), so tap-to-set works for free. The recognizer coexists with 
 `actions.tap` on the same component.
 
 > **Where it applies:** `gestures` is recognized on `view` components (and anything
-> built on the view container). It is accepted but inert on specialized components
+> built on the view container); a [`pinch`](#pinch) also on an `image`. It is accepted but inert on specialized components
 > like `collection` and `map`, which manage their own gestures — declare the
 > `gestures` block on a wrapping `view` instead.
 
-> **Future:** `pinch`, `swipe`, and `rotate` slot in beside `pan` as additional
+> **Future:** `swipe` and `rotate` slot in beside `pan` and `pinch` as additional
 > recognizers under `gestures`.
 
 ## Pan actions
@@ -152,6 +152,68 @@ equal slots as there are tabs; `min` and `max` keep the index inside the
 list when the finger leaves the bar. `selectTab` to the tab already selected
 does nothing, so the action runs on every move without effect until the
 finger crosses into the next slot.
+
+## `pinch`
+
+> Since 0.7.27 on the web renderer; iOS and Android are planned. Earlier engines
+> ignore it.
+
+A two-finger pinch on a `view` or an `image`. One finger does nothing (a list or
+pager under it still scrolls); when the second finger comes down the pinch takes
+both, and the component's taps and the scroll view around it let go of the touch.
+
+| Field | Writes / does |
+|-------|---------------|
+| `scale` | variable: the distance between the fingers over their distance when the pinch began (`1` at the start, above 1 apart) |
+| `locationX` / `locationY` | variables: the midpoint between the fingers, in the view's points from its top leading corner |
+| `zoom` | `true`, or `{ "maxScale": 3 }`: the component zooms in place under the fingers ([In-place zoom](#in-place-zoom)) |
+| `onBegan` / `onChanged` / `onEnded` | actions, when the second finger comes down, on every move, and when the fingers lift (or the system cancels the touch) |
+
+The action lists run with `pinch` in scope: `pinch.scale` (as `scale` above),
+`pinch.x` and `pinch.y` (the midpoint), and the view's size as
+[`view.width` and `view.height`](variables.md#reserved-view-geometry).
+
+### In-place zoom
+
+With `zoom` the component itself grows under the fingers and goes back when they
+lift, as a product photo in a gallery does. Nothing is laid out again: the zoom
+is drawn on top of the component's own frame and transform properties.
+
+- The point the fingers came down on stays under their midpoint: the component
+  scales about its centre by the zoom and moves by
+  `(1 - zoom) * (anchor - centre) + (midpoint - anchor)` on each axis.
+- From `1` to `maxScale` (default `3`, at least `1`; an expression, for example
+  from the photo's pixel size) the zoom follows the fingers. Past `maxScale` and
+  below `1` it resists: an overflow of `x` adds `d * (1 - 1 / (0.55 * x / d + 1))`,
+  with `d = 2` above and `d = 0.5` below.
+- It is drawn above its neighbours, but inside the nearest scroll view or list,
+  which still clips it.
+- When the fingers lift it springs back to its own frame (0.3 s, damping 0.9:
+  iOS `UIView.animate(withDuration: 0.3, usingSpringWithDamping: 0.9)`). A pinch
+  that starts during the spring back catches it where it is.
+- Use `onBegan` / `onEnded` to change the look while it is zoomed (for example a
+  variable that drops the photo's corner radius).
+
+```json
+{
+  "type": "image",
+  "id": "galleryPhoto",
+  "content": {
+    "properties": { "url": "{{item.url}}" },
+    "gestures": {
+      "pinch": {
+        "zoom": { "maxScale": "{{min(item.width / 390, item.height / 520) / 3}}" },
+        "onBegan": [{ "type": "updateVariable", "variableName": "zooming", "value": true }],
+        "onEnded": [{ "type": "updateVariable", "variableName": "zooming", "value": false }]
+      }
+    }
+  }
+}
+```
+
+Platforms: web since 0.7.27. iOS planned: a `UIPinchGestureRecognizer` on the
+view, its `transform` set to the scale then the translation above, the clipping
+of its ancestors up to the list cell turned off while it zooms.
 
 ## Recipe: a custom vertical slider (glass brightness capsule)
 
