@@ -20,6 +20,8 @@ Single-line text input.
 | `properties.advanceWhenFull` | boolean | false | With `maxLength`: the next field takes the focus once the text is full |
 | `properties.inputMask` | string | | Digit mask: `#` takes one digit, every other character is written as is (`"(###) ###-####"`). See [Input rules](#input-rules) |
 | `properties.inputMaskPlaceholder` | string | | With `inputMask`: the part not typed yet, drawn after the typed text in the placeholder colour (`"MM / DD / YYYY"`). See [Input rules](#input-rules). Since 0.7.27 |
+| `properties.inputMaskEagerLiterals` | boolean | `false` | With `inputMask`: once a section is full, the characters after it up to the next `#` are written too (`0314` gives `03 / 14 / `), so the caret stands where the next digit goes. See [Input rules](#input-rules). Since 0.7.27 |
+| `properties.inputMaskActiveSectionColor` | color | | With `inputMaskPlaceholder`: the placeholder section the next digit goes into is drawn in this colour (`YYYY` after `03 / 14 / `); the rest keeps the placeholder colour. See [Input rules](#input-rules). Since 0.7.27 |
 | `properties.characters` | string | | The characters that may be typed or pasted, as a regex character class (`"0-9"`, `"[A-Z ]"`); others are left out |
 | `properties.allowedCharacters` | string | | Regex pattern matched against each insertion (typed character or pasted text); an insertion with no match is refused. Prefer `characters` |
 | `properties.clearButtonMode` | ClearButtonMode | `never` | When the clear (✕) button shows |
@@ -240,6 +242,14 @@ new screens use `onSubmit`.
   typed text and the rest are aligned as one text: `03 / 1D / YYYY` stands centred, so the
   typed `03 / 1` starts left of where it would stand alone. It is not drawn on a secure
   field. Engines before 0.7.27 draw only the typed text.
+- `inputMaskEagerLiterals: true` writes a section's separator as soon as the section is
+  full: typing `0314` into `## / ## / ####` gives `03 / 14 / ` (the variable holds it too)
+  and the caret stands after it. Deleting does not write it again: a delete after `03 / 14 / `
+  gives `03 / 14`, the next one `03 / 1`. The first separator waits for the first digit
+  (an empty field stays empty). Without it the separator is written with the next digit.
+- `inputMaskActiveSectionColor` colours the section of `inputMaskPlaceholder` the next digit
+  goes into: after `03 / 14 / ` the `YYYY`, after `03 / 1` the `D`; separators and later
+  sections keep the placeholder colour. Apps use their tint to show where typing goes.
 - `maxLength` refuses a change that would make the text longer. With `"advanceWhenFull": true`
   the next field on the screen takes the focus once the text reaches `maxLength`, as
   one-time-code boxes do. Engines before 0.7.27 moved the focus for every field with a
