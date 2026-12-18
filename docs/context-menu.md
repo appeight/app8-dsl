@@ -115,6 +115,15 @@ down, not on the lift, and a finger slid onto an item and lifted there picks it
 `onPreviewTap` are ignored. The tap replaces a `tap` action on the component.
 Item actions run as the menu closes.
 
+On a button-sized glass capsule (a view with glass material, both sides up to
+64 pt, or a component inside one) iOS 26 grows the menu out of the whole
+capsule: the platter reaches about 2.3 pt past the capsule's side and 2 pt
+above its top (a 45 pt capsule at 329,57 on a 390 x 844 iPhone: the 250 pt
+platter at 126.3,55), and nothing of the capsule is drawn while the menu is
+open; it comes back as the menu closes into it, as for a
+[picker](components/picker.md#while-the-menu-is-open). Android keeps the
+anchor shown. The web renderer since 0.7.27; iOS draws it so itself.
+
 ```json
 {
   "type": "button",

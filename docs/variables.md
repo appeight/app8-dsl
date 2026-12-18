@@ -107,6 +107,15 @@ gave every open instance of a screen one set of values.
 
 Defined within a component. Local to that component.
 
+A write from inside the component (an `updateVariable` action, a control's
+`bindVariable`, a video's `outputVariables`) to a name the component
+declares lands on the component's own variable, which it then reads; any other
+name is written where it is declared above (screen, then app). Each instance
+keeps its own values: a collection item's template that declares `isPlaying`
+has one per item. The web renderer since 0.7.27 (before, such writes went to
+the screen and the component kept its initial value); iOS gives each component
+its own store.
+
 ### Scope Lookup Order
 
 ```
