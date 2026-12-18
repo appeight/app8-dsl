@@ -245,6 +245,23 @@ variable, a syntax error) do not count as false: the property keeps its default
 evaluated runs its `else`. To test a string for content, compare it:
 `{{selectedSize != null && selectedSize != ''}}`.
 
+Inside an expression, the operators `!`, `&&`, `||`, `?:` and the predicates of
+`filter` / `find` / `first` read their operands by **truthiness**, a looser rule:
+
+| Value | Truthy |
+|-------|--------|
+| `true` / `false` | itself |
+| a number | unless it is `0` |
+| a string | unless it is `""` (so `"false"` and `"0"` are truthy here) |
+| an array or object | when it is not empty |
+| `null`, missing | no |
+
+`&&`, `||` and `!` always give `true` or `false`, which the boolean coercion then
+reads as itself. So `"condition": "{{url}}"` with `url` = `"https://…"` is
+**false** (a string other than `"true"` / `"1"`), while `"{{!!url}}"` and
+`"{{url != null && url != ''}}"` are true. Prefer the comparison; it says what is
+meant.
+
 ## Expression Syntax
 
 Expressions use `{{...}}` syntax.
