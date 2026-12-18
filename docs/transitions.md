@@ -693,6 +693,7 @@ back, the way a photo leaves a full-screen viewer. It works on the pop of a
 |----------|------|---------|-------------|
 | `follow` | string | `edge` | `edge`: the screen slides along the dismissal edge. `free`: it follows the finger on both axes |
 | `scale` | number | `0.6` | The smallest the screen shrinks to, 0.2 to 1 |
+| `rubberBand` | bool or number | | Rubber-bands the drag and the shrink: `true` is UIKit's coefficient `0.55`, a number from 0 to 1 its own. Without it the screen follows the finger 1:1 and shrinks linearly. Since 0.7.27 |
 
 - The drag starts at the leading edge, or with a mostly horizontal drag
   toward the dismissal anywhere a horizontal list under the finger does not
@@ -712,6 +713,28 @@ back, the way a photo leaves a full-screen viewer. It works on the pop of a
   with damping 0.86 over the transition's duration (0.42 s on the way back).
 - The `from` and `to` keyframes do not play on a free pop: the card is the
   exit. A pop from a back button plays them as before.
+- While the finger is down the tab bar stays hidden if the popped screen
+  hides it (`hidesTabBar`): the screen below shows through the dimming without
+  it, and the bar comes back only when the pop completes. A cancelled drag
+  leaves it hidden. Since 0.7.27.
+
+**Rubber band.** With `rubberBand` the screen resists the finger instead of
+following it. With `rb(x, c, d) = (1 - 1 / (x·c / d + 1))·d`, the coefficient
+`c`, `p` the progress (horizontal distance toward the dismissal over the
+screen's width), `dx` and `dy` the finger's travel and `W` the screen's width:
+
+- Scale: `s = 1 - rb(p, c, 1 - scale)`. It nears `scale` and never reaches it.
+- Toward the dismissal: `tx = rb(dx, c, W)`.
+- The other way: `tx = -rb(abs(dx), c, 100)`, never more than 100 points.
+- Vertically: `ty = rb(abs(dy), c, 200)` with the sign of `dy`, never more than 200 points.
+
+The offset is taken after the scale: the card's centre moves `s·tx`, `s·ty`.
+`"scale": 0.4, "rubberBand": 0.55` gives `s = 1 - rb(p, 0.55, 0.6)`, the
+curve of a native zoom's drag-to-dismiss.
+
+```json
+"interactive": { "enabled": true, "follow": "free", "scale": 0.4, "rubberBand": 0.55, "threshold": 0.3, "velocity": 600 }
+```
 
 Android plans it (platforms.md). Earlier engines ignore `follow` and pop
 from the edge.
