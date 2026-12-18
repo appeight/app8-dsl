@@ -479,6 +479,65 @@ expression and follow it live.
 
 ---
 
+### Measured layout
+
+> Since 0.7.27 on the web renderer; iOS and Android are planned. Earlier engines have no
+> `layout`: an expression that reads it fails and the property keeps its default.
+
+`layout.<id>.width` and `layout.<id>.height` are the size, in points, that the screen's
+layout gave the component with that `id`. Any expression of the screen can read them
+(properties, `isHidden`, a stack's `spacing`, constraint constants and dimensions,
+`computed` variables). `layout['<id>']` reads an id that is not a plain name.
+
+| Reference | Value |
+|-----------|-------|
+| `layout.<id>.width` | the component's laid-out width |
+| `layout.<id>.height` | the component's laid-out height: a label's height is the height of its wrapped lines |
+
+Use it when a decision needs a size only the layout knows, such as a text with no line
+limit: a block that switches to a compact spacing, and then hides its picture, when it no
+longer fits the room above the keyboard.
+
+```json
+"variables": {
+  "need":    { "type": "number",  "computed": "{{layout.emptyTitle.height + layout.emptyMessage.height + 50}}" },
+  "compact": { "type": "boolean", "computed": "{{64 + need + 3 * 16 + 48 > layout.emptyRoom.height}}" },
+  "noIcon":  { "type": "boolean", "computed": "{{64 + need + 3 * 8 + 24 > layout.emptyRoom.height}}" }
+}
+```
+
+Here `emptyRoom` is a clear view pinned from the search field's bottom to the keyboard
+(`{ "type": "bottom", "target": "keyboard" }`), the stack's `spacing` is
+`{{compact ? 8 : 16}}` and the icon's `isHidden` is `{{noIcon}}`.
+
+How it updates:
+
+- The screen is laid out with the sizes of its previous layout. When the new layout gives
+  a size that something reads a different value (by half a point or more), the screen is
+  laid out once more with the new sizes before it is drawn. Nothing is drawn with the
+  old sizes, and nothing animates between the two layouts.
+- One re-layout per change, never more. The sizes the second layout gives are not fed
+  back. So read sizes that do not depend on the decision: a label at a fixed width (its
+  height depends on its text and width only), a view pinned between fixed edges. An
+  expression that changes the size it reads (a block whose own height sets its own
+  spacing) settles on what the second layout drew, and the engine logs a warning.
+- Changes that lay the screen out again update the sizes: a variable, the keyboard
+  opening, closing or changing height, the window size, a font loading.
+- Before the screen's first layout every size reads `0`. An id that is not on the screen,
+  or a component the layout did not place (inside a list item, inside a hidden stack),
+  reads `0`. A hidden component reads the size the layout gave it: in a stack, `0`
+  along the stack's axis, as `UIStackView` collapses a hidden arranged view. Write a size
+  the decision hides (the icon's 64 points) as a number, not as `layout.icon.height`.
+- The first component with the id, in the screen's order, is the one measured. Components
+  inside list items are laid out per item and are not readable here; inside an item,
+  [`view`](#reserved-view-geometry) gives the component's own size.
+- A variable named `layout` takes its place.
+
+iOS: the screen's view controller reads the frames of the components its expressions name
+in `viewDidLayoutSubviews`; when a read size changed it writes the new `layout` value and
+calls `setNeedsLayout` once, with a guard so the layout pass that follows does not write
+again (the rule above).
+
 ### Expressions that fail
 
 An expression can fail: it reads a name that is not defined (yet), such as an app
@@ -491,6 +550,10 @@ variable a query has not filled, or it calls a function with the wrong values. T
   `{{…}}` and fails writes nothing: the variable keeps its value, and the log says why.
 - Inside a longer text, a part that reads a name that is not defined reads as empty
   (`"Note: {{me.note}}"` gives `"Note: "`), as in a label's text.
+
+- A condition that fails (`if`, `isHidden`, `isEnabled`) is neither true nor false: the `if`
+  action runs `else`, and a property keeps its default (shown, enabled). See
+  [Using Parameters](#using-parameters) for a parameter that was not passed.
 
 Write the expression so that it does not fail when it can: `{{me && me.note ? me.note : ''}}`
 reads `me` only once it exists. Since 0.7.27; before, iOS kept the raw text of an
@@ -1246,6 +1309,30 @@ A label whose text reads a name that is not defined anywhere, such as a paramete
 `navigation` action did not pass, shows nothing in its place: `"Due {{dueDate}}"` reads
 `Due `. Other errors in the expression (a syntax error) still show the text as written.
 Before 0.7.27 the label showed the raw `{{dueDate}}`.
+
+A parameter the `navigation` action did not pass is not defined at all: it is not `null`.
+Every expression that reads it fails, `{{showHeader == null}}` and `{{!showHeader}}`
+included, and the property keeps its default ([Expressions that fail](#expressions-that-fail)):
+
+| Where | A condition that reads a parameter not passed |
+|-------|-----------------------------------------------|
+| `if` action | runs `else` |
+| `isHidden` | the component is shown |
+| `isEnabled`, `interaction.enabled` | enabled |
+| a label's text | the part reads as empty |
+
+To give a parameter a value when it is not passed, declare it as a screen variable of the
+same name without `initialValue`. The passed value fills it; without one it holds its type's
+empty value (`false`, `""`, `0`, `[]`, `null` for an object), and `{{!showHeader}}` is `true`.
+
+```json
+"inputParameters": { "showHeader": { "type": "boolean", "required": false } },
+"variables": { "showHeader": { "type": "boolean" } }
+```
+
+Do not give such a variable an `initialValue`: App8 iOS then keeps the `initialValue` and
+the passed value is not seen (the web renderer gives the passed value). Web renderers before
+0.7.27 gave a screen variable without `initialValue` `null` instead of its type's empty value.
 
 ---
 
