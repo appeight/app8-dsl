@@ -313,6 +313,65 @@ Shared by all renderers:
 
 For a disclosure row, give the body, the chevron and anything else that follows the same state one shared descriptor, usually a cubic ease-out of about 0.3 s (`"cubicBezier": [0.33, 1, 0.68, 1]`): the content below, the body's fade and the chevron's turn then move as one.
 
+## Flight
+
+A `flight` action lifts a picture of a component off the screen and animates it, above
+everything else on the screen, to another component's frame, or in place (a tilt, a lift, a
+fade); then the picture is removed. It is how an app shows a card's cover flying into a tab,
+or a fulfilled card's cover lifting off a grid, without a screen change. The fields are in
+[actions.md](actions.md#flight).
+
+```json
+{
+  "type": "flight",
+  "from": "wishCover",
+  "to": "profileTabIcon",
+  "duration": 0.6,
+  "curve": "easeIn",
+  "scaleTo": 0.5,
+  "rotateTo": { "min": -8, "max": 8 },
+  "opacityTo": 0.4,
+  "hideSource": true,
+  "onComplete": [{ "type": "updateVariable", "variableName": "badge", "value": "{{badge + 1}}" }]
+}
+```
+
+- **The picture** is the component as drawn at the moment the action runs (iOS
+  `snapshotView(afterScreenUpdates: false)`), at its frame on the screen (iOS
+  `convert(bounds, to: window)`), in a layer above the screen, its bars and its sheets
+  (iOS: the window). It takes no touches; the screen under it keeps working.
+- **Inside a list** `from` is the instance in the item that ran the action: the tapped
+  card's own cover, not the first cover of the list. Elsewhere it is the one component with
+  that `id` drawn on the screen. A `to` component is looked up the same way, nearest `from`.
+- **Where it lands**: with `to` a component, the picture's centre moves onto that
+  component's centre and it scales to fit inside its frame with its aspect kept (a 160 × 200
+  cover flying to a 40 × 40 icon ends 32 × 40); `scaleTo` multiplies that. With `to` a frame
+  (`{ x, y, width, height }` in screen points) the same. Without `to` it stays at its own
+  frame and only `scaleTo`, `rotateTo` and `opacityTo` change.
+- **Timing**: `duration` (seconds, default `0.4`), `delay`, and `curve`, `cubicBezier` or
+  `spring` as in [Anatomy](#anatomy), on the action itself or as an `animation` descriptor
+  (inline or `{ "id" }` from the [registry](#reusable-registry)). Transform and opacity run
+  on one curve.
+- **Ranges**: `scaleTo` and `rotateTo` take a number or `{ "min", "max" }`; a range is drawn
+  once per run (a decimal between them). With `seed` (an integer) the draws come from the
+  same seeded generator as [`random`](variables.md#random), so every run looks the same;
+  without it they come from the system's generator (or the host's fixed seed for tests).
+  An expression such as `"{{random(-8, 8)}}"` works too.
+- **The source**: `hideSource: true` hides the component itself while its picture flies (it
+  keeps its space and takes no touches) and shows it again when the picture is removed.
+  Without it both are seen.
+- **After it lands** the picture is removed and `onComplete` runs. The rest of the action
+  list does not wait for the flight; put what must follow it in `onComplete`. When the screen
+  leaves during the flight, the picture still lands and is removed, and `onComplete` does
+  not run.
+- Reduce Motion: the picture goes straight to its end and is removed after `delay`.
+- A `from` that is not drawn on the screen: nothing flies (a warning) and `onComplete` does
+  not run. A `to` component that is not drawn: it flies in place.
+
+Platforms: web since 0.7.27; iOS and Android planned (iOS: a snapshot view in the window,
+`UIView.animate` of its center, bounds-fitted transform and alpha, removed in the
+completion). Earlier engines skip the action.
+
 ## Defaults
 
 | Situation | Behavior |

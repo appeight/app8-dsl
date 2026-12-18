@@ -838,6 +838,31 @@ no item has a value.
 | iOS | `UIActivityViewController` over the top screen; pictures are loaded first (a picture that does not load is left out) |
 | Web renderer | `navigator.share` where the browser has it (pictures as files when it can share files); elsewhere the first link (else the text) is copied to the clipboard and `onSuccess` runs |
 
+### Flight
+
+A picture of a component flies above the screen to another component's frame, or in place,
+then is removed. The behaviour is in [animations.md](animations.md#flight).
+
+```json
+{ "type": "flight", "from": "wishCover", "to": "profileTabIcon", "duration": 0.6, "curve": "easeIn", "hideSource": true }
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `from` | string | | The `id` of the component whose picture flies (an expression is resolved); inside a list, the instance in the item that ran the action |
+| `to` | string / object | | The `id` of a component to land on (the picture fits inside its frame, aspect kept), or a frame `{ "x", "y", "width", "height" }` in screen points; none: it stays at `from`'s frame |
+| `duration` | number | `0.4` | Seconds |
+| `delay` | number | `0` | Seconds before it starts |
+| `curve` | string | `"easeInOut"` | `linear`, `easeIn`, `easeOut` or `easeInOut`; or give `cubicBezier`, `spring`, or a whole `animation` descriptor, as in [animations.md](animations.md#anatomy) |
+| `scaleTo` | number / object | `1` | Scale at the end, on top of the fit; `{ "min", "max" }` draws one per run |
+| `rotateTo` | number / object | `0` | Degrees at the end, clockwise; `{ "min", "max" }` draws one per run |
+| `opacityTo` | number | `1` | Opacity at the end, 0 to 1 |
+| `hideSource` | boolean | `false` | Hide the component itself while its picture flies; it shows again when the picture is removed |
+| `seed` | integer | | Draws the ranges from this seed, so every run is the same |
+| `onComplete` | action / array | | Runs after it lands and the picture is removed |
+
+Since 0.7.27 on the web renderer; iOS and Android: planned.
+
 ### Snapshot
 
 Draws a component as it is now into a picture file: a card to share, a code to save.

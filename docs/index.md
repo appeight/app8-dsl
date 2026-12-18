@@ -221,6 +221,7 @@ A minimal app with one screen and a button:
 | `setState` | Change component state | [actions.md](actions.md#state-actions) |
 | `seekVideo` | Move a `video` component to a time | [actions.md](actions.md#seek-video) |
 | `scrollTo` | Scroll a `scrollView` or `collection` to its start, end, an offset or an item | [actions.md](actions.md#scroll-to) |
+| `flight` | Fly a picture of a component to another component's frame, or tilt and lift it in place | [actions.md](actions.md#flight) |
 | `focus` | Focus component | [actions.md](actions.md#focus-actions) |
 | `focusNext` | Focus next focusable | [actions.md](actions.md#focus-actions) |
 | `focusPrevious` | Focus previous focusable | [actions.md](actions.md#focus-actions) |
