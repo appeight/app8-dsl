@@ -77,7 +77,9 @@ Pair it with an `activityIndicator` or a thin bar that reads `helpProgress`, and
   so `onNavigate` runs for the address the view opens (and `prevent` applies to it), not for later links in the page.
   The title is not readable across sites: `titleVariable` gets the host. A site that forbids being framed is drawn as
   a plain card with its host and a link, where the host page can check it (the simulator does); `shared` has no
-  effect (the browser keeps each site's data).
+  effect (the browser keeps each site's data). A page whose server does not answer leaves the view blank and runs
+  `onError`, as a `WKWebView` after a failed load, where the host page can check it (the simulator does); a browser
+  would draw its broken-frame placeholder.
 - **Android**: planned.
 
 ## See Also

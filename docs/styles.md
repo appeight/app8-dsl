@@ -947,6 +947,8 @@ assets:
 | `truncateTail` | Truncate at the end (start…) — UIKit default |
 | `truncateMiddle` | Truncate in the middle (sta…end) |
 
+With a `numberOfLines` limit, `wordWrap`, `charWrap` and `clip` stop the text after the last allowed line with no ellipsis (UILabel's drawing with those modes; the web renderer clips whole lines since 0.7.27); the `truncate*` modes put the ellipsis on that line.
+
 ### LineHeight Types
 
 | Type | Description |
