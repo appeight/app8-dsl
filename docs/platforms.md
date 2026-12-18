@@ -267,6 +267,7 @@ A new DSL feature lands only when both columns are filled (see
 | `screen.sensorHousing` (0.7.27) | ✓ (0.7.27) | planned | See [variables.md](variables.md#sensor-housing). Earlier engines leave it empty |
 | App `overlay` (0.7.27) | ✓ (0.7.27) | planned | See [navigation.md](navigation.md#app-overlay). Earlier engines leave it out |
 | Anchored popup (`presentation.anchor`, `onFailure`) (0.7.27) | ✓ (0.7.27) | planned | See [transitions.md](transitions.md#anchored-popup). Earlier engines open a centred popup |
+| `scrollTo` action (0.7.27) | planned | planned | See [actions.md](actions.md#scroll-to). Web: done (start, end, an offset, a collection item; after the layout of the actions before it). iOS: `layoutIfNeeded`, then `setContentOffset(_:animated:)` on the scroll view or collection view. Earlier engines leave the list where it is |
 | Collection `scrollToItem` (0.7.27) | ✓ (0.7.27) | planned | See [collections.md](collections.md#scroll-to-an-item). Earlier engines leave the list where it is |
 | Popup `height: "content"`, `maxHeight` (0.7.27) | ✓ (0.7.27) | planned | See [transitions.md](transitions.md#height-from-the-content). Earlier engines open the card at the preset height |
 | Modal `dimming.material` (0.7.27) | ✓ (0.7.27) | planned | See [transitions.md](transitions.md#dimming-as-a-material). Earlier engines draw the colour |

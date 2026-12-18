@@ -220,6 +220,7 @@ A minimal app with one screen and a button:
 | `executeFunction` | Call backend function | [actions.md](actions.md#function-actions) |
 | `setState` | Change component state | [actions.md](actions.md#state-actions) |
 | `seekVideo` | Move a `video` component to a time | [actions.md](actions.md#seek-video) |
+| `scrollTo` | Scroll a `scrollView` or `collection` to its start, end, an offset or an item | [actions.md](actions.md#scroll-to) |
 | `focus` | Focus component | [actions.md](actions.md#focus-actions) |
 | `focusNext` | Focus next focusable | [actions.md](actions.md#focus-actions) |
 | `focusPrevious` | Focus previous focusable | [actions.md](actions.md#focus-actions) |

@@ -491,6 +491,48 @@ See [states.md](states.md) for state definitions.
 A playing video goes on from there; a paused one shows that frame and stays paused.
 Since 0.7.27; see [position and control](components/video.md#position-and-control).
 
+### Scroll To
+
+Moves a `scrollView` or a `collection` of the screen to its start, its end, an offset or
+(a collection) an item.
+
+```json
+{ "type": "scrollTo", "component": "linkList", "to": "end", "animated": true }
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `component` | string | | The `id` of a `scrollView` or `collection` on the screen (an expression is resolved) |
+| `to` | `"start"` / `"end"` / number / expression | `"start"` | `"start"`: the top (a horizontal one: its leading edge). `"end"`: the bottom (trailing edge). A number: points from the start |
+| `item` | expression | | A collection only, instead of `to`: the item to show, compared with each item's identity as [`scrollToItem`](collections.md#scroll-to-an-item) does (the value at `changes.itemId`, else at `id`) |
+| `position` | string | `"center"` | With `item`: where it rests, `"center"`, `"start"`, `"end"` or `"visible"` (the least scroll that shows it whole), as `scrollToItem` |
+| `offset` | number / expression | `0` | Points added to the resting place |
+| `animated` | boolean | `true` | `false`: jumps there |
+
+- The content insets count as content: `"start"` rests at the top inset and `"end"` shows
+  the bottom inset (iOS: the content height plus `adjustedContentInset.bottom` minus the
+  bounds height). The resting place is held within the scroll range, so a scroll view
+  whose content fits does not move.
+- It runs once the screen has laid out the changes made before it in the same list: a row
+  appended by the action before it is part of the content (iOS: `layoutIfNeeded`, then
+  `setContentOffset(_:animated:)`).
+- Already there, an `item` the list does not hold, or an `id` that is not a scroll view or
+  collection on the screen: nothing happens. A scroll view with `autoScroll` or `zoom`
+  ignores it.
+- It scrolls along the component's own axis. A finger on the list does not stop it; a glide
+  from a drag ends there.
+
+A list that grew under a pinned button scrolls to its end, so the new row shows:
+
+```json
+[
+  { "type": "appendToArray", "variableName": "links", "value": "{{newLink}}" },
+  { "type": "scrollTo", "component": "linkList", "to": "end" }
+]
+```
+
+Since 0.7.27 on the web renderer; iOS and Android: planned.
+
 ---
 
 ## Focus Actions
