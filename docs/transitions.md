@@ -927,6 +927,7 @@ back, the way a photo leaves a full-screen viewer. It works on the pop of a
 | `rubberBand` | bool or number | | Rubber-bands the drag and the shrink: `true` is UIKit's coefficient `0.55`, a number from 0 to 1 its own. Without it the screen follows the finger 1:1 and shrinks linearly. Since 0.7.27 |
 | `corner` | number | display's | The card's corner radius in points while it is dragged and flies, `0` for square corners. Without it the card takes the display's corners. Since 0.7.27 |
 | `holdDimming` | bool | `false` | `true` keeps `dimming` at full strength while the finger drags (and while a cancelled drag returns); it fades only as the pop finishes, with the card's flight home. Without it the dimming lightens as the drag goes on. Since 0.7.27 |
+| `cardBackground` | material | | A material (a styles reference such as `{ "id": "appBackground" }`, or a list of layers, as a view's `style.material`) drawn under the dragged screen inside the card, only while the finger has it, on its flight home and on a cancelled return. A pop a button starts draws none. Since 0.7.27 |
 
 - The drag starts at the leading edge, or with a mostly horizontal drag
   toward the dismissal anywhere a horizontal list under the finger does not
@@ -938,6 +939,15 @@ back, the way a photo leaves a full-screen viewer. It works on the pop of a
   half as dark. With `holdDimming` it stays at full strength under the finger and fades
   out only in the finish, over the flight home (a transition that draws its dimming
   as one view and animates it away only when the pop completes).
+- `cardBackground` makes the card opaque where the screen is clear (over an
+  [app background](navigation.md#app-background) the screens usually are): the
+  material fills the card under the screen, with the card's corners, scale,
+  offset and fade, from the moment the drag starts until the card has flown
+  home or back. The screen itself stays clear, so a pop a button starts still
+  uncovers the screen below as the leaving screen fades (it comes in with the
+  progress `q`; an opaque leaving screen would hold it back to about `q·q`).
+  Give the material to the screen only when the screen should be opaque at
+  rest too.
 - On a push (`mode: "push"`) the `dimming` belongs to this drag only: the push
   itself and a pop a button starts draw no dimming, and nothing dims the screen
   below while the pushed screen rests on it.
@@ -984,9 +994,16 @@ curve of a native zoom's drag-to-dismiss.
 "interactive": { "enabled": true, "follow": "free", "holdDimming": true, "threshold": 0.5, "velocity": 200, "settle": { "duration": 0.25, "finishDuration": 0.125, "spring": { "damping": 1 } } }
 ```
 
+A clear screen over the app background, dragged as an opaque page:
+
+```json
+"interactive": { "enabled": true, "follow": "free", "holdDimming": true, "cardBackground": { "id": "appBackground" }, "threshold": 0.5, "velocity": 200 }
+```
+
 Android plans it (platforms.md). Earlier engines ignore `follow` and pop
 from the edge; engines before 0.7.27 ignore `holdDimming` and lighten the
-dimming with the drag.
+dimming with the drag, and ignore `cardBackground` (a clear screen's card shows
+the dimmed screen below through it).
 
 ---
 
