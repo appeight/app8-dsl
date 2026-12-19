@@ -74,12 +74,15 @@ A `transition` value can be written four ways — identical to the
   "from": { "begin": { /* TransitionState */ }, "end": { /* … */ } },  // outgoing screen
   "to":   { "begin": { /* … */ },               "end": { /* … */ } },  // incoming screen
 
-  "reverse": "auto",              // "auto" (default) or an explicit { from, to } for an asymmetric exit
+  "reverse": "auto",              // "auto" (default) or { from, to, animation } for an asymmetric exit
+  "parts": { "stagger": 0.015, "outPhase": 0.5, "distance": 50 },  // shared only: see Composite parts
   "raise": "incoming",            // z-order: "incoming" (default) | "outgoing" — see Layering
 
   "dimming":     { "color": "#000000", "opacity": 0.4, "dismissOnTap": true },  // modal backdrop (optional)
   "interactive": { "enabled": true, "edge": "trailing", "threshold": 0.3, "velocity": 800,
-                   "settle": { "duration": 0.15, "curve": "easeOut" } },   // settle: see Interactive dismiss / pop
+                   "settle": { "duration": 0.15, "curve": "easeOut" },     // settle: see Interactive dismiss / pop
+                   "region": "full",                                        // where the pop starts: see Region
+                   "transition": { "preset": "slide" } },                   // the swipe's own transition: see Swipe transition
 
   "presentation": { /* modal-only: sized popup / sheet container — see below */ }
 }
@@ -411,6 +414,11 @@ a short card, a long list a tall one.
   changes its height, the card moves to the new height as a sheet changes detent (a spring of
   about 0.4 s without bounce). Centred cards stay centred, `bottom` sheets keep their bottom.
 - Works with every `align` and with an [anchored popup](#anchored-popup).
+- A push inside the card (a `navigation` from the screen in it, its own navigation
+  stack as in a sheet): the card takes the height of the screen on top. The push or pop
+  moves the card to the new screen's height on the same spring while the screen slides
+  in or out. Since 0.7.27 on the web renderer; iOS and Android planned (iOS: the card's
+  `preferredContentSize` from the top screen, animated alongside the push).
 
 ### Anchored popup
 
@@ -492,6 +500,7 @@ opts in by giving its `content.transition` an **element context**:
       "key": "hero",          // matched across screens
       "morph": "frameFade",   // frame | fade | frameFade (default)
       "fallback": "fade",     // fade (default) | slideTop | slideBottom | none
+      "distance": 50,         // optional: points a slideTop / slideBottom part travels (0.7.27)
       "stagger": 0.04,        // optional: delay this element's morph (composite)
       "animation": { "cubicBezier": [0.2, 0.9, 0.1, 1], "duration": 0.5 }  // optional
     },
@@ -550,13 +559,55 @@ element automatically.
   further). Since 0.7.27; earlier the real destination kept its own corner,
   scaled with the frame.
 - **`fallback`** — what happens to a keyed element with **no** counterpart on the
-  other screen: `fade` (default), `slideTop` / `slideBottom` (fade + slide), or
-  `none` (ride the backdrop).
-- **`stagger`** — delays an element's morph by N seconds (resolved as a fraction of
-  the duration), so a composite plays element-by-element.
+  other screen: `fade` (default), `slideTop` / `slideBottom` (fade + slide, 40 points
+  or `distance`), or `none` (ride the backdrop).
+- **`distance`** — points a `slideTop` / `slideBottom` part travels (since 0.7.27;
+  default the transition's `parts.distance`, else 40).
+- **`stagger`** — delays an element by N seconds inside the duration: it starts
+  later and ends with the others (a fraction of the duration), so a composite plays
+  element-by-element. It applies to a matched element's morph and to a part's fade or
+  slide (the part's since 0.7.27), and wins over the `parts` order.
 - **`animation`** — a lone hero may carry its **own** timing (any named curve,
   custom `cubicBezier`, or `spring`); for multi-element composites the
   transition-level `animation` drives and `stagger` orders the elements.
+
+### Composite parts
+
+> Since 0.7.27 on the web renderer. iOS and Android: planned. Older engines play
+> every part over the whole duration at once and slide it 40 points.
+
+A composite whose screens are built from a top part (titles, a field) and a bottom
+part (the buttons) reads best when the leaving screen's parts go first and quickly,
+and the arriving screen's parts follow one after another. `parts` on the `shared`
+transition orders the keyed elements that have **no** counterpart (their
+`fallback`); matched keys still morph from the start.
+
+```json
+{
+  "preset": "shared",
+  "animation": { "duration": 0.4, "spring": { "damping": 1 } },
+  "parts": { "stagger": 0.015, "outPhase": 0.5, "distance": 50 }
+}
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `stagger` | number (s) | `0.015` | The step between parts |
+| `outPhase` | number | `1` | The share of the duration the leaving screen's parts take (0 to 1) |
+| `distance` | number (pt) | `40` | How far `slideTop` / `slideBottom` parts travel; an element's own `distance` wins |
+
+- The parts form three groups on each screen, in the order they are drawn:
+  `slideTop`, `slideBottom` and the rest (`fade`). Within a group the n-th part
+  (from 1) starts `n × stagger` after the transition starts.
+- The leaving screen's parts fade out (and slide away) over `outPhase × duration`.
+- The arriving screen's parts start after as many steps as the leaving screen's
+  largest group has parts, then one step apart within their group, each over the whole
+  duration. The step is never longer than the duration over the arriving screen's
+  largest group.
+- Each part moves on the transition's curve or spring, fitted into its own time. The
+  transition lasts until its last part lands.
+- An element's own `stagger` replaces its place in the order.
+- The pop plays the same rules from the popped screen to the one below.
 
 `shared` also accepts `mode: "modal"`, `dimming`, and `interactive` like any other
 preset. **Reduce Motion** collapses a shared transition to a plain cross-dissolve.
@@ -593,6 +644,37 @@ By default the dismiss/pop animation is the forward transition **played backward
   }
 }
 ```
+
+`from` is the screen that leaves (the popped or dismissed one), `to` the one revealed
+under it; each goes from its `begin` to its `end`. A side left out is its forward
+counterpart played backwards. For example, the screen below rises from 100 points
+lower while it fades in, and the popped screen fades out where it is:
+
+```json
+"reverse": {
+  "from": { "begin": {}, "end": { "opacity": 0 } },
+  "to": { "begin": { "opacity": 0, "translate": { "x": 0, "y": 100 } }, "end": {} }
+}
+```
+
+A finger-driven pop plays the reverse keyframes too, and in a `shared` transition the
+matched elements still morph back.
+
+**`reverse.animation`** (since 0.7.27) gives the pop or dismiss a button or a backdrop
+tap starts its own timing: any [animation](animations.md), or `{ "id": … }`. It may be
+the only field: then the keyframes are the forward ones played backwards. A finger-driven
+pop keeps the `settle` rules. Older engines use the transition's `animation` both ways.
+
+```json
+{ "preset": "popup", "animation": { "duration": 0.4, "spring": { "damping": 0.75 } },
+  "reverse": { "animation": { "duration": 0.4, "spring": { "damping": 1 } } } }
+```
+
+| Platform | Reverse keyframes | `reverse.animation` |
+|----------|-------------------|---------------------|
+| iOS | Yes | Planned |
+| Android | Planned | Planned |
+| Web renderer | Since 0.7.27 (earlier the forward ones played back) | Since 0.7.27 |
 
 The screen that remains visible always rests at identity (full opacity, no
 transform) — a transition never leaves a screen scaled, shifted, or faded.
@@ -666,6 +748,57 @@ rubber-band via transform instead (nothing to stretch).
 
 For a custom interactive push, the engine installs its own screen-edge gesture and
 disables the system swipe-back so the two never fight.
+
+**Release.** When the transition writes `interactive`, a finger that lifts faster
+than `velocity` toward the dismissal finishes the pop; faster than `velocity` the
+other way cancels it; slower, it finishes past `threshold`. So
+`"threshold": 0.5, "velocity": 200` finishes on a flick above 200 points a second, or
+past half way below that. Since 0.7.27 a flick back cancels even past the threshold;
+earlier engines finished it. Without `interactive` a pop follows the system's rule.
+
+### Region
+
+`interactive.region` (since 0.7.27) says where the finger may start a pop:
+
+- `"edge"` (the default for a custom transition): at the leading edge.
+- `"full"`: anywhere on the screen with a mostly horizontal drag toward the
+  dismissal, except over a horizontal list or pager that can use the drag (as the
+  [free drag](#free-drag) starts). A vertical drag scrolls as usual.
+
+```json
+"interactive": { "enabled": true, "region": "full", "threshold": 0.5, "velocity": 200, "settle": { "duration": 0.15, "curve": "easeOut" } }
+```
+
+Older engines start the pop at the edge. A free drag has its own start rules and
+ignores `region`.
+
+### Swipe transition
+
+`interactive.transition` (since 0.7.27) is the transition a **finger-driven** pop plays
+instead of this one: a composite or a cross-dissolve that pops with a plain slide when
+the user swipes, and with its own keyframes from the back button. Any of the
+[reference forms](#reference-forms): a preset name, `{ "id": … }` or inline fields.
+
+```json
+{
+  "preset": "shared",
+  "parts": { "stagger": 0.015, "outPhase": 0.5, "distance": 50 },
+  "interactive": {
+    "enabled": true, "region": "full", "threshold": 0.5, "velocity": 200,
+    "settle": { "duration": 0.15, "curve": "easeOut" },
+    "transition": { "preset": "slide", "animation": { "duration": 0.3, "spring": { "damping": 1 } } }
+  }
+}
+```
+
+- The finger moves the swipe transition's keyframes (its reverse ones when it has them).
+- The release, `settle`, `region` and `threshold` / `velocity` stay this transition's;
+  the swipe transition's own `interactive` is ignored, and so is a swipe transition
+  inside it.
+- A pop from a button or a `navigation` with `isBack` plays this transition, not the swipe's.
+- With `follow: "free"` the card is the swipe: `transition` does nothing.
+
+Older engines play the transition's own keyframes under the finger.
 
 ### Free drag
 
