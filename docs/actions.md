@@ -180,7 +180,7 @@ receipt is pushed inside it, or grows back for the next step:
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `detents` | array | | The sheet's new detents, each as in [navigation's `detents`](navigation.md#sheet): `"medium"`, `"large"`, a number of points, `"content"` or an expression |
+| `detents` | array | | The sheet's new detents, each as in [navigation's `detents`](navigation.md#sheet) (`"medium"`, `"large"`, a number of points, `"content"` or an expression) |
 | `selected` | string / number / expression | | The detent the sheet moves to, one of `detents`. Default: the detent it rests at when that is still listed, else the first |
 | `animated` | boolean | `true` | `false`: the sheet takes its new height at once |
 
