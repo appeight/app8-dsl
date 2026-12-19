@@ -90,14 +90,18 @@ expression over app variables and follows them live:
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `type` | string | `none` | `none`: the new tab shows at once, as before. `fade`: the old tab's content fades out over the new one |
+| `type` | string | `none` | `none`: the new tab shows at once, as before. `fade`: the old tab's content fades out over the new one. `crossDissolve`: the new tab's content also fades in, over the old one, at the same pace (UIKit's alpha swap: halfway both are half there, and the old tab shows only through the new one's transparency). Since 0.7.27 |
 | `animation` | [Animation](../animations.md) | 0.2 s `easeOut` | Duration and curve of the fade, as elsewhere (`duration`, `curve`, `cubicBezier`, `spring`, or `{ "id": … }` from the registry) |
 
 ```json
 "tabTransition": { "type": "fade", "animation": { "duration": 0.25, "curve": "easeOut" } }
 ```
 
-- The new tab is on screen from the first frame; the fade never delays it.
+- With `fade` the new tab is on screen from the first frame; the fade never delays it.
+  With `crossDissolve` it comes in on the same curve from the first frame.
+- A `spring` in `animation` settles within its `duration`, as
+  `UIView.animate(withDuration:usingSpringWithDamping:)` does: 0.15 s with
+  damping 0.9 is about 70 % of the way after 40 ms and done by about 80 ms.
   A tab whose screen is not built yet shows as soon as it is.
 - A second tab change during a fade starts from what is on screen: the earlier
   fade goes on, the content that was showing fades out over the new tab.

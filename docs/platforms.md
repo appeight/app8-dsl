@@ -271,6 +271,7 @@ A new DSL feature lands only when both columns are filled (see
 | `selectTab` `reselect` (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#select-tab). Earlier engines do nothing on the selected tab |
 | Tab `isHidden` (0.7.27) | ✓ (0.7.27) | planned | See [tab-bar-screen.md](components/tab-bar-screen.md#hidden-tabs). Earlier engines show every tab |
 | `tabTransition` (0.7.27) | ✓ (0.7.27) | planned | See [tab-bar-screen.md](components/tab-bar-screen.md#tab-transition). Earlier engines change tabs at once on iOS; Android keeps its fade through |
+| `tabTransition` `crossDissolve` (0.7.27) | planned | planned | See [tab-bar-screen.md](components/tab-bar-screen.md#tab-transition). Web: done. iOS: animate the new tab's alpha 0 -> 1 alongside the old one's 1 -> 0. Engines without it change tabs at once (an unknown type) |
 | Pan `onBegan` / `onChanged` / `onEnded` (0.7.27) | ✓ (0.7.27) | planned | See [gestures.md](gestures.md#pan-actions). Earlier engines only write the pan's variables |
 | `gestures.pinch`, in-place `zoom` (0.7.27) | planned | planned | See [gestures.md](gestures.md#pinch). Web: done (two pointers; CSS translate/scale over the box's transform; spring back). iOS: `UIPinchGestureRecognizer`, transform = scale then translation, ancestors up to the cell unclipped while zoomed. Earlier engines ignore it |
 | Image transform properties (0.7.27) | planned | planned | See [animations.md](animations.md#where-it-works-today). Web: done. iOS: `CImageView` adopts the view's `PropertyTransformHost` |
