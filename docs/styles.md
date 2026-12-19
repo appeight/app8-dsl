@@ -837,22 +837,27 @@ adaptive glass.)
 
 ### Blur Styles
 
-| Value | Appearance |
-|-------|------------|
-| `extraLight` | Extra light blur |
-| `light` | Light blur |
-| `dark` | Dark blur |
-| `regular` | Regular blur |
-| `systemUltraThinMaterial` | Ultra thin material |
-| `systemThinMaterial` | Thin material |
-| `systemMaterial` | Standard material |
-| `systemThickMaterial` | Thick material |
-| `systemChromeMaterial` | Chrome material |
-| `systemUltraThinMaterialDark` | Dark ultra thin |
-| `systemThinMaterialDark` | Dark thin |
-| `systemMaterialDark` | Dark standard |
-| `systemThickMaterialDark` | Dark thick |
-| `systemChromeMaterialDark` | Dark chrome |
+| Value | Appearance | Blur radius (pt) |
+|-------|------------|------------------|
+| `extraLight` | Extra light blur | 20 |
+| `light` | Light blur | 30 |
+| `dark` | Dark blur | 20 |
+| `regular` | Regular blur | 30 |
+| `systemUltraThinMaterial` | Ultra thin material | 22.5 |
+| `systemThinMaterial` | Thin material | 29.5 |
+| `systemMaterial` | Standard material | 29.5 |
+| `systemThickMaterial` | Thick material | 45 |
+| `systemChromeMaterial` | Chrome material | 22.5 |
+| `systemUltraThinMaterialDark` | Dark ultra thin | 22.5 |
+| `systemThinMaterialDark` | Dark thin | 29.5 |
+| `systemMaterialDark` | Dark standard | 29.5 |
+| `systemThickMaterialDark` | Dark thick | 45 |
+| `systemChromeMaterialDark` | Dark chrome | 22.5 |
+
+The blur radius is the Gaussian's standard deviation that the platform's style
+uses (iOS 26.5: the style's backdrop blur). The `Light` variants blur as their
+adaptive styles do. Renderers that draw a style themselves blur by this radius,
+so content under a thick material is smeared as much as on iOS.
 
 ### Glass Styles
 

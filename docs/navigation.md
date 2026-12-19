@@ -365,6 +365,12 @@ pressed on the dimming and moved drags the sheet by the same amount (UIKit's she
 takes touches anywhere in the presentation); pressed and lifted without moving, it is a
 tap on the dimming and closes the sheet.
 
+On iOS 26 a sheet below its full height floats, and it lifts while a finger is down on
+it, anywhere, its buttons included: the whole sheet grows about its centre by 5 pt on
+its diagonal (about 1% for a medium sheet) in about 0.17 s and settles back when the
+finger lifts; controls inside keep their own pressed looks. A sheet at its full height
+does not lift. Since 0.7.27 on the web renderer (iOS draws it as the system does).
+
 ```json
 {
   "type": "navigation",

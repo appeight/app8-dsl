@@ -755,8 +755,12 @@ else the component that ran the action. iOS 26 draws it as a popover beside that
 component (`UIAlertController` `.actionSheet` with the popover's source view); earlier
 iOS and a component that is not on screen show the sheet from the bottom. The popover
 goes above the component when it fits, else beside it, else below; it draws no `cancel`
-button: a tap outside closes it and runs that button's action. The web renderer draws the
-same popover. Since 0.7.27; earlier engines show an alert.
+button: a tap outside closes it and runs that button's action. The popover is glass:
+the card and its arrow (a right-angled triangle pointing at the component) are one shape
+tinted by what lies behind them, the buttons are capsules that darken the glass, their
+titles in the system font's medium weight (black, a `destructive` one in the system
+red), and a soft shadow lies all round. The web renderer draws the same popover. Since
+0.7.27; earlier engines show an alert.
 
 `"anchor": "none"` presents the sheet with no source view. iOS 26 on an iPhone then draws
 it as a card centred in the safe area, like an alert (320 pt wide, corner 34): the title
