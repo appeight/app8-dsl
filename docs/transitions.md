@@ -515,6 +515,17 @@ element's frame to the incoming element's frame. **One** matched key reads as a
 zoom; **several** matched keys read as a composite. The screen-level `from`/`to`
 keyframes still animate the **backdrop** (the non-matched content) underneath.
 
+The matched elements take no part in those keyframes: while the rest of the
+arriving screen fades in and rises (a flow-over's `to.begin` of `opacity: 0` and a
+100 point offset), its matched element stays fully shown on its own path, so the
+outgoing render fading over it reads as one opaque card flying from its cell to its
+place. An element nested in a container that draws something of its own (a
+background, a border, a shadow) fades with that container. A key counts as present
+once the arriving screen's `appear` actions have run: a key made from a variable
+`appear` sets (`"{{'product-' + item.id}}"` with `item` copied from a parameter)
+matches. Since 0.7.27 on the web renderer; iOS and Android: planned (the arriving
+element still takes its screen's keyframe there).
+
 > `content.transition` carries two kinds of context, told apart by the presence of
 > `key`: on a **screen root** it is the screen's default `ScreenTransition`
 > (above); on a **child component** it is this element-participation context.
