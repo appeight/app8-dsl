@@ -654,12 +654,21 @@ and the glass becomes touch-interactive. All of the view's children move togethe
 (their mutual constraints are preserved); this is a view-level switch, not per child.
 
 Interactive glass grows while a finger is down on it, from its centre, with its content,
-and springs back when the finger lifts (`UIGlassEffect.isInteractive` on iOS 26: a top-bar
-glass pill of 81 x 44 pt is about 97 x 52 while held, a scale of about 1.19). While held it
-also lights up: its body about 20 colour levels brighter, with a bright rim along its edge,
-fading back on the lift (web since 0.7.27). A view whose own `triggers.touchDown` names a
-state draws its pressed look from that state instead: the glass still grows but does not
-light up, so the two never add up. The view's
+and springs back when the finger lifts (`UIGlassEffect.isInteractive` on iOS 26). The growth is
+uniform and makes the longer side 16 pt longer: a top-bar glass pill of 81 x 44 pt is about
+97 x 52 while held, a 48 pt circle 64. The content inside the glass (the view's children) grows
+with it by the same scale, as the system scales the glass's content view: a 48 pt glass circle's
+chevron of 11.7 x 20 pt is about 15 x 26.7 held. A button with the system `glass` or
+`prominentGlass` style (UIButton.Configuration.glass()) grows the same way, its title and image
+included. While held the glass also lights up: its body about 20 colour levels brighter, with a
+bright rim along its edge, fading back on the lift (web since 0.7.27).
+
+The press look is the system's, and a view's own pressed state applies on top of it. A view
+whose `triggers.touchDown` names a state still grows and lights up while held; the state adds
+whatever it changes (an `alpha` of 0.6 on a chevron, a tint). So a `touchDown` state of
+interactive glass must not imitate the system press: no `transform` scale to grow the glass or
+its content, no brighter material to light it, or the two add up (the content would grow
+twice). Use the state only for what the system does not draw. The view's
 own `transform` and pressed state still apply. Glass with `container` false or absent
 does not react to touches (web since 0.7.27, as iOS 26). A disabled view
 (`properties.isEnabled` false, [view.md](components/view.md)) does not grow, as a disabled
