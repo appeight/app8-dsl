@@ -430,7 +430,11 @@ Layers are drawn in array order, later ones above earlier ones, whatever their
 type: a `fill` listed after a glass `visualEffect` lies over the glass. A
 `shadow` is cast behind the shape, so shadows are drawn under every other layer
 wherever they are listed. The first `corner` applies to every layer. Children
-are drawn above the whole material. (Up to 0.7.26 the web renderer drew effects
+are drawn above the whole material and are clipped to its corner, as a view whose
+layer has a corner radius and `masksToBounds`. `interaction.clipsToBounds: false` on
+the view lets them draw past the corner: a child capsule that fills a rounded
+parent keeps its own shadow and outside outline (since 0.7.27 on the web renderer;
+iOS planned, until then the corner clips the children whatever the flag). (Up to 0.7.26 the web renderer drew effects
 above every fill and outline.)
 
 ### Layer Types
