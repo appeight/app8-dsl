@@ -69,6 +69,11 @@ of a section layout's `background` without `padding`: a `style` with a
   with no screen background moving, only the keyed parts slide and fade over the
   one background that stays put. Give the `shared` transition
   `"to": { "begin": {}, "end": {} }` so the arriving screen is not faded as a whole.
+- Blurs and glass on a clear screen (a `visualEffect` blur or glass, a glass
+  button, the tab bar over it) blur the app background behind the screen and
+  take their look from it, as they would from a picture the screen drew itself.
+  The web renderer read nothing there before 0.7.27 (light-tinted glass came out
+  plain white over the picture).
 - A screen drawn alone, as in a preview, shows the app background behind it.
 - Without `background` nothing changes. Since 0.7.26; earlier engines leave it
   out.

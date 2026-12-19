@@ -498,7 +498,7 @@ opts in by giving its `content.transition` an **element context**:
   "content": {
     "transition": {
       "key": "hero",          // matched across screens
-      "morph": "frameFade",   // frame | fade | frameFade (default)
+      "morph": "frameFade",   // frame | fade | frameFade (default) | move | fly
       "fallback": "fade",     // fade (default) | slideTop | slideBottom | none
       "distance": 50,         // optional: points a slideTop / slideBottom part travels (0.7.27)
       "stagger": 0.04,        // optional: delay this element's morph (composite)
@@ -560,6 +560,13 @@ element automatically.
   invisible, and lands on its own frame at full size and opacity. Each keeps its own
   shape and corners. Use it for elements that differ in shape (a round mark that
   becomes a wide pill), where `frameFade` would stretch the content.
+  `fly` (since 0.7.27) flies a render of the outgoing element **centre to centre at
+  its own size**, fully shown, and swaps in the real incoming element when it lands:
+  no scaling and no cross-fade (UIKit's "replace when the animation ends"). The
+  incoming element stays hidden until then. Use it for a title that moves into a
+  differently sized title, where any frame morph would stretch the text and a
+  cross-fade would show both. `scale` is not read. Earlier engines play `fly` as
+  `frameFade`.
 - **`scale`** — with `morph: "move"`, the uniform scale both elements pass through
   (default `1`, a pure move; `0.85` dips the cross-fade slightly). Read from the
   incoming element, like the other morph settings. Earlier engines play `move` as
