@@ -183,13 +183,17 @@ receipt is pushed inside it, or grows back for the next step:
 | `detents` | array | | The sheet's new detents, each as in [navigation's `detents`](navigation.md#sheet) (`"medium"`, `"large"`, a number of points, `"content"` or an expression) |
 | `selected` | string / number / expression | | The detent the sheet moves to, one of `detents`. Default: the detent it rests at when that is still listed, else the first |
 | `animated` | boolean | `true` | `false`: the sheet takes its new height at once |
+| `grabber` | boolean / expression | | Shows (`true`) or hides (`false`) the sheet's grabber in the same change, as setting `prefersGrabberVisible` inside `animateChanges`: it fades with the sheet's move. Not written: the grabber stays as it is |
 
 - It acts on the native sheet (`presentation` `sheet`, `pageSheet` or `formSheet`) the
   screen is in: the sheet's own screen or a screen pushed inside it. On a screen that is in
   no sheet (a root screen, a full-screen modal, a popup or sheet made with a `transition`)
   it does nothing.
 - The sheet moves on the system's sheet spring, the screens pushed in it with it; the
-  dimming keeps its strength. Run from a screen's `appear`, the move plays alongside the
+  dimming keeps its strength. The dimming is at its full strength at every detent the
+  sheet now has: it fades only while the sheet is dragged below the lowest of them, as
+  before, so a sheet shrunk to a small detent dims the screen under it as much as it did
+  at `large`. Run from a screen's `appear`, the move plays alongside the
   push or presentation that brings the screen in.
 - After it, a `content` detent is the height of the screen on top of the sheet's own
   stack, not of the sheet's first screen: a receipt pushed in the sheet sizes it, and the
