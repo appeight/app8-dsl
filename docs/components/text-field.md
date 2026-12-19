@@ -354,8 +354,8 @@ and the layout jumped twice.
 ## Disabled while focused
 
 `isEnabled` takes a boolean or an expression and follows it. When it turns false on the
-field that has the focus, the field keeps the focus and the keyboard and refuses every change;
-it takes the disabled look once it loses the focus. Before 0.7.27, iOS closed the keyboard.
+field that has the focus, the field keeps the focus, the keyboard and its blinking caret, and
+refuses every change; it takes the disabled look once it loses the focus. Before 0.7.27, iOS closed the keyboard.
 
 ## Disabled look
 
