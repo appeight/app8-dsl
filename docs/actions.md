@@ -648,11 +648,20 @@ coming in (a popup, a sheet): the engine gives the focus as soon as the platform
 at the latest when the presentation ends, so the keyboard comes up with the modal. Since 0.7.27.
 
 A `focus` on a screen that is being pushed in (from its `appear` or a timer that fires
-during the push) takes effect once the push has landed: the keyboard comes up after the
-screen has arrived, as UIKit shows it after a navigation push. A screen that is popped
-or dismissed lets its field go as the transition starts, so the keyboard goes down with
-it. The web renderer since 0.7.27; before, it raised the keyboard with the screen and,
-on some pops, kept it up until the screen had gone.
+during the push) takes effect at once: the keyboard comes up alongside the push, as UIKit
+raises it for a field that becomes first responder in `viewWillAppear`. For a keyboard that
+comes up after the screen has arrived (UIKit's `viewDidAppear`), focus the field from the
+screen's `didAppear` event:
+
+```json
+"onEvent": [{ "event": "didAppear", "action": { "type": "focus", "target": "email" } }]
+```
+
+A screen that is popped or dismissed lets its field go as the transition starts, so the
+keyboard goes down with it. During a back swipe (iOS) the keyboard of the screen the finger
+pops follows the finger: it sinks by the swipe's progress, rises back with a cancelled swipe
+and leaves with a finished one. The web renderer since 0.7.27 (an earlier 0.7.27 web build
+held a focus during a push until the push had landed).
 
 ### Focus Next
 
