@@ -100,6 +100,7 @@ Engines before 0.7.27 skip divider entries (no `id`), so the groups run together
 | `hidden` | [boolean](variables.md#boolean-coercion)/expression | No | Default `false` |
 | `selected` | [boolean](variables.md#boolean-coercion)/expression | No | Default `false`. The row carries the checkmark (the current sort, filter or choice). Since 0.7.27 |
 | `actions` | Action[] | Yes | Run after the menu closes. A navigation here keeps its own transition (a zoom from the source element runs once the preview has shrunk back onto it), as the system "Open" item does |
+| `runsImmediately` | boolean | No | Default `false`. `true` runs `actions` as the menu starts to close, as a plain `UIAction` handler does, instead of once it has closed: a popup or sheet the item presents comes up while the menu and the dim fade (about 0.2 s sooner). Leave it off for a zoom from the source element, which should grow from the card at rest. Since 0.7.27 |
 
 ### Menu on tap
 

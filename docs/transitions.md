@@ -777,6 +777,7 @@ dismiss finishes once the finger lifts, and how a cancelled one returns:
 | `curve` | string | `easeInOut` | `linear`, `easeIn`, `easeOut` or `easeInOut`, the [animation](animations.md) curve names |
 | `cubicBezier` | number[4] | | A custom curve, as in an animation. Wins over `curve` |
 | `spring` | object | | `{ "damping": 0.8 }`, 0 to 1: a [free drag](#free-drag) returns and flies home on this spring, over `duration` (the transition's own without it). Since 0.7.27; an edge drag ignores it |
+| `finishDuration` | number | `duration` | Seconds a completed [free drag](#free-drag) takes to fly home, when it should differ from the return (a cancelled drag keeps `duration`). Since 0.7.27; an edge drag ignores it |
 
 Without `settle` the release settles as described above: an ease-in-out over
 the rest of the `animation` duration. A `settle` without `duration` keeps that
@@ -899,8 +900,13 @@ back, the way a photo leaves a full-screen viewer. It works on the pop of a
   it. A `slide` push has no matched elements; its card fades and shrinks where
   it is.
 - Otherwise the screen springs back to full size. Both take `settle`:
-  its `spring`, its `duration`, or its curve; without a settle a spring
+  its `spring`, its `duration` (`finishDuration` for the flight home when
+  it has one), or its curve; without a settle a spring
   with damping 0.86 over the transition's duration (0.42 s on the way back).
+  A spring over a duration settles within it, as
+  `UIView.animate(withDuration:usingSpringWithDamping:)` does: a
+  `{ "duration": 0.25, "spring": { "damping": 1 } }` settle is about
+  two-thirds of the way after 75 ms and done at 0.25 s.
 - The `from` and `to` keyframes do not play on a free pop: the card is the
   exit. A pop from a back button plays them as before.
 - While the finger is down the tab bar stays hidden if the popped screen
