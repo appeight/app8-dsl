@@ -390,7 +390,8 @@ drag between them. Each entry is one of:
 
 Omitting `detents` defaults to a single `large` detent. Scrolling the content past
 its top grows the sheet to the next detent. Set **`grabber: false`** to hide the
-drag indicator (it's shown by default). For a fully custom-styled bottom card (your
+drag indicator (it's shown by default). An action changes the detents while the sheet is
+shown: [`setSheetDetents`](actions.md#change-a-sheets-detents). For a fully custom-styled bottom card (your
 own size, corner radius, shadow, and dismiss animation) use the engine-driven
 [`sheet` transition preset](transitions.md#sized-modal-presentation-popups--sheets)
 instead.

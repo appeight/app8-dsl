@@ -208,6 +208,7 @@ A minimal app with one screen and a button:
 | `dismiss` | Close modal | [actions.md](actions.md#dismiss-modal) |
 | `completeFlow` | Finish flow, go to destination | [actions.md](actions.md#complete-flow) |
 | `selectTab` | Switch tab | [actions.md](actions.md#select-tab) |
+| `setSheetDetents` | Change the detents of the sheet the screen is in, while it is shown | [actions.md](actions.md#change-a-sheets-detents) |
 | `updateVariable` | Set variable value | [actions.md](actions.md#variable-actions) |
 | `incrementVariable` | Add to number | [actions.md](actions.md#increment-number) |
 | `toggleArrayValue` | Add/remove from array | [actions.md](actions.md#toggle-array-value) |

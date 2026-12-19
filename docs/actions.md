@@ -167,6 +167,59 @@ whose values are evaluated once, before the dismissal:
 }
 ```
 
+### Change a sheet's detents
+
+Gives the sheet the screen is in new [detents](navigation.md#sheet) while it is shown, and
+moves it to one of them, as UIKit's `sheetPresentationController.animateChanges` with new
+`detents` and `selectedDetentIdentifier`. A sheet that shrinks to a receipt once the
+receipt is pushed inside it, or grows back for the next step:
+
+```json
+{ "type": "setSheetDetents", "detents": ["content"] }
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `detents` | array | | The sheet's new detents, each as in [navigation's `detents`](navigation.md#sheet): `"medium"`, `"large"`, a number of points, `"content"` or an expression |
+| `selected` | string / number / expression | | The detent the sheet moves to, one of `detents`. Default: the detent it rests at when that is still listed, else the first |
+| `animated` | boolean | `true` | `false`: the sheet takes its new height at once |
+
+- It acts on the native sheet (`presentation` `sheet`, `pageSheet` or `formSheet`) the
+  screen is in: the sheet's own screen or a screen pushed inside it. On a screen that is in
+  no sheet (a root screen, a full-screen modal, a popup or sheet made with a `transition`)
+  it does nothing.
+- The sheet moves on the system's sheet spring, the screens pushed in it with it; the
+  dimming keeps its strength. Run from a screen's `appear`, the move plays alongside the
+  push or presentation that brings the screen in.
+- After it, a `content` detent is the height of the screen on top of the sheet's own
+  stack, not of the sheet's first screen: a receipt pushed in the sheet sizes it, and the
+  sheet follows the screen on top as screens are pushed and popped inside it. Pin the
+  screen's last child to its bottom, as for [a sheet as tall as its
+  content](navigation.md#sheet-as-tall-as-its-content).
+- The person can still drag the sheet between the new detents; a drag down past the
+  lowest one dismisses it as before.
+- To change the height for the screen under a pushed one, change it before the pop:
+  `[{ "type": "setSheetDetents", "detents": ["large"] }, { "type": "navigation", "isBack": true }]`.
+  Run after the pop, the action belongs to a screen that is no longer in the sheet and
+  does nothing.
+
+```json
+{
+  "type": "screen",
+  "id": "receipt",
+  "content": {
+    "onEvent": [
+      { "event": "appear", "action": { "type": "setSheetDetents", "detents": ["content"] } }
+    ]
+  }
+}
+```
+
+Since 0.7.27 on the web renderer; iOS (`animateChanges`) and Android (the bottom sheet's
+new anchors) planned. An engine that does not know it skips it (see [unknown action
+types](#unknown-action-types)) and the sheet keeps the detents it was opened with; iOS and
+Android engines before 0.7.27 reject the screen instead.
+
 ### Complete Flow
 
 Finish current flow and navigate to another flow.
