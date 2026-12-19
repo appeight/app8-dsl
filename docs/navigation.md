@@ -360,7 +360,10 @@ Standard navigation push with back button.
 ### Sheet
 
 iOS-style bottom sheet (native `UISheetPresentationController`), with a grabber and
-swipe-to-dismiss.
+swipe-to-dismiss. The swipe may begin on the sheet or on the dimming above it: a finger
+pressed on the dimming and moved drags the sheet by the same amount (UIKit's sheet pan
+takes touches anywhere in the presentation); pressed and lifted without moving, it is a
+tap on the dimming and closes the sheet.
 
 ```json
 {

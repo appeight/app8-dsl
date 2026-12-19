@@ -570,7 +570,11 @@ element automatically.
   there is no hand-off snap at completion. `fade` cross-dissolves **without** moving
   the frame — use it for co-located elements. `frame` slides a single opaque source
   render into place with **no** dissolve, revealing the real destination at the end
-  — use it when source and destination are visually identical.
+  — use it when source and destination are visually identical. A completed free drag
+  (`interactive.follow: "free"`) flies the leaving element home the same way when the
+  element it lands on has `frame` or `fly`: one opaque render, the real element shown
+  when it lands (since 0.7.27 on the web renderer; with `frameFade` the render fades out
+  over the real element as before).
   `move` (since 0.7.27) moves the element **centre to centre at one uniform scale**
   instead of stretching its frame: a render of the outgoing element flies to the
   incoming element's centre, passing from its own size to `scale` and fading out,

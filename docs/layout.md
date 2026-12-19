@@ -508,7 +508,8 @@ This pins `self.height == safeCard.height @ required`. Combined with content-dri
 The component stays 16pt above the keyboard. When keyboard is hidden, it uses the view's bottom safe area.
 This is UIKit's keyboard layout guide (`view.keyboardLayoutGuide.topAnchor`): a field's `inputAccessory` counts as
 keyboard, and the component moves with the keyboard on its own duration and curve, and with the finger when a scroll
-view dismisses the keyboard interactively.
+view dismisses the keyboard interactively. A layout the keyboard lifted comes down with it when the keyboard closes
+(a `dismissKeyboard` before a popup): it slides, it does not jump to its rest at the first frame (web renderer since 0.7.27).
 
 ### Align with Sibling
 
