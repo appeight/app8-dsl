@@ -594,6 +594,13 @@ A `focus` from a screen's `appear` event or an early timer works on a modal that
 coming in (a popup, a sheet): the engine gives the focus as soon as the platform lets it,
 at the latest when the presentation ends, so the keyboard comes up with the modal. Since 0.7.27.
 
+A `focus` on a screen that is being pushed in (from its `appear` or a timer that fires
+during the push) takes effect once the push has landed: the keyboard comes up after the
+screen has arrived, as UIKit shows it after a navigation push. A screen that is popped
+or dismissed lets its field go as the transition starts, so the keyboard goes down with
+it. The web renderer since 0.7.27; before, it raised the keyboard with the screen and,
+on some pops, kept it up until the screen had gone.
+
 ### Focus Next
 
 Move focus to next focusable component.

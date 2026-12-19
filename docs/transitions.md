@@ -800,7 +800,17 @@ than `velocity` toward the dismissal finishes the pop; faster than `velocity` th
 other way cancels it; slower, it finishes past `threshold`. So
 `"threshold": 0.5, "velocity": 200` finishes on a flick above 200 points a second, or
 past half way below that. Since 0.7.27 a flick back cancels even past the threshold;
-earlier engines finished it. Without `interactive` a pop follows the system's rule.
+earlier engines finished it. Without `interactive` a pop follows the system's rule
+(UINavigationController's back swipe): a flick either way decides, otherwise the pop
+finishes only past half way.
+
+How far and how fast are measured as UIKit's pan measures them: the distance counts
+from where the drag began (past the touch slop of about 10 points, so a finger lifted
+half the screen away from its touch-down has moved the screen a little less than half
+way), and the speed is that of the last 0.1 s before the lift, so a finger held still
+before lifting has none: it never finishes on speed, however fast it moved earlier.
+The web renderer before 0.7.27 counted from the touch-down and kept a small speed from
+a held finger, so a swipe held at half way finished where iOS cancels.
 
 ### Region
 
