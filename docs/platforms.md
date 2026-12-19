@@ -341,6 +341,8 @@ A new DSL feature lands only when both columns are filled (see
 | `now()` to the millisecond, `timestamp()` (0.7.27) | planned | planned | See [variables.md](variables.md#clock-date-arithmetic-and-the-week). Web: done. iOS: `isoString` keeps the fraction (`.withFractionalSeconds` when non-zero), `timestamp` in the evaluator and `DependencyExtractor.timeFunctions` |
 | `updateVariable` `animation` (animated value, `start`) (0.7.27) | planned | planned | See [actions.md](actions.md#animated-value). Web: done (`requestAnimationFrame`). iOS: a `CADisplayLink` writing the variable per frame |
 | Per-property animation `delay`; no implicit fade of `style` changes; a composite part's own change kept (0.7.27, web fixes) | ✓ | planned | See [animations.md](animations.md#notes), [transitions.md](transitions.md#composite-parts). iOS composite parts: planned with Composite parts |
+| `alpha` and the transform properties (bare or animated, `repeat`) on every component (0.7.27) | planned | planned | See [animations.md](animations.md#where-it-works-today). Web: done (the component's box). iOS: bind them in the base view (as `CView` does for `alpha`, `transformScale`, `transformTranslateX/Y`, `transformRotation`) for every component |
+| Screen event `didAppear` (`delay`) (0.7.27) | planned | planned | See [actions.md](actions.md#when-didappear-runs). Web: done (the settled top screen, as `native` visibility). iOS: `viewDidAppear` of the screen's controller; decode the event (older engines reject the screen) |
 | `app.platforms` floors | planned | planned | DSL 1.1 |
 
 Exact Android chrome numbers (heights, paddings, icon sizes, motion) and their

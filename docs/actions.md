@@ -1513,7 +1513,8 @@ Screen lifecycle and timer events.
 
 | Event | When |
 |-------|------|
-| `appear` | Screen appeared |
+| `appear` | The screen is built, before its first frame (see [When appear runs](#when-appear-runs)) |
+| `didAppear` | The screen is on top and its presentation transition has finished; again each time it comes back on top (see [When didAppear runs](#when-didappear-runs)) |
 | `disappear` | Screen will disappear |
 | `timer` | Timer fired |
 | `keyboardWillShow` | The keyboard starts to come up, or its height changes while it is up (see [Keyboard events](#keyboard-events)) |
@@ -1558,6 +1559,46 @@ finish later, as everywhere; everything after the first of them runs in order af
 > write variables (`updateVariable`, `updateMultipleVariables`, `incrementVariable`, the array
 > actions, and `if` / `with` / `forEach` made only of those) while it renders the screen, and the
 > rest after the screen is mounted.
+
+### When didAppear runs
+
+`didAppear` runs once the screen is shown and still, as UIKit's `viewDidAppear`: after a push has
+landed, a sheet or a modal has finished coming up, a tab is selected, and on the first screen once
+the app shows it. `appear` has run long before (while the screen was built). Use it for what must
+start when the person can see the whole screen, such as a countdown that closes a sheet 5 seconds
+after it has finished presenting, instead of guessing the transition's length with a timer.
+
+```json
+{
+  "onEvent": [
+    { "event": "appear", "action": { "type": "updateVariable", "variableName": "progress", "value": 0 } },
+    {
+      "event": "didAppear",
+      "action": { "type": "updateVariable", "variableName": "progress", "value": 1, "animation": { "duration": 5, "curve": "linear" } }
+    },
+    { "event": "didAppear", "delay": 5, "action": { "type": "dismiss" } }
+  ]
+}
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `delay` | number | 0 | Seconds after the transition has finished before the action runs |
+| `action` | Action | | What runs |
+
+- It runs again each time the screen comes back on top and settles: a screen pushed over it is
+  popped, a full-screen modal over it is closed, its tab is selected again, a back swipe that was
+  let go of is cancelled. Guard the action with a variable when it must run once.
+- A `delay` counts while the app runs (it waits while the app is paused) and is dropped when the
+  screen stops being the top one before it ends: a screen pushed over it, a sheet over it, the
+  screen closed. It starts again from the beginning on the next `didAppear`.
+- On a host that does not navigate (a design canvas, a still preview) it runs a frame after the
+  screen is first drawn.
+
+> Since 0.7.27 on the web renderer. iOS and Android planned (iOS `viewDidAppear` of the screen's
+> controller, Android once the screen's enter transition ends). Engines that do not know it reject
+> the screen (iOS and Android decode `appear`, `disappear` and `timer` only): set
+> `minEngineVersion` 0.7.27 when a bundle uses it.
 
 ### On Appear
 

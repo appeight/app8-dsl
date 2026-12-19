@@ -314,11 +314,12 @@ evaluates to one, like the color fields above:
 - A number in a string (`"0.5"`) is read as the number. A result outside 0…1 is
   clamped; a result that is not a number, and any other value (an object, an
   array), leaves `alpha` unset (1) with a `value.ignored` warning.
-- `properties.alpha` on a `view` (an expression with its own `animation`) stays
-  the way to animate opacity with a custom timing.
-- `properties.alpha` is a `view`'s only. On any other component (a label, an image,
-  a button…) every engine ignores it and the lint warns (`alpha.notViewProperty`):
-  write `style.alpha` there.
+- `properties.alpha` (an expression with its own `animation`) stays the way to
+  animate opacity with a custom timing. Since 0.7.27 on the web renderer every
+  component takes it (a label, an icon, a stack…), see
+  [Per-property animations](animations.md#where-it-works-today); iOS and Android
+  read it on a `view` only for now, so on other components write `style.alpha`
+  when the change need not animate, or set `minEngineVersion` 0.7.27.
 
 > Since 0.7.17 on iOS and Android; the web renderer always resolved it. Older iOS
 > engines failed the style on an expression: the component lost its style, and a

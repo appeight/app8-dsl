@@ -151,7 +151,8 @@ See [actions.md — Event Triggers](../actions.md#event-triggers) for full refer
 
 | Event | Description |
 |-------|-------------|
-| `appear` | Screen has appeared (viewDidAppear) |
+| `appear` | The screen is built, before its first frame ([when appear runs](../actions.md#when-appear-runs)) |
+| `didAppear` | The screen is on top and its presentation transition has finished (viewDidAppear); a `delay` counts from then ([when didAppear runs](../actions.md#when-didappear-runs)) |
 | `disappear` | Screen has disappeared (viewDidDisappear) |
 | `timer` | Fires once after a `delay` (seconds) |
 | `keyboardWillShow`, `keyboardWillHide`, `keyboardWillChangeFrame` | The keyboard moves; `keyboard` holds its frame, duration and curve. See [keyboard events](../actions.md#keyboard-events) |

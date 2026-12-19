@@ -174,6 +174,7 @@ Property values that drive animatable view properties accept an optional `animat
 |---|---|
 | `view` | `transformScale`, `transformTranslateX`, `transformTranslateY`, `transformRotation`, `alpha`, `backgroundColor` |
 | `image` | `transformScale`, `transformTranslateX`, `transformTranslateY`, `transformRotation`, as on a `view` (since 0.7.27 on the web renderer; iOS planned, where an image ignores them) |
+| every component (`label`, `button`, `icon`, `image`, `stackView`, `scrollView`, `collection`, …) | `alpha`, `transformScale`, `transformTranslateX`, `transformTranslateY`, `transformRotation`, as on a `view`: bare or wrapped with an `animation`, the same legacy timings, `repeat` loops (since 0.7.27 on the web renderer; iOS and Android planned, where only a `view` reads them) |
 | every component | `isHidden` (see [Animated visibility](#animated-visibility)) |
 | `label` | `backgroundColor` |
 | `icon` | `tintColor`, `backgroundColor` |
@@ -190,6 +191,25 @@ When a variable change fires and the property is animatable, the runtime picks a
    - `alpha`: `0.25s easeOut`
    - `shape.progress`: derived from the legacy `animationDuration` + `animationCurve` siblings on the same Properties object
    - All other color/visual properties: instantaneous (matches what they did before)
+
+So a label, an icon or a stack that fades and slides in with a spring (the `UIView.animate` of a
+label's `alpha` and `transform` in a source app) takes the properties itself, with no wrapper view:
+
+```json
+{
+  "type": "label",
+  "content": {
+    "properties": {
+      "text": "Saved",
+      "alpha": { "value": "{{shown ? 1 : 0}}", "animation": { "duration": 0.5, "spring": { "damping": 0.8, "velocity": 0 } } },
+      "transformTranslateY": { "value": "{{shown ? 0 : 12}}", "animation": { "duration": 0.5, "spring": { "damping": 0.8, "velocity": 0 } } }
+    }
+  }
+}
+```
+
+The component's box takes them: a stack fades with everything in it. When a component has both
+`properties.alpha` and `style.alpha`, the property wins, as on a view.
 
 Per-property animation also takes precedence over the active state animation. Rationale: an author who attached a descriptor to *this property* expects it to win over a generic state transition.
 
