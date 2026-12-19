@@ -502,6 +502,8 @@ opts in by giving its `content.transition` an **element context**:
       "fallback": "fade",     // fade (default) | slideTop | slideBottom | none
       "distance": 50,         // optional: points a slideTop / slideBottom part travels (0.7.27)
       "stagger": 0.04,        // optional: delay this element's morph (composite)
+      "rank": 2,              // optional: place in its part group's list (composite parts, 0.7.27)
+      "counted": false,       // optional: leave it out of the group sizes (composite parts, 0.7.27)
       "animation": { "cubicBezier": [0.2, 0.9, 0.1, 1], "duration": 0.5 }  // optional
     },
     /* … */
@@ -596,6 +598,8 @@ element automatically.
   later and ends with the others (a fraction of the duration), so a composite plays
   element-by-element. It applies to a matched element's morph and to a part's fade or
   slide (the part's since 0.7.27), and wins over the `parts` order.
+- **`rank`** and **`counted`** — where an unmatched element sits in the
+  [composite parts](#composite-parts) order (since 0.7.27).
 - **`animation`** — a lone hero may carry its **own** timing (any named curve,
   custom `cubicBezier`, or `spring`); for multi-element composites the
   transition-level `animation` drives and `stagger` orders the elements.
@@ -654,6 +658,38 @@ had when the transition started, so a part shown during it stayed hidden.
   transition lasts until its last part lands.
 - An element's own `stagger` replaces its place in the order.
 - The pop plays the same rules from the popped screen to the one below.
+
+**Declared order.** A screen can list its parts instead of leaving the order to
+where they are drawn: an element's `rank` (a number) is its place in its
+group's list, counted from the top of the screen, the way a screen keeps its
+top and bottom components in a list. Once any part of a group has a `rank`,
+`order` runs over the ranks instead of the vertical centres: `insideOut` starts
+the top group at its highest rank and the bottom group at its lowest, `outsideIn`
+the other way, `document` with the lowest rank. A group's unranked parts count as
+listed after the ranked ones, in document order (so under `insideOut` they lead
+the top group and close the bottom one). The rest (`fade`) run in rank order once
+they have ranks. A rank orders only the element's own fade or slide: the same
+key matched on another screen morphs from the start as usual, where a pinned
+`stagger` would also delay its morph.
+
+**Counted parts.** `counted: false` keeps a part in the order but leaves it out of
+the group sizes: it does not lengthen the arriving parts' wait (the leaving
+screen's largest group) or shorten the step (the arriving screen's largest
+group). Use it for a keyed element that has a counterpart on other screens and
+is a part only when it has none, so the screen's timing stays that of its own
+parts whatever the other screen is:
+
+```json
+{ "key": "searchField", "fallback": "slideTop", "rank": 3, "counted": false }
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `rank` | number | | The part's place in its group's list, from the top; with ranks, `order` follows them instead of the centres |
+| `counted` | bool | `true` | `false`: in the order, out of the group sizes |
+
+Since 0.7.27 on the web renderer; iOS and Android: planned. Earlier engines
+ignore both and order the parts by their centres (0.7.27) or the document order.
 
 `shared` also accepts `mode: "modal"`, `dimming`, and `interactive` like any other
 preset. **Reduce Motion** collapses a shared transition to a plain cross-dissolve.
@@ -885,6 +921,7 @@ back, the way a photo leaves a full-screen viewer. It works on the pop of a
 | `scale` | number | `0.6` | The smallest the screen shrinks to, 0.2 to 1 |
 | `rubberBand` | bool or number | | Rubber-bands the drag and the shrink: `true` is UIKit's coefficient `0.55`, a number from 0 to 1 its own. Without it the screen follows the finger 1:1 and shrinks linearly. Since 0.7.27 |
 | `corner` | number | display's | The card's corner radius in points while it is dragged and flies, `0` for square corners. Without it the card takes the display's corners. Since 0.7.27 |
+| `holdDimming` | bool | `false` | `true` keeps `dimming` at full strength while the finger drags (and while a cancelled drag returns); it fades only as the pop finishes, with the card's flight home. Without it the dimming lightens as the drag goes on. Since 0.7.27 |
 
 - The drag starts at the leading edge, or with a mostly horizontal drag
   toward the dismissal anywhere a horizontal list under the finger does not
@@ -892,7 +929,10 @@ back, the way a photo leaves a full-screen viewer. It works on the pop of a
 - The screen follows the finger: 1:1 toward the dismissal, with a rubber band
   the other way and vertically. It shrinks with the horizontal distance down
   to `scale`, takes the display's corners (or `corner`), and the screen below shows through
-  `dimming` (black at 30% without one), lighter as the drag goes on.
+  `dimming` (black at 30% without one), lighter as the drag goes on: at half way it is
+  half as dark. With `holdDimming` it stays at full strength under the finger and fades
+  out only in the finish, over the flight home (a transition that draws its dimming
+  as one view and animates it away only when the pop completes).
 - Progress is the horizontal distance over the screen's width. Lifting the
   finger past `threshold`, or faster than `velocity` points a second toward the
   dismissal, completes the pop: each matched element flies from where it is in
@@ -932,8 +972,13 @@ curve of a native zoom's drag-to-dismiss.
 "interactive": { "enabled": true, "follow": "free", "scale": 0.4, "rubberBand": 0.55, "threshold": 0.3, "velocity": 600 }
 ```
 
+```json
+"interactive": { "enabled": true, "follow": "free", "holdDimming": true, "threshold": 0.5, "velocity": 200, "settle": { "duration": 0.25, "finishDuration": 0.125, "spring": { "damping": 1 } } }
+```
+
 Android plans it (platforms.md). Earlier engines ignore `follow` and pop
-from the edge.
+from the edge; engines before 0.7.27 ignore `holdDimming` and lighten the
+dimming with the drag.
 
 ---
 

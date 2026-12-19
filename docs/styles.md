@@ -1371,6 +1371,43 @@ symbol without layers for a mode draws in monochrome. A variable symbol (`wifi`,
 | `original` | Render with original colors |
 | `template` | Render as template (uses tint color) |
 
+### Tint dimming
+
+While a system sheet (`presentation` `sheet`, `pageSheet` or `formSheet`, at any
+detent), an alert or an action sheet is up, everything under it draws its tint
+colour dimmed, as UIKit does (`tintAdjustmentMode` `.dimmed` on the presenting
+views). Nothing has to be declared: it follows from what is drawn in the tint.
+
+- **Dimmed:** an icon's SF Symbol or template image in its `tintColor` / `tint`
+  (or the system tint), a symbol in the `hierarchical` mode without a
+  `hierarchicalColor`, an image with `renderingMode` `alwaysTemplate`, and a button
+  with `style.system` of variant `plain`, `tinted`, `filled`, `borderedTinted` or
+  `borderedProminent`.
+- **The dimmed tint** is the colour's luminance as a grey, at 80% of the colour's
+  alpha: black becomes black at 0.8 (51 over white), the system blue `#0088FF` a
+  grey of 134 at 0.8 (158 over white), `#FF383C` 138 at 0.8. The luminance weighs
+  the linear sRGB channels 0.2225 / 0.7169 / 0.0606 and is encoded back with the
+  sRGB curve. The same in dark mode.
+- **A system button** takes its disabled look instead: the fill becomes the system
+  fill (`rgba(118,118,128,0.12)`, dark `0.24`) and the title and image the tertiary
+  label colour (`rgba(60,60,67,0.3)`, dark `rgba(235,235,245,0.3)`); a `plain`
+  button's title black at 0.18 in light mode. Its own `tint` and `foreground` dim
+  too. `glass`, `prominentGlass` and `gray` buttons are not dimmed by the web
+  renderer (iOS greys a `prominentGlass` one).
+- **Not dimmed:** a label's or text field's text colour, a view's fill or
+  material, a symbol's `palette` or `multicolor` colours, an image drawn in its
+  own colours.
+- **Not dimming:** a full-screen or over-full-screen modal, a cross-dissolve, and
+  every transition presentation (`popup` and `sheet` presets, a custom `presentation`
+  block): only UIKit's own sheets and alerts dim.
+- **Timing:** the tint eases into its dimmed form with the presentation (about half
+  way at 0.1 s, done by about 0.35 s) and back as the sheet or alert goes away.
+
+Measured on the iOS 26.5 simulator (template symbols, `UIButton.Configuration`
+buttons, a label and a view under each presentation style). Since 0.7.27 on the web
+renderer; the iOS engine gets it from UIKit. Earlier web renderers drew the tint
+unchanged under a sheet.
+
 ### TextFieldStyle
 
 | Property | Type |
