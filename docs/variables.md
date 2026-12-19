@@ -359,6 +359,7 @@ and what reads it updates when the window changes size.
 | `screen.height` | height of the window |
 | `screen.safeArea.top`, `.bottom`, `.left`, `.right` | the window's safe area: what the status bar and the home indicator cover. Navigation bars and tab bars do not count |
 | `screen.sensorHousing.x`, `.y`, `.width`, `.height` | the box of the camera housing at the top of the screen (the Dynamic Island or the notch); zeros without one. See [Sensor housing](#sensor-housing). Since 0.7.27 |
+| `screen.cornerRadius` | the radius of the display's own corners; 0 on a square screen. See [Display corners](#display-corners). Since 0.7.27 |
 
 ```json
 "height": "{{ screen.width * 0.6 }}"
@@ -409,6 +410,50 @@ Phones that share a window size and safe area are not told apart, so a model
 whose housing differs from the others of its size gets the row above (the
 notch of the first 390 × 844 phones was wider; a later 402 × 874 phone has a
 narrower island). The web renderer uses the simulated device's own housing.
+
+### Display corners
+
+> Since 0.7.27 on the web renderer; iOS and Android are planned. Earlier
+> engines resolve it to nothing.
+
+`screen.cornerRadius` is the radius of the display's rounded corners in
+points: 0 on a screen with square corners (a home button phone). A card inset
+by `m` from the bottom and the sides of the screen looks concentric with the
+display when its bottom corners take the display's radius less the inset:
+
+```json
+{ "id": "cardShape", "type": "material", "content": [
+  { "id": "top", "type": "corner", "content": { "radius": 30, "corners": ["topLeft", "topRight"] } },
+  { "id": "bottom", "type": "corner", "content": { "radius": "{{ max(screen.cornerRadius - 10, 0) }}", "corners": ["bottomLeft", "bottomRight"] } }
+] }
+```
+
+It reads in [numbers that follow the screen](#numbers-that-follow-the-screen)
+like the rest of `screen`, so a radius, a margin or a constant may use it.
+It is the display's radius whatever the window's size and orientation.
+
+The engine works it out from public facts only: the window's size and its top
+safe area. A known screen takes its row in this table:
+
+| Window (points) | Safe area top | Corner radius |
+|-----------------|---------------|---------------|
+| 320 × 568, 375 × 667, 414 × 736 | 20 | 0 |
+| 375 × 812 | 44 | 39 |
+| 375 × 812 | 50 | 44 |
+| 414 × 896 | 44 | 39 |
+| 414 × 896 | 48 | 41.5 |
+| 390 × 844 | 47 | 47.33 |
+| 428 × 926 | 47 | 53.33 |
+| 393 × 852 | 59 | 55 |
+| 430 × 932 | 59 | 55 |
+| 402 × 874 | 62 | 62 |
+| 440 × 956 | 62 | 62 |
+| 420 × 912 | 68 | 62 |
+
+Any other window is 0 when its bottom safe area is 0 (a home button screen),
+and otherwise takes the row of the known phone closest to it in width. The web
+renderer uses the simulated device's own display radius; an Android device
+gives its display's corner radius in dp.
 
 ### Numbers that follow the screen
 

@@ -544,6 +544,21 @@ Corner radius configuration.
 | `curve` | Curve | `circular` | Corner curve type |
 | `corners` | string[] | all four | Corners to round: `topLeft`, `topRight`, `bottomLeft`, `bottomRight`. The others stay square. The corners are physical: left stays left in right-to-left layouts. Since 0.7.26 |
 
+A material may hold several corner layers, each naming its own `corners` with
+its own `radius`: a card with top corners of 30 and bottom corners that follow
+the display ([display corners](variables.md#display-corners)). Each corner takes
+the radius of the first corner layer that names it (a layer without `corners`
+names all four); a corner no layer names stays square. Such a shape is drawn
+with circular corners. Since 0.7.27 on the web renderer; iOS and Android are
+planned, and until then only the first corner layer counts.
+
+```json
+"material": [
+  { "corner": { "radius": 30, "corners": ["topLeft", "topRight"] } },
+  { "corner": { "radius": 20, "corners": ["bottomLeft", "bottomRight"] } }
+]
+```
+
 ### Radius
 
 `radius` accepts an absolute or a relative value. A relative radius is a
