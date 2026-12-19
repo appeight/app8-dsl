@@ -182,6 +182,7 @@ A minimal app with one screen and a button:
 |------|-------------|-----|
 | `activityIndicator` | Spinner for indeterminate waits | [components/activity-indicator.md](components/activity-indicator.md) |
 | `shimmer` | Skeleton loading placeholder | [components/shimmer.md](components/shimmer.md) |
+| `emitter` | Particle bursts and streams (confetti, snow) (0.7.27) | [components/emitter.md](components/emitter.md) |
 | `camera` | The live camera, children over it (0.7.27) | [components/camera.md](components/camera.md) |
 | `pageControl` | Page-indicator dots | [components/page-control.md](components/page-control.md) |
 

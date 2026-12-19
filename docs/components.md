@@ -227,6 +227,7 @@ Each component type has its own reference doc with its `properties`, styling, an
 | `shape` | Arc rings, bars, circles, dividers | [components/shape.md](components/shape.md) |
 | `activityIndicator` | Spinner for indeterminate waits | [components/activity-indicator.md](components/activity-indicator.md) |
 | `shimmer` | Skeleton loading placeholder | [components/shimmer.md](components/shimmer.md) |
+| `emitter` | Particle bursts and streams (confetti, snow) (0.7.27) | [components/emitter.md](components/emitter.md) |
 | `camera` | The live camera, children over it; `takePhoto`, `startRecording`, `stopRecording`; reads codes (0.7.27) | [components/camera.md](components/camera.md) |
 | `pageControl` | Page-indicator dots | [components/page-control.md](components/page-control.md) |
 | `native` | Host-registered native view with props, events and a DSL fallback | [components/native.md](components/native.md) |
