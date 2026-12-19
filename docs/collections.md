@@ -1052,6 +1052,9 @@ Write the current scroll offset to a variable. The value updates as the user scr
 ```
 
 The value written is the vertical (or horizontal) content offset in points, adjusted for content insets: 0 at rest, also under a status bar or navigation bar. (iOS up to 0.7.26 read minus the top safe area at rest.)
+It is written on every frame the content moves: under a finger, gliding after it, and while the
+list scrolls by itself (a `currentPageVariable` written elsewhere, `scrollTo`, `scrollToItem`), so
+looks computed from it (a wheel's rows dimmed by their distance from the middle) follow the motion.
 
 ### Touches and the keyboard
 

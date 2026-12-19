@@ -239,6 +239,39 @@ system bar:
 | `variableName` | string | Variable to update |
 | `value` | any/expression | New value |
 | `key` | string/expression | Optional. With an `object` variable: set only this key, keep the others. E.g. `"key": "{{product.handle}}"` writes one product's chosen variant into `selectedVariants` |
+| `animation` | object | Optional, since 0.7.27 (web; iOS planned). A number goes to the new value through every value between, once per display frame. See [Animated value](#animated-value) |
+
+#### Animated value
+
+With `animation`, a `number` variable does not jump: from its current value to the new one it
+takes every value in between, one per display frame, on the descriptor's curve (an
+[animation descriptor](animations.md#anatomy) or `{ "id": … }` from the registry; `duration`,
+`delay`, `curve` / `cubicBezier` / `spring`). Everything that reads the variable follows it frame
+by frame: a count-up label, a progress fill, a position.
+
+`animation.start` (a date-time or milliseconds since 1970, an expression) puts the beginning of
+that timeline at an instant: an action run later starts part-way, where the value would be by now,
+and one run after the end sets the value. A fill that started when a request was sent, 10 seconds
+long, opened 1.5 seconds later shows 15 % at once and goes on from there:
+
+```json
+{ "type": "updateVariable", "variableName": "fill", "value": 1,
+  "animation": { "duration": 10, "curve": "linear", "start": "{{sentAt}}" } }
+```
+
+```json
+{ "type": "updateVariable", "variableName": "balance", "value": "{{inbox.balance}}",
+  "animation": { "duration": 1, "curve": "easeOut" } }
+```
+
+- The variable holds the values on the way, so round where it is shown:
+  `"{{formatNumber(round(balance))}}"`. A shape's `progress` bound to it needs no
+  `animationDuration` of its own (`0`).
+- A value that is not a number (now or next), or no `animation`: set at once.
+- Any other write to the variable (another `updateVariable`, a binding) stops the
+  animation where it is; a new animated write starts from the current value.
+- On a screen variable it stops when the screen closes; an app variable goes on.
+- Engines before 0.7.27 set the value at once.
 
 ### Increment Number
 
@@ -1509,6 +1542,22 @@ when it is released. Layout that reads `system.keyboard` moves by itself; use th
   ]
 }
 ```
+
+### When appear runs
+
+A screen's `appear` actions run while the engine builds the screen, before its first frame is drawn
+(App8 iOS starts a screen's `onEvent` as it binds the screen's root view; a `timer` without a `delay`
+runs then too). What they write at once is in the first frame: an `alpha` of `{{loaded ? 1 : 0}}`
+set to `true` by `appear` draws at 1 from the start, with nothing fading in, a title or a list made
+from a variable `appear` sets is there when the screen slides in, and a shared transition finds
+the keys it makes. Actions that wait (a `request`, `wait`, a navigation, `focus`) start then and
+finish later, as everywhere; everything after the first of them runs in order after it.
+
+> Since 0.7.27 on the web renderer, which before ran `appear` a moment after the screen was
+> first drawn (a value set there faded in over 0.6 s). It runs there the leading actions that only
+> write variables (`updateVariable`, `updateMultipleVariables`, `incrementVariable`, the array
+> actions, and `if` / `with` / `forEach` made only of those) while it renders the screen, and the
+> rest after the screen is mounted.
 
 ### On Appear
 

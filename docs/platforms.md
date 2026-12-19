@@ -337,6 +337,10 @@ A new DSL feature lands only when both columns are filled (see
 | `showAlert` `style: "actionSheet"` with `anchor` (0.7.27) | ✓ (0.7.27) | planned | See [actions.md](actions.md#show-alert). Web: a popover measured on iOS 26 |
 | `showAlert` `style: "actionSheet"` `anchor: "none"`: no source view, the centred card with Cancel last (iOS 26 iPhone) | planned | planned | See [actions.md](actions.md#show-alert). Web: done (also a sheet whose component is not on screen). iOS: present the UIAlertController without a `sourceView` |
 | `alertActions` `preferred: true` (UIKit `preferredAction`, 0.7.27) | planned | planned | See [actions.md](actions.md#show-alert). Web: done (iOS 26: filled with the tint colour, semibold white title). iOS: set `preferredAction` on the UIAlertController |
+| `appear` writes before the first frame (0.7.27) | ✓ | planned | See [actions.md](actions.md#when-appear-runs). iOS always ran `appear` while building the screen; the web renderer runs its leading variable writes while rendering |
+| `now()` to the millisecond, `timestamp()` (0.7.27) | planned | planned | See [variables.md](variables.md#clock-date-arithmetic-and-the-week). Web: done. iOS: `isoString` keeps the fraction (`.withFractionalSeconds` when non-zero), `timestamp` in the evaluator and `DependencyExtractor.timeFunctions` |
+| `updateVariable` `animation` (animated value, `start`) (0.7.27) | planned | planned | See [actions.md](actions.md#animated-value). Web: done (`requestAnimationFrame`). iOS: a `CADisplayLink` writing the variable per frame |
+| Per-property animation `delay`; no implicit fade of `style` changes; a composite part's own change kept (0.7.27, web fixes) | ✓ | planned | See [animations.md](animations.md#notes), [transitions.md](transitions.md#composite-parts). iOS composite parts: planned with Composite parts |
 | `app.platforms` floors | planned | planned | DSL 1.1 |
 
 Exact Android chrome numbers (heights, paddings, icon sizes, motion) and their

@@ -626,6 +626,11 @@ transition orders the keyed elements that have **no** counterpart (their
 | `distance` | number (pt) | `40` | How far `slideTop` / `slideBottom` parts travel; an element's own `distance` wins |
 | `order` | `insideOut` / `outsideIn` / `document` | `insideOut` | Which part of a group moves first |
 
+A part's own look keeps changing under the composite: a part whose `isHidden` or `alpha` changes
+while the transition runs (shown by an `appear` that waits 0.15 s) takes the new value, and the
+composite's slide and fade multiply it. The web renderer before 0.7.27 put back the look the part
+had when the transition started, so a part shown during it stayed hidden.
+
 - The parts form three groups on each screen: `slideTop`, `slideBottom` and the
   rest (`fade`). Within a group the n-th part (from 1) starts `n × stagger` after
   the transition starts.

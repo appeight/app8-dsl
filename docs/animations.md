@@ -200,6 +200,13 @@ The first time a property gets a value (component initialization, or first time 
 ### Notes
 
 - A bare `isHidden` (no `animation`) still applies at once.
+- `delay` counts on every per-property animation: the change waits that long, then moves
+  (`transformTranslateX`, `alpha`, `isHidden`, live layout constants, `shape.progress`). The web
+  renderer ignored it before 0.7.27 except on state animations and `shape.progress`.
+- A `style` value (`style.alpha`, a colour) that changes because a variable changed applies at once
+  unless a state's animation drives it (App8 iOS `bindStyle(_:animation:)`). The web renderer before
+  0.7.27 faded every other `style.alpha` change over 0.6 s, so a row's alpha read from a scroll
+  offset lagged the scroll and a value set by `appear` faded in.
 - Layout-driving expressions (`width` / `height`) are not animatable through this path — they need a separate layout-transition API.
 
 ### transformRotation

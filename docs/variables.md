@@ -930,7 +930,8 @@ Dates are strings: a date `"2026-11-25"` (`yyyy-MM-dd`, a calendar day in the de
 
 | Function | Description | Example output |
 |----------|-------------|----------------|
-| `now()` | The current instant, UTC, whole seconds | `"2026-11-25T09:30:00Z"` |
+| `now()` | The current instant, UTC, to the millisecond (since 0.7.27; whole seconds before). A whole second has no fraction | `"2026-11-25T09:30:00.250Z"` |
+| `timestamp()` / `timestamp(date)` | Milliseconds since 1 January 1970 UTC: of now, or of a date or date-time (`null` for anything else). For countdowns and elapsed times: `ceil((endsAt - timestamp()) / 1000)` seconds left, with `endsAt` a number. Since 0.7.27 | `1795599000250` |
 | `today()` | Today's date in the device time zone | `"2026-11-25"` |
 | `addDays(date, n)` | `n` days later (`n` truncated, may be negative). Keeps the input's shape: a date gives a date (`n` calendar days on), a date-time gives a date-time `n × 24 h` later | `"2026-12-02"` |
 | `addHours(date, n)` | `n` hours later, as a UTC date-time | `"2026-11-25T11:30:00Z"` |
@@ -939,6 +940,9 @@ Dates are strings: a date `"2026-11-25"` (`yyyy-MM-dd`, a calendar day in the de
 | `weekdayIndex(date)` | The date's position in its week, `0`–`6`, where `0` is the locale's first weekday (a Monday is `0` in de-AT, `1` in en-US). Since 0.7.16 | `2` (de-AT), `3` (en-US) |
 
 `now()` and `today()` re-evaluate when the screen appears and on every `timer` tick; there is no running clock.
+`timestamp()` (with no argument) reads the clock like `now()`. Date-times keep their milliseconds through
+`addHours` and `addDays` (`addHours(now(), 1)`). For something that should move every frame (a fill
+over a time span, a count-up), use an [animated value](actions.md#animated-value) rather than a fast timer.
 Since 0.7.27 an expression that reads only the day (`today()`, `daysUntil`, `ageInYears`, without `now()`
 in it) is evaluated again only when the calendar day, the time zone or the locale has changed since it
 was last evaluated: at the next screen appearance or tick after midnight, or when the app comes back to
