@@ -28,7 +28,7 @@ written. Values are in the gesture view's own coordinate space.
 
 | Field | Writes | Units |
 |-------|--------|-------|
-| `translationX` / `translationY` | cumulative drag since it began | points |
+| `translationX` / `translationY` | cumulative drag since it began (see [Where translation counts from](#where-translation-counts-from)) | points |
 | `velocityX` / `velocityY` | current drag velocity | points / second |
 | `locationX` / `locationY` | touch position within the view's bounds | points |
 
@@ -74,6 +74,21 @@ Each list runs with `pan` in scope, in the view's own points:
 | `pan.velocity.x` / `pan.velocity.y` | how fast it moves, points per second |
 
 The view's size is in scope too, as [`view.width` and `view.height`](variables.md#reserved-view-geometry).
+
+### Where translation counts from
+
+Translation (`translationX`/`translationY` and `pan.translation`) counts from
+where the drag **began**, not from where the finger went down, as
+`UIPanGestureRecognizer.translation(in:)`: the slop is not part of it. The
+drag begins once the finger is more than 10 points from the touch down along
+x **or** along y (the slop is per axis: a 45° drag begins at (10, 10), about
+14 points away), and translation counts from the point on the finger's path
+where it crossed that line. A finger that goes down at y 300 and lifts at
+y 420 reads a translation of 110, slow or fast, in any direction, also for a
+view inside a scroll view. At `onBegan` the translation is 0 or the bit of the
+last move past the line; before the drag begins a bound translation reads 0.
+So a banner that follows `pan.translation.y` trails the finger by 10 points:
+add 10 in the expression only when it must sit under the finger exactly.
 
 Until the finger has moved past the slop the touch belongs to the view's
 children, so a tap on a child still runs the child's `tap`. Once the drag
