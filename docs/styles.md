@@ -674,8 +674,11 @@ and the glass becomes touch-interactive. All of the view's children move togethe
 
 Interactive glass grows while a finger is down on it, from its centre, and springs back when the
 finger lifts (`UIGlassEffect.isInteractive` on iOS 26). The growth is uniform and makes the longer
-side 16 pt longer: a top-bar glass pill of 81 x 44 pt is about 97 x 52 while held, a 48 pt circle
-64. The content inside the glass (the view's children) keeps its size: a pressed pill's words and a
+side 16 pt longer on glass up to 44 pt high: a top-bar glass pill of 81 x 44 pt is about 97 x 52
+while held, a 48 pt circle 64. Taller glass grows less, after its shorter side: 12 pt at 80 pt high
+and 8 pt at 120, in straight lines between (iOS 26.5: a 350 x 80 card is 362 x 82.7 while held, 350
+x 120 is 358 x 122.7, 200 x 100 is 210 x 105.3, 232 x 55 is 246.7 x 58.3). Taller glass was not
+measured and grows 8 pt. The content inside the glass (the view's children) keeps its size: a pressed pill's words and a
 circle's symbol are as large as at rest. A button with the system `glass` or `prominentGlass` style
 (UIButton.Configuration.glass()) grows the same way, and there its title and image grow with it
 (a 48 pt glass button's chevron of 11.7 x 20 pt is about 15 x 26.7 held). While held the glass also
@@ -803,6 +806,11 @@ The web renderer since 0.7.27 also draws the glass itself as measured on iOS
 that capsule over light and photo-like backdrops. Before, it drew a stronger
 blur, a darker shadow and a brighter rim.
 
+Over darker content the rim of light glass is brighter: over a backdrop of
+luminance under 0.35 (a mid grey, a dark page) iOS 26.5 moves its outer point
+64, 48 and 27% of the way to white in three thirds from the edge, over a
+light cream page 53, 38 and 22%. The web renderer follows both since 0.7.27.
+
 ### Adaptive glass (`glassAppearance`)
 
 Glass adapts to what is behind it, as iOS 26 Liquid Glass does: over dark
@@ -858,6 +866,17 @@ The blur radius is the Gaussian's standard deviation that the platform's style
 uses (iOS 26.5: the style's backdrop blur). The `Light` variants blur as their
 adaptive styles do. Renderers that draw a style themselves blur by this radius,
 so content under a thick material is smeared as much as on iOS.
+
+Only what lies under the effect's own box is blurred, and near its edges the
+blur takes in what is inside the box alone, each point weighted as the
+Gaussian weights it (iOS normalises its backdrop blur at the box's bounds).
+Content beyond the box never shows in it, and content that ends just inside an
+edge spreads to that edge instead of being mirrored back: a white card ending
+8 pt above the bottom of a 55 pt ultra thin material on a dark page leaves the
+material's bottom edge light (iOS 26.5: 241 at the top, 213 at the bottom),
+where a mirrored blur draws 201 and a blur that also reads the page under the
+box darker still. The web renderer draws it so in Chromium (since 0.7.27);
+other browsers keep their mirrored blur.
 
 ### Glass Styles
 
