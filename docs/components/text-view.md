@@ -43,6 +43,16 @@ trigger. One that turns read-only while focused keeps its focus and keyboard (se
 Before 0.7.27, iOS made no height for `autoGrow` (a text view without a height
 drew nothing until the first edit) and the web left `autoGrow` out.
 
+## Line breaking
+
+A text view breaks its lines greedily, as `UITextView` does with a plain text
+(TextKit 2, measured on iOS 26.5, editable or read-only): a short last word stays
+alone on the last line ("Your friends are gonna need" / "this"). A
+[label](label.md) breaks as `UILabel` does, with UIKit's push-out rule: a lone
+short last word of a two-line paragraph takes the word before it along ("Your
+friends are gonna" / "need this"). For read-only text that should break like a
+label, use a label.
+
 ## Triggers
 
 | Trigger | When |
