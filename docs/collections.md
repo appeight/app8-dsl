@@ -866,6 +866,20 @@ leave and move to their new place.
 | `itemId` | string | `"id"` | Item key that identifies an item. Items without it are identified by their position |
 | `position` | expression | | A number: where the shown content sits among its siblings, usually the index of the selected tab |
 | `duration` | number | `0.3` | Seconds |
+| `curve` | string | `"easeInOut"` | `linear`, `easeIn`, `easeOut` or `easeInOut` |
+| `cubicBezier` | array | | Four control points instead of `curve`, as in [animations.md](animations.md#anatomy) |
+| `spring` | object | | `{ "damping" }`: a spring over `duration` instead of a curve, as in [animations.md](animations.md#anatomy) |
+| `animation` | object | | An animation descriptor, inline or `{ "id" }` from the [registry](animations.md#reusable-registry); used when none of `duration`, `curve`, `cubicBezier` and `spring` is given here |
+
+Rows entering, leaving and moving, a section sliding and the content brought back to a new
+end all run on one curve: the system's ease in and out by default, or the one given.
+
+```json
+{ "properties": { "data": "{{tasks}}", "changes": { "itemId": "id", "duration": 0.35, "curve": "easeOut" } } }
+```
+
+> The curve: since 0.7.27 on the web renderer; iOS planned (`UIView.animate` with the curve
+> or spring around the batch update). Older engines use ease in and out.
 
 A list with tabs in its scrolling content gives the tab's section a key that depends on the
 tab. Selecting another tab then replaces that section, and the sections around it stay.

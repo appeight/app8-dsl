@@ -340,12 +340,17 @@ or a fulfilled card's cover lifting off a grid, without a screen change. The fie
 - **The picture** is the component as drawn at the moment the action runs (iOS
   `snapshotView(afterScreenUpdates: false)`), at its frame on the screen (iOS
   `convert(bounds, to: window)`), in a layer above the screen, its bars and its sheets
-  (iOS: the window). It takes no touches; the screen under it keeps working.
+  (iOS: the window). Its own alpha is not part of it: the picture starts at full opacity
+  (a stand-in at alpha 0 flies as it would look shown) and ends at `opacityTo`. It takes no
+  touches; the screen under it keeps working.
 - **Inside a list** `from` is the instance in the item that ran the action: the tapped
   card's own cover, not the first cover of the list. Elsewhere it is the one component with
   that `id` drawn on the screen. A `to` component is looked up the same way, nearest `from`.
-  Only instances that are seen count: one hidden (`isHidden`, alpha 0, inside a hidden
-  view, a copy a list keeps out of sight) is skipped.
+  A hidden instance is skipped: one under `isHidden` (also while it fades out), inside a
+  hidden view, or a copy a list keeps out of sight. An instance at alpha 0 (itself or a view
+  around it) is laid out and counts, after the seen ones: with a seen instance of the same
+  `id` that one is used, else the alpha 0 one. So an invisible stand-in can be a waypoint:
+  one flight lands on it, and another, run from its `onComplete`, lifts off from it.
 - **Under a sheet**: `from` and `to` are looked up on the screen that runs the action, then
   on the screens drawn under it, the nearest first: a sheet's button can fly a card of the
   screen the sheet was presented from. There the instance is the one in the item last
@@ -379,8 +384,8 @@ or a fulfilled card's cover lifting off a grid, without a screen change. The fie
   leaves during the flight, the picture still lands and is removed, and `onComplete` does
   not run.
 - Reduce Motion: the picture goes straight to its end and is removed after `delay`.
-- A `from` that is not drawn on the screen: nothing flies (a warning) and `onComplete` does
-  not run. A `to` component that is not drawn: it flies in place.
+- A `from` that is not laid out on the screen, or hidden: nothing flies (a warning) and
+  `onComplete` does not run. A `to` component that is not drawn: it flies in place.
 
 Platforms: web since 0.7.27; iOS and Android planned (iOS: a snapshot view in the window,
 `UIView.animate` of its center, bounds-fitted transform and alpha, removed in the

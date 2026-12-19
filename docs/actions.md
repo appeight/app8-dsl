@@ -849,7 +849,7 @@ then is removed. The behaviour is in [animations.md](animations.md#flight).
 
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
-| `from` | string | | The `id` of the component whose picture flies (an expression is resolved); inside a list, the instance in the item that ran the action; looked up on this screen, then on the screens under it (a sheet's presenter); hidden instances are skipped |
+| `from` | string | | The `id` of the component whose picture flies (an expression is resolved); inside a list, the instance in the item that ran the action; looked up on this screen, then on the screens under it (a sheet's presenter); hidden instances are skipped, alpha 0 ones count after the seen ones (a waypoint) |
 | `to` | string / object | | The `id` of a component to land on (the picture fits inside its frame, aspect kept), or a frame `{ "x", "y", "width", "height" }` in screen points; none: it stays at `from`'s frame |
 | `duration` | number | `0.4` | Seconds |
 | `delay` | number | `0` | Seconds before it starts |
