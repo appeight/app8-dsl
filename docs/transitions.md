@@ -553,6 +553,17 @@ element automatically.
   the frame — use it for co-located elements. `frame` slides a single opaque source
   render into place with **no** dissolve, revealing the real destination at the end
   — use it when source and destination are visually identical.
+  `move` (since 0.7.27) moves the element **centre to centre at one uniform scale**
+  instead of stretching its frame: a render of the outgoing element flies to the
+  incoming element's centre, passing from its own size to `scale` and fading out,
+  while the real incoming element starts at the outgoing one's centre at `scale`,
+  invisible, and lands on its own frame at full size and opacity. Each keeps its own
+  shape and corners. Use it for elements that differ in shape (a round mark that
+  becomes a wide pill), where `frameFade` would stretch the content.
+- **`scale`** — with `morph: "move"`, the uniform scale both elements pass through
+  (default `1`, a pure move; `0.85` dips the cross-fade slightly). Read from the
+  incoming element, like the other morph settings. Earlier engines play `move` as
+  `frameFade`.
 - **Corners** morph with the frame: the source render's corner moves from
   the source's to the destination's, and the real destination starts with the
   source's corner and ends with its own (20 to 0 squares off, 20 to 30 rounds
@@ -595,10 +606,22 @@ transition orders the keyed elements that have **no** counterpart (their
 | `stagger` | number (s) | `0.015` | The step between parts |
 | `outPhase` | number | `1` | The share of the duration the leaving screen's parts take (0 to 1) |
 | `distance` | number (pt) | `40` | How far `slideTop` / `slideBottom` parts travel; an element's own `distance` wins |
+| `order` | `insideOut` / `outsideIn` / `document` | `insideOut` | Which part of a group moves first |
 
-- The parts form three groups on each screen, in the order they are drawn:
-  `slideTop`, `slideBottom` and the rest (`fade`). Within a group the n-th part
-  (from 1) starts `n × stagger` after the transition starts.
+- The parts form three groups on each screen: `slideTop`, `slideBottom` and the
+  rest (`fade`). Within a group the n-th part (from 1) starts `n × stagger` after
+  the transition starts.
+- `order` decides which part is first, by where the parts are on screen (their
+  vertical centres): `insideOut` starts with the part nearest the middle of the
+  screen and works outwards, so the top group runs from its lowest part up and
+  the bottom group from its highest part down; `outsideIn` the other way (the
+  top group from the top, the bottom group from the bottom edge); `document` in
+  the order the screen lists them. The rest (`fade`) always keep the document
+  order. `insideOut` is the default because the motion then spreads from the
+  content towards the screen edges on both screens, the leaving parts clearing
+  the middle first and the arriving ones filling it first, as composite screen
+  transitions in UIKit apps are usually built. Since 0.7.27; before it, both
+  groups ran in the document order (`document`).
 - The leaving screen's parts fade out (and slide away) over `outPhase × duration`.
 - The arriving screen's parts start after as many steps as the leaving screen's
   largest group has parts, then one step apart within their group, each over the whole

@@ -42,6 +42,14 @@ These flows are not the navigation flows of `navigation.flows`
 | `pending` | [boolean](variables.md#boolean-coercion)/expression | `false` | While true, the flow waits: a `flow` action runs once it turns false |
 | `history` | `push` / `replace` | `push` | `push`: each step is pushed (or presented) over the one before, so a person can go back to it. `replace`: a pushed step takes the place of the step under it, and a presented step closes the step presented before it |
 
+With `history: "replace"` the replaced step stays on screen until the new step's
+transition has played: the push animates **from the replaced step** (its keyed
+parts leave, its shared keys morph into the new step's), and only then is it
+gone, as `UINavigationController.setViewControllers(_:animated:)` animates from
+the view controller on top to the new one. The screen under the replaced step
+takes no part in the transition. Since 0.7.27; before it, the web renderer
+animated from the screen under the replaced step.
+
 ## Step
 
 | Property | Type | Default | Description |
@@ -65,6 +73,7 @@ These flows are not the navigation flows of `navigation.flows`
 |----------|------|-------------|
 | `flow` | string | The flow's id |
 | `from` | string | A step id: only the steps after it are looked at. A step's own "Next" button passes its id |
+| `transition` | Transition | The transition the step shown by this call plays, in place of the step's own `transition` (any of the [four forms](transitions.md#reference-forms)). Since 0.7.27; earlier engines play the step's |
 
 What it does, in order:
 

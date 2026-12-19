@@ -181,6 +181,7 @@ Finish current flow and navigate to another flow.
 | Property | Type | Description |
 |----------|------|-------------|
 | `destination` | string | Flow ID to navigate to |
+| `transition` | Transition | How the destination flow comes in, in place of the flow's own `transition` (see [Flow transitions](navigation.md#flow-transitions)). Since 0.7.27 |
 
 ### Select Tab
 

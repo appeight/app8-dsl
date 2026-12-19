@@ -65,6 +65,10 @@ of a section layout's `background` without `padding`: a `style` with a
 ```json
 { "type": "navigation", "nextScreen": "filters", "presentation": "sheet", "detents": ["medium"], "appBackground": false }
 ```
+- Clear screens over the app background suit [composite parts](transitions.md#composite-parts):
+  with no screen background moving, only the keyed parts slide and fade over the
+  one background that stays put. Give the `shared` transition
+  `"to": { "begin": {}, "end": {} }` so the arriving screen is not faded as a whole.
 - A screen drawn alone, as in a preview, shows the app background behind it.
 - Without `background` nothing changes. Since 0.7.26; earlier engines leave it
   out.
@@ -185,6 +189,7 @@ Flows are navigation containers with independent stacks.
 |----------|------|-------------|
 | `id` | string | Unique flow identifier |
 | `startScreen` | string | Initial screen for this flow |
+| `transition` | Transition | How the flow comes in when `completeFlow` starts it (see [Flow transitions](#flow-transitions)). Since 0.7.27 |
 
 ### Switching Flows
 
@@ -194,6 +199,49 @@ Use `completeFlow` to finish current flow and switch:
 {
   "type": "completeFlow",
   "destination": "main"
+}
+```
+
+`completeFlow` takes an optional `transition` for this call:
+
+```json
+{ "type": "completeFlow", "destination": "main", "transition": { "id": "riseIn" } }
+```
+
+### Flow transitions
+
+A flow that starts replaces the whole stack with its start screen. How the new
+start screen comes in, in order of precedence:
+
+1. the `transition` of the `completeFlow` action;
+2. the `transition` of the destination flow in `navigation.flows`;
+3. otherwise a cross-dissolve: the new flow fades in while the old one fades
+   out, 0.3 s ease-in-out (iOS `App8RootViewController.transitionToFlow`).
+   Android swaps the flow without animation.
+
+The transition is any [transition](transitions.md) in any of its four forms
+and plays as a push from the old flow's top screen (the screen below) to the
+new start screen: its `from` keyframes move the old screen, its `to` keyframes
+the new one, and a `shared` transition morphs the keys both screens have and
+plays their [composite parts](transitions.md#composite-parts). The old flow's
+screens go once it has played. A flow transition cannot be swiped back
+(`interactive` does nothing), and a `mode: "modal"` transition plays its
+keyframes without a card or dimming. Over an [app background](#app-background)
+both screens may be clear, so only their parts move over the one shared
+background. The app's first flow at launch has no transition. Since 0.7.27;
+earlier engines always cross-dissolve.
+
+```json
+{
+  "navigation": {
+    "startFlow": "welcome",
+    "flows": [
+      { "id": "welcome", "startScreen": "intro" },
+      { "id": "main", "startScreen": "home",
+        "transition": { "preset": "shared", "animation": { "duration": 0.4, "spring": { "damping": 1 } },
+                        "parts": { "stagger": 0.015, "outPhase": 0.5, "distance": 50 } } }
+    ]
+  }
 }
 ```
 
