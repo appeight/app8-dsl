@@ -654,7 +654,11 @@ and the glass becomes touch-interactive. All of the view's children move togethe
 
 Interactive glass grows while a finger is down on it, from its centre, with its content,
 and springs back when the finger lifts (`UIGlassEffect.isInteractive` on iOS 26: a top-bar
-glass pill of 81 x 44 pt is about 97 x 52 while held, a scale of about 1.19). The view's
+glass pill of 81 x 44 pt is about 97 x 52 while held, a scale of about 1.19). While held it
+also lights up: its body about 20 colour levels brighter, with a bright rim along its edge,
+fading back on the lift (web since 0.7.27). A view whose own `triggers.touchDown` names a
+state draws its pressed look from that state instead: the glass still grows but does not
+light up, so the two never add up. The view's
 own `transform` and pressed state still apply. Glass with `container` false or absent
 does not react to touches (web since 0.7.27, as iOS 26). A disabled view
 (`properties.isEnabled` false, [view.md](components/view.md)) does not grow, as a disabled
@@ -1293,16 +1297,43 @@ How a view positions or scales its content within its bounds. Available on `view
 |----------|------|-------------|
 | `tint` | Color | Primary icon tint color |
 | `color` | Color | Alternative color property |
-| `hierarchicalColor` | Color | Color for hierarchical rendering `[Planned]` |
+| `hierarchicalColor` | Color | Draws the symbol hierarchically in this colour, as `UIImage.SymbolConfiguration(hierarchicalColor:)`. See [Symbol rendering modes](#symbol-rendering-modes). Web since 0.7.27 |
+| `paletteColors` | [Color] | Draws the symbol in palette mode, one colour per layer level (primary, secondary, tertiary), as `UIImage.SymbolConfiguration(paletteColors:)`. Since 0.7.27 |
+| `symbolRenderingMode` | string | `"monochrome"`, `"hierarchical"`, `"palette"` or `"multicolor"`. Absent: the symbol's own preferred mode, else monochrome. See [Symbol rendering modes](#symbol-rendering-modes). Since 0.7.27 |
 | `renderingMode` | RenderingMode | Image rendering mode |
 | `fontId` | string | Custom font identifier |
 | `symbolFontSize` | number | Symbol font size |
-| `symbolWeight` | FontWeight | Weight of a symbol's strokes, with the names of [`fontWeight`](#fontweight-values). Since 0.7.26 on iOS and the web renderer |
+| `symbolWeight` | FontWeight | Weight of a symbol's strokes, with the names of [`fontWeight`](#fontweight-values). Since 0.7.26 on iOS and the web renderer. The web renderer draws `semibold`, `heavy` and `black` as thick as iOS since 0.7.27 (it drew them as `medium` and `bold`); `ultraLight`, `thin` and `light` are drawn as `regular` |
 | `symbolScale` | string | `"small"`, `"medium"` (default) or `"large"`: the symbol's scale at its `symbolFontSize`, as `UIImage.SymbolConfiguration(scale:)` (a small `xmark` in a close button). The scale changes the drawn glyph and the icon's size; the point size stays the same. Since 0.7.27 |
 | `contentMode` | ContentMode | Content alignment |
 | `transform` | Transform | Icon transform |
 | `material` | Material | Background material |
 | `alpha` | number / expression | Opacity (0.0-1.0) |
+
+### Symbol rendering modes
+
+> Since 0.7.27 on the web renderer; iOS planned. Earlier engines draw the symbol in one colour.
+
+How an SF Symbol's layers are coloured, as UIKit's symbol configurations:
+
+| Mode | Look | UIKit |
+|------|------|-------|
+| `monochrome` | Every layer in the tint | `.preferringMonochrome()` |
+| `hierarchical` | One colour (`hierarchicalColor`, else the tint) at full strength for the primary layer and fainter for the secondary and tertiary ones: a wand drawn solid with its sparkles lighter | `SymbolConfiguration(hierarchicalColor:)` |
+| `palette` | One colour per layer level from `paletteColors` (the last one repeats); the tint when none | `SymbolConfiguration(paletteColors:)` |
+| `multicolor` | The symbol's own colours (a red heart, a yellow sun); layers that follow the tint take the tint | `.preferringMulticolor()` |
+
+Without `symbolRenderingMode`, `paletteColors` means `palette` and `hierarchicalColor`
+means `hierarchical`. With none of the three, the symbol draws in its own preferred mode
+(a few symbols prefer hierarchical), else monochrome, as `UIImage(systemName:)` does. A
+symbol without layers for a mode draws in monochrome. A variable symbol (`wifi`,
+`speaker.wave.3`) takes `properties.variableValue` ([icon.md](components/icon.md)).
+
+```json
+{ "type": "icon", "content": {
+  "properties": { "type": "symbol", "name": "wand.and.sparkles" },
+  "style": { "symbolFontSize": 22, "tint": "#1C1C1E", "symbolRenderingMode": "hierarchical" } } }
+```
 
 ### RenderingMode Values (for Icons)
 
