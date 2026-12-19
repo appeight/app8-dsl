@@ -343,6 +343,11 @@ swipe-to-dismiss (the `sheet` preset enables a downward swipe by default). All t
 compose: tap-outside, swipe, or an in-card back/close button all dismiss through the
 same path.
 
+The backdrop tap is a tap (iOS: a tap recognizer on the dimming view): nothing happens
+at the touch down, so a focused field keeps its keyboard while the finger is on the
+backdrop. At the lift the modal dismisses, and a field focused inside it ends editing
+with it, so its keyboard goes down alongside the dismissal, not one touch earlier.
+
 A `presentation` block can be attached to **any** modal preset (`scale`, `cover`, …),
 not just `popup`/`sheet` — those two are just curated defaults.
 
