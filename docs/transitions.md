@@ -938,6 +938,9 @@ back, the way a photo leaves a full-screen viewer. It works on the pop of a
   half as dark. With `holdDimming` it stays at full strength under the finger and fades
   out only in the finish, over the flight home (a transition that draws its dimming
   as one view and animates it away only when the pop completes).
+- On a push (`mode: "push"`) the `dimming` belongs to this drag only: the push
+  itself and a pop a button starts draw no dimming, and nothing dims the screen
+  below while the pushed screen rests on it.
 - Progress is the horizontal distance over the screen's width. Lifting the
   finger past `threshold`, or faster than `velocity` points a second toward the
   dismissal, completes the pop: each matched element flies from where it is in
