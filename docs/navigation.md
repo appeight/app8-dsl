@@ -357,6 +357,19 @@ Standard navigation push with back button.
 }
 ```
 
+### The keyboard across a navigation
+
+A field keeps the focus through navigation as UIKit's first responder does:
+
+- A push or a pop that leaves a field focused on the screen going away drops that keyboard
+  in one frame as the transition starts; it does not slide down. A keyboard an action closed
+  first (`dismissKeyboard` before the `navigation`) slides down on its own curve. A field
+  the arriving screen focuses keeps the focus.
+- A modal (a sheet, a popup, any presented screen) takes the focus from the field under it,
+  whose keyboard slides down as the modal comes in, and gives it back as its dismissal
+  starts: the keyboard rises again alongside the dismissal. A field the modal itself
+  focused, or one focused since, is left alone.
+
 ### Sheet
 
 iOS-style bottom sheet (native `UISheetPresentationController`), with a grabber and
