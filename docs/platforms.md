@@ -358,6 +358,7 @@ A new DSL feature lands only when both columns are filled (see
 | Screen event `didAppear` (`delay`) (0.7.27) | planned | planned | See [actions.md](actions.md#when-didappear-runs). Web: done (the settled top screen, as `native` visibility). iOS: `viewDidAppear` of the screen's controller; decode the event (older engines reject the screen) |
 | Action `setSheetDetents` (`detents`, `selected`, `animated`) (0.7.27) | planned | planned | See [actions.md](actions.md#change-a-sheets-detents). Web: done (the sheet moves on its settle spring, pushed screens with it; a `content` detent then measures the top screen of the sheet's stack). iOS: `sheetPresentationController.animateChanges` with new `detents` and `selectedDetentIdentifier`, `content` from the top controller of the sheet's navigation controller. Android: the bottom sheet's new anchors |
 | `app.platforms` floors | planned | planned | DSL 1.1 |
+| `$i18n` in chrome text: tab `label`, `navigationBar` `title` and `backLabel`, bar action `label`, search `placeholder` (0.7.28) | ✓ (0.7.28) | ✓ (0.7.28) | See [localization.md](localization.md). Earlier native engines fail to decode a tab label or bar text given as `{"$i18n": key}`. The web renderer translates these fields already |
 
 Exact Android chrome numbers (heights, paddings, icon sizes, motion) and their
 Material sources: `docs/android-chrome-spec.md` in app8-android-sdk. The web renderer's

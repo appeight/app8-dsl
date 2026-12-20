@@ -24,6 +24,12 @@ Any DSL text value that is normally a plain string can instead be an object of t
 }
 ```
 
+This includes the app's chrome: a tab's `label`, the navigation bar's `title` and `backLabel`, a bar action's `label`, and the search field's `placeholder`:
+
+```json
+"tabs": [{ "id": "home", "label": { "$i18n": "tab.home" }, "icon": "house", "screen": "home" }]
+```
+
 - A **plain string** is *never* treated as a key — it renders verbatim. The `$i18n` marker is required to opt into translation, so existing DSL keeps working unchanged.
 - On a **missing key**, the key itself is rendered as a visible placeholder (so untranslated values are obvious, not blank).
 - The looked-up text is still run through `{{...}}` interpolation, so a translation can contain variables:
