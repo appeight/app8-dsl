@@ -185,6 +185,7 @@ receipt is pushed inside it, or grows back for the next step:
 | `animated` | boolean | `true` | `false`: the sheet takes its new height at once |
 | `grabber` | boolean / expression | | Shows (`true`) or hides (`false`) the sheet's grabber in the same change, as setting `prefersGrabberVisible` inside `animateChanges`: it fades with the sheet's move. Not written: the grabber stays as it is |
 | `contentOf` | string | | A screen id: a `content` detent is that screen's height instead of the height of the screen on top, while the screen that ran the action is still on top of the sheet. For a sheet that shrinks to the next screen before pushing it, as UIKit code that measures a view controller it has not shown yet (since 0.7.27). Once another screen is on top, or after a change without it, the top screen is measured again |
+| `still` | boolean / expression | `false` | `true`: the screen that ran the action is held as it was drawn while the sheet moves to its new detent: it is not laid out again at the new height, it moves with the sheet's top edge and the sheet's bottom edge crops it, as UIKit code that puts a `snapshotView` of the leaving screen in the sheet before `animateChanges`. For a screen that leaves as the sheet shrinks (a list that fades out while the sheet collapses to the next screen). Not written: the screen lays out again at each height as the sheet moves, as a live view in `animateChanges` (what is pinned to its bottom stays on the sheet's bottom edge) |
 
 - It acts on the native sheet (`presentation` `sheet`, `pageSheet` or `formSheet`) the
   screen is in: the sheet's own screen or a screen pushed inside it. On a screen that is in
@@ -206,6 +207,8 @@ receipt is pushed inside it, or grows back for the next step:
 - To shrink the sheet to a screen before it is pushed (the list fades out while the sheet
   collapses to the receipt, then the receipt is pushed):
   `[{ "type": "setSheetDetents", "detents": ["content"], "contentOf": "receipt" }, { "type": "wait", "seconds": 0.15, "then": [{ "type": "navigation", "nextScreen": "receipt" }] }]`.
+  With `"still": true` the list keeps its layout as the sheet shrinks (its bottom button
+  leaves through the sheet's bottom edge instead of riding it up).
 - To change the height for the screen under a pushed one, change it before the pop:
   `[{ "type": "setSheetDetents", "detents": ["large"] }, { "type": "navigation", "isBack": true }]`.
   Run after the pop, the action belongs to a screen that is no longer in the sheet and
