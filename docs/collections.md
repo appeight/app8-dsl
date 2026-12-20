@@ -22,6 +22,13 @@ Collections render dynamic lists, grids, and carousels from data.
 }
 ```
 
+The collection layout (the object with `type`) goes in `properties.layout` or, as
+above, in `content.layout`. In `content.layout` it is told apart from a position by
+its `type`, and the collection then has no constraints of its own: it fills its
+parent. When `properties.layout` is present, `content.layout` positions the
+collection as on any component. Both engines read both places (the web renderer
+since 0.7.27; it drew a vertical list with self-sizing rows before).
+
 ---
 
 ## Data Sources
@@ -74,8 +81,41 @@ Standard scrolling list.
 | `itemHeight` | number / `"fill"` | | Fixed item height (items self-size without it). `"fill"`: each item is as tall as the collection's frame minus vertical insets (a full-screen feed) |
 | `pagingStyle` | string | `"continuous"` | `"continuous"` (free scroll) or `"paging"` (page by item height plus `itemSpacing`; by the frame for self-sizing items) |
 | `currentPageVariable` | string | | With `pagingStyle: "paging"`: the current page index, two-way, exactly as for [horizontal collections](#horizontal-carousel) |
-| `contentInsets` | object | | Padding around content: `top`, `left`, `bottom`, `right` |
+| `contentInsets` | object | | Padding around content: `top`, `left`, `bottom`, `right`, each a number or an expression (`"{{wide ? 24 : 16}}"`, worked out again when it changes; since 0.7.27 on iOS) |
 | `showsScrollIndicator` | boolean | `true` | Show or hide the vertical scroll indicator |
+
+#### The top inset
+
+A vertical list's `contentInsets.top` is scroll room above the first row, not
+padding inside the content: on iOS it is the collection view's own
+`contentInset.top`, added to the safe area. Left, right and bottom are section
+padding (the bottom one also scroll room, below). At rest the list is scrolled
+to the top of that room, so the first row starts `top` points below the safe
+area.
+
+The [refresh control](#pull-to-refresh) stands directly above the content,
+below the top inset: under a floating bar of the same height, the spinner shows
+between the bar and the first row, not behind the bar. While it refreshes the
+rows move down 60 pt and the spinner (30 pt across on iOS 26) is centred in that
+gap. Both renderers do this (0.7.27).
+
+#### The bottom inset
+
+A vertical list's `contentInsets.bottom` lies below its last row **twice**:
+once as the section's bottom padding and once as the collection's own scroll
+room after it. `"contentInsets": { "bottom": 20 }` leaves 40 pt under the last
+row. For a gap of 20 pt, give 10. Both renderers do this.
+
+| Layout | Bottom inset under the last item |
+|--------|----------------------------------|
+| `vertical` (estimated or numeric `itemHeight`, also with `swipeActions`), `grid`, `flow`, `masonry` | twice: once per non-empty section, plus once at the end |
+| `vertical` with `itemHeight: "fill"` or `pagingStyle: "paging"` | once |
+| `sectionLayouts` / `defaultSectionLayout` (mixed sections) | the outer `contentInsets.bottom` once at the end; each section's own `contentInsets.bottom` once per section |
+| `horizontal` | once, below the items in the collection's frame (it does not scroll vertically) |
+
+With several sections, every non-empty section adds its bottom padding, so
+the space between sections is the bottom inset too. A sheet sized to its
+content (`detents: ["content"]`) measures the list as drawn, with both.
 
 #### Vertical paging (a full-screen feed)
 
@@ -138,7 +178,8 @@ Horizontally scrolling list.
 | `type` | string | | `"horizontal"` |
 | `itemSpacing` | number | `0` | Space between items |
 | `itemWidth` | number / `"fill"` / `"auto"` | | Fixed item width. `"fill"`: the collection's width minus horizontal insets. `"auto"`: each item is as wide as its content (see [Items sized to content](#items-sized-to-content)) |
-| `itemHeight` | number / `"fill"` | | Fixed item height. `"fill"`: each item is as tall as the collection's frame minus vertical insets (a full-screen pager) |
+| `itemHeight` | number / `"fill"` / `"tallest"` | | Fixed item height. `"fill"`: each item is as tall as the collection's frame minus vertical insets (a full-screen pager). `"tallest"`: the list is as tall as its tallest item (see [Tallest item](#tallest-item)) |
+| `itemAlignment` | string | `"top"` | With `itemHeight: "tallest"`: where a shorter item sits: `"top"`, `"center"`, `"bottom"` or `"stretch"` |
 | `estimatedItemWidth` | number | | First guess for `itemWidth: "auto"` items before they are measured. Without `itemWidth` it also turns on sizing to content (the form engines before 0.7.9 understand) |
 | `rows` | number | `1` | Number of rows in a multi-row horizontal carousel |
 | `pagingStyle` | string | `"continuous"` | `"continuous"` (free scroll), `"paging"` (page by item width), `"pagingCentered"` (page with centered item) |
@@ -185,6 +226,46 @@ scrolls when the chips are wider than the screen.
 
 A chip template for it: a label pinned 14 pt from the cell's leading and
 trailing edges and centred vertically; the cell's corner radius 18.
+
+#### Tallest item
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Older engines
+> do not know `"tallest"` and use the default height (100 for a horizontal
+> collection, 160 for a horizontal section).
+
+`itemHeight: "tallest"` makes a horizontal list as tall as its tallest item, for
+rails of cards whose titles wrap to different numbers of lines. Each item keeps
+its own height; `itemAlignment` places the shorter ones.
+
+- All loaded items are measured at the item width, not only the visible ones, so
+  the list does not change height while it scrolls. It grows when a new page
+  brings a taller item, and never shrinks.
+- `itemAlignment`: `"top"` (default), `"center"`, `"bottom"`, or `"stretch"`: every
+  item takes the list's height (an item with a fixed height keeps it).
+- Works for a collection whose own `layout` is horizontal (the collection is as
+  tall as the item plus the top and bottom `contentInsets` when its own layout
+  leaves the height open) and for horizontal sections in `sectionLayouts` and
+  `defaultSectionLayout`.
+- A template with a fixed height in its own `layout` wins over `"tallest"`.
+
+<!-- @dsl-type: Component -->
+```json
+{
+  "type": "collection",
+  "id": "taskRail",
+  "content": {
+    "properties": {
+      "data": "{{tasks}}",
+      "layout": { "type": "horizontal", "itemWidth": 160, "itemHeight": "tallest", "itemAlignment": "top", "itemSpacing": 12, "contentInsets": { "left": 16, "right": 16 } }
+    },
+    "layout": { "top": 0, "leading": 0, "trailing": 0 },
+    "template": {
+      "type": "label",
+      "content": { "properties": { "text": "{{item.title}}", "numberOfLines": 0 } }
+    }
+  }
+}
+```
 
 ### Grid
 
@@ -334,6 +415,56 @@ pinned 14 pt from its leading and trailing edges, centred vertically,
   }
 }
 ```
+
+### Masonry
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Older engines
+> do not know `"masonry"` and lay the collection out as a vertical list.
+
+Columns of items at their own heights, for boards of cards or photos of
+different shapes. Each item, in data order, goes to the column that is
+shortest so far (the left one on a tie) and keeps its natural height at the
+column width.
+
+<!-- @dsl-type: Component -->
+```json
+{
+  "type": "collection",
+  "id": "board",
+  "content": {
+    "properties": {
+      "data": "{{notes}}",
+      "layout": { "type": "masonry", "columns": "{{screen.width > 600 ? 3 : 2}}", "itemSpacing": 10, "lineSpacing": 10, "contentInsets": { "left": 16, "right": 16 } }
+    },
+    "layout": { "top": 0, "leading": 0, "trailing": 0, "bottom": 0 },
+    "template": {
+      "type": "label",
+      "content": { "properties": { "text": "{{item.text}}", "numberOfLines": 0 } }
+    }
+  }
+}
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `type` | string | | `"masonry"` |
+| `columns` | number / expression | `2` | Number of columns |
+| `itemSpacing` | number | `0` | Space between columns |
+| `lineSpacing` | number | `0` | Space between the items of a column |
+| `balance` | string | `"height"` | What "shortest" counts: `"height"` (item heights and the gaps between them) or `"items"` (item heights only; with it, items can land in other columns than with `"height"`) |
+| `singleItem` | string | `"column"` | A section with one item: `"column"` (one column wide) or `"fill"` (as wide as the list) |
+| `estimatedItemHeight` | number | `100` | Height of an item not measured yet |
+| `contentInsets` | object | | Padding around content: `top`, `left`, `bottom`, `right` |
+
+- The column width is the line (the width inside the left and right insets)
+  minus the spacing, split evenly and rounded down to the device pixel.
+- Natural heights are measured as for [self-sizing grid rows](#self-sizing-grid-rows)
+  and remembered by item identity. Items load near the viewport first.
+- An appended page never moves items that are already placed: placement only
+  depends on the items before.
+- Section headers, pagination, pull to refresh, animated changes, `scrollToItem`
+  and `defer` work as for the grid. `masonry` also works in `sectionLayouts` and
+  `defaultSectionLayout`.
 
 ---
 
@@ -684,6 +815,7 @@ Each entry in `sectionDefinitions`:
 | `templateName` | string | Name of the registered template to use for items in this section |
 | `templateKey` | string | Item property path for heterogeneous templates within this section |
 | `groupBy` | string | Since 0.7.26. Splits this definition into one section for each value, e.g. `"item.month"`. See below |
+| `accepts` | [boolean](variables.md#boolean-coercion)/expression | Since 0.7.27. Whether this section takes an item dragged from another section (`item` in scope); see [Across sections](#across-sections) |
 
 ### Groups inside a Definition
 
@@ -734,6 +866,20 @@ leave and move to their new place.
 | `itemId` | string | `"id"` | Item key that identifies an item. Items without it are identified by their position |
 | `position` | expression | | A number: where the shown content sits among its siblings, usually the index of the selected tab |
 | `duration` | number | `0.3` | Seconds |
+| `curve` | string | `"easeInOut"` | `linear`, `easeIn`, `easeOut` or `easeInOut` |
+| `cubicBezier` | array | | Four control points instead of `curve`, as in [animations.md](animations.md#anatomy) |
+| `spring` | object | | `{ "damping" }`: a spring over `duration` instead of a curve, as in [animations.md](animations.md#anatomy) |
+| `animation` | object | | An animation descriptor, inline or `{ "id" }` from the [registry](animations.md#reusable-registry); used when none of `duration`, `curve`, `cubicBezier` and `spring` is given here |
+
+Rows entering, leaving and moving, a section sliding and the content brought back to a new
+end all run on one curve: the system's ease in and out by default, or the one given.
+
+```json
+{ "properties": { "data": "{{tasks}}", "changes": { "itemId": "id", "duration": 0.35, "curve": "easeOut" } } }
+```
+
+> The curve: since 0.7.27 on the web renderer; iOS planned (`UIView.animate` with the curve
+> or spring around the batch update). Older engines use ease in and out.
 
 A list with tabs in its scrolling content gives the tab's section a key that depends on the
 tab. Selecting another tab then replaces that section, and the sections around it stay.
@@ -762,6 +908,10 @@ enter and leave in place.
 The first items appear without animation, as does every change when the user has asked the
 system for less motion, and a change that puts the kept sections in another order.
 
+A change that leaves the list scrolled past its new end (rows removed at the end) brings the
+content back to the end within the same animation, with the rows, not at once (web since 0.7.27,
+as UICollectionView's batch updates).
+
 ---
 
 ## Empty / Loading / Error States
@@ -782,7 +932,7 @@ know how the call went, so they show for a collection of a
         {
           "type": "icon",
           "content": {
-            "properties": { "name": "tray" },
+            "properties": { "type": "symbol", "name": "tray" },
             "style": { "tintColor": "#999999" }
           }
         },
@@ -901,7 +1051,155 @@ Write the current scroll offset to a variable. The value updates as the user scr
 }
 ```
 
-The value written is the vertical (or horizontal) content offset in points, adjusted for content insets.
+The value written is the vertical (or horizontal) content offset in points, adjusted for content insets: 0 at rest, also under a status bar or navigation bar. (iOS up to 0.7.26 read minus the top safe area at rest.)
+It is written on every frame the content moves: under a finger, gliding after it, and while the
+list scrolls by itself (a `currentPageVariable` written elsewhere, `scrollTo`, `scrollToItem`), so
+looks computed from it (a wheel's rows dimmed by their distance from the middle) follow the motion.
+
+### Touches and the keyboard
+
+> Since 0.7.27 on iOS and the web renderer. Android: planned. Older engines keep the defaults.
+
+```json
+{
+  "type": "collection",
+  "id": "results",
+  "content": {
+    "properties": { "data": "{{results}}", "keyboardDismissMode": "onDrag", "touchDelay": false },
+    "template": { "type": "view", "content": { "children": [] } }
+  }
+}
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `keyboardDismissMode` | string | `"none"` | As on a [scroll view](components/scroll-view.md#keyboarddismissmode-values): `"onDrag"` closes the keyboard when a drag begins, `"interactive"` lets the drag pull it down |
+| `touchDelay` | boolean | `true` | `false`: a touch reaches the items at once (a button highlights without the short wait a scrolling list keeps to tell a tap from a drag), and a drag that starts on a button still scrolls |
+
+- iOS: `UIScrollView.keyboardDismissMode`; `touchDelay: false` turns off
+  `delaysContentTouches` and lets the list cancel a control's touch when a drag begins.
+  The scroll views of horizontal sections take the same delay.
+- Web renderer: presses show at once already, so `touchDelay` changes nothing there;
+  `interactive` closes the keyboard when a vertical drag moves down.
+
+### Stretchy top
+
+> Since 0.7.27 on the web renderer. iOS and Android: planned. Older engines ignore it (the list rubber-bands as before).
+
+```json
+{
+  "type": "collection",
+  "content": {
+    "properties": { "data": "{{posts}}", "stretchesTopChild": true },
+    "template": { "type": "view", "content": { "children": [] } }
+  }
+}
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `stretchesTopChild` | boolean | `false` | Vertical lists only (not `inverted`). Pull-down at the top grows the first item or header by the pull; its top stays where it rests (below the list's top inset), only its background scales |
+
+It works as on a scroll view ([Stretchy top](components/scroll-view.md#stretchy-top)), with the topmost cell in place of the
+scroll view's first child: the first section header (`defaultSectionHeader`, `sectionHeaders`) when there is one, else
+the first item, such as a cover section first in `sectionDefinitions`. Inside that cell the engine
+finds the hero the same way (descending through containers pinned to the top), its background scales by `(h + d) / h`
+about its bottom centre and its other children keep their anchors. The items below move down with the pull. A pull to
+refresh still works; the spinner shows over the stretched hero.
+
+### Scroll to an Item
+
+> Since 0.7.27 on iOS and the web renderer. Android: planned. Older engines ignore it and
+> leave the list where it is.
+
+`scrollToItem` keeps an item in view: a rail of tabs scrolls its selected pill to the
+middle, a list opens on the row it was given.
+
+```json
+{
+  "type": "collection",
+  "id": "dayRail",
+  "content": {
+    "properties": {
+      "data": "{{days}}",
+      "layout": { "type": "horizontal", "itemWidth": "auto", "itemHeight": 36, "itemSpacing": 8, "contentInsets": { "left": 16, "right": 16 } },
+      "scrollToItem": { "id": "{{selectedDay}}", "position": "center", "animated": true }
+    },
+    "template": { "type": "view", "content": { "children": [] } }
+  }
+}
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `id` | expression | | The item to show. Compared, as text, with each item's identity: the value at `changes.itemId`, else at `id` |
+| `section` | string / expression | | Instead of `id`: a section's key (as in `sectionDefinitions`, or a `groupBy` group). The section's header, or its first item when it has none, is placed. A list opens at a section this way |
+| `position` | string | `"center"` | Where the item rests: `"center"`, `"start"`, `"end"`, or `"visible"` (the least scroll that shows it whole; none when it already shows) |
+| `animated` | boolean | `true` | Animate changes of `id`. The first placement is never animated |
+| `offset` | number / expression | `0` | Points added to the resting place that `position` gives, before it is held within the list's range. Positive scrolls further: `"position": "start", "offset": "{{screen.safeArea.top}}"` moves the item up under the status bar by its height. With `"visible"` it counts only when the list moves. Since 0.7.27 |
+| `clamp` | boolean | `true` | `false`: the resting place is not held within the list's range, so the first and last items can be centred or put at the start, past the content's end, as `setContentOffset` allows. The list stays there until it is dragged (it then bounces back) or its content size changes. No effect on a horizontal list other than a full-width pager (`pagingStyle: "paging"` without `itemWidth`): iOS keeps that list within its range. Since 0.7.27 |
+
+- The list scrolls along its own axis: a horizontal collection sideways, a vertical one up and
+  down. The content insets count as part of the content, so `"start"` puts the item at the
+  inset.
+- It applies when the list first lays out, without animation (the screen opens with the item
+  in place), and again whenever `id` gives another value. Data that arrives later places it
+  the first time it holds the item.
+- The offset is clamped to the content: the first and last items cannot be centred and rest
+  at the ends instead. With `"clamp": false` they can:
+
+```json
+{
+  "type": "collection",
+  "id": "thread",
+  "content": {
+    "properties": {
+      "data": "{{messages}}",
+      "scrollToItem": { "id": "{{lastMessage}}", "position": "start", "clamp": false }
+    },
+    "template": { "type": "view", "content": { "children": [] } }
+  }
+}
+```
+- A finger on the list wins: while the user drags or the list still glides from a drag, a
+  change of `id` does not move it.
+- An `id` that is empty or matches no item does nothing. Two items with the same identity:
+  the first one counts. With both `section` and `id`, `section` counts.
+A list that opens at the section of today:
+
+```json
+{
+  "type": "collection",
+  "id": "agenda",
+  "content": {
+    "properties": {
+      "data": "{{events}}",
+      "groupBy": "{{item.day}}",
+      "scrollToItem": { "section": "{{today}}", "position": "start" }
+    },
+    "template": { "type": "view", "content": { "children": [] } }
+  }
+}
+```
+
+A list that opens on a post, moved up by the status bar's height:
+
+```json
+{
+  "type": "collection",
+  "id": "feed",
+  "content": {
+    "properties": {
+      "data": "{{posts}}",
+      "scrollToItem": { "id": "{{openPost}}", "position": "start", "offset": "{{screen.safeArea.top}}" }
+    },
+    "template": { "type": "view", "content": { "children": [] } }
+  }
+}
+```
+
+- Not with `currentPageVariable` on the same collection: the page variable decides the
+  offset there.
 
 ---
 
@@ -964,6 +1262,160 @@ well, or alone for a list of `data`.
 | `enabled` | boolean | `true` | `false` turns loading more off. Up to 0.7.25 the iOS engine loaded more only with an explicit `true` |
 
 ---
+
+## Reorder
+
+`reorder` lets the user drag items into a new order (since 0.7.27): a long press on an item lifts it, or a press on its
+`handle` lifts it at once (only the handle with `longPress: false`). The lifted item grows to 1.03 times its size with
+a shadow (none with `lift: false`) and follows the finger, the others make room (0.25 s), the list scrolls when the
+finger nears its edge, and a light haptic marks the pick-up and each new place. It works in vertical and horizontal lists, grids and masonry, inside one section.
+
+An app draws its own lifted look with the item template's `triggers.lift` and `triggers.drop` ([states.md](states.md#trigger-types),
+since 0.7.27; web, iOS planned): the template's root enters the `lift` state as the item is picked up and the `drop`
+state (else its default) as it is let go. With `lift: false`, a lifted state that shows a white card behind the row
+(a child laid a few points outside it) gives the look of a table row raised onto a card, the content at its own size:
+
+<!-- @dsl-skip: iOS planned (0.7.27) -->
+```json
+{
+  "type": "view",
+  "id": "row",
+  "content": {
+    "defaultStateName": "rest",
+    "triggers": { "lift": "lifted", "drop": "rest" },
+    "states": {
+      "lifted": { "childStates": { "liftCard": "on" } },
+      "rest": { "childStates": { "liftCard": "off" } }
+    },
+    "children": [
+      {
+        "type": "view",
+        "id": "liftCard",
+        "content": {
+          "defaultStateName": "off",
+          "states": { "on": { "style": { "alpha": 1 } }, "off": { "style": { "alpha": 0 } } },
+          "style": { "material": [{ "type": "fill", "content": { "solid": "#FFFFFF" } }, { "type": "corner", "content": { "radius": 14 } }] },
+          "layout": { "constraints": [
+            { "type": "leading", "target": "superview", "constant": -12 },
+            { "type": "trailing", "target": "superview", "constant": 12 },
+            { "type": "top", "target": "superview", "constant": -4 },
+            { "type": "bottom", "target": "superview", "constant": 4 }
+          ] }
+        }
+      }
+    ]
+  }
+}
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `reorder.enabled` | [boolean](variables.md#boolean-coercion)/expression | `true` | Whether items can be dragged now, e.g. `"{{editing}}"` |
+| `reorder.handle` | string | | The id of a component in the item template that starts a drag at once (a grip). A long press anywhere on the item works with or without it |
+| `reorder.longPress` | boolean | `true` | `false`: only the `handle` starts a drag; a press elsewhere on the item is an ordinary press (its pressed look, its `tap`), as a list whose rows move only by their grip (since 0.7.27). Ignored without a `handle` |
+| `reorder.lift` | boolean | `true` | `false`: the dragged item follows the finger at its own size with no shadow, as a UICollectionView interactive movement driven by the app's own gesture draws it (since 0.7.27) |
+| `reorder.onReorder` | action or [action] | | Runs when an item is dropped at a new place |
+| `reorder.acrossSections` | boolean | `false` | Items move between sections too (since 0.7.27); see [Across sections](#across-sections) |
+| `reorder.accepts` | [boolean](variables.md#boolean-coercion)/expression | | Whether a section takes the dragged `item`, for every section; a section definition's own `accepts` comes first |
+
+In scope of `onReorder`:
+
+| Name | Value |
+|------|-------|
+| `reorder.items` | The items in their new order |
+| `reorder.from` | The item's old index (from 0) |
+| `reorder.to` | Its new index |
+| `reorder.id` | The item's `id` (or the key `changes.itemId` names) |
+| `reorder.item` | The dragged item (since 0.7.27) |
+| `reorder.fromSection` | The key of the section it came from (since 0.7.27) |
+| `reorder.toSection` | The key of the section it was dropped in (since 0.7.27) |
+| `reorder.fromItems` | The items left in the section it came from (since 0.7.27; the same as `reorder.items` within one section) |
+
+`from` and `to` count within their sections, and `items` is the section it was dropped in.
+
+When `data` reads one variable (`"{{tasks}}"`), that variable is written in the new order the moment the item is
+dropped; `onReorder` only saves it (a request, a persisted variable). With any other `data` (a computed list), the
+list shows the new order until its data changes, and `onReorder` decides what happens to `reorder.items`.
+
+```json
+{
+  "type": "collection",
+  "id": "taskList",
+  "content": {
+    "properties": {
+      "data": "{{tasks}}",
+      "layout": { "type": "vertical", "itemHeight": 52 },
+      "reorder": {
+        "enabled": "{{editing}}",
+        "handle": "taskGrip",
+        "onReorder": [
+          { "type": "updateVariable", "variableName": "orderChanged", "value": true }
+        ]
+      }
+    },
+    "layout": { "leading": 0, "trailing": 0, "top": 0, "bottom": 0 },
+    "template": {
+      "type": "view",
+      "id": "taskRow",
+      "content": {
+        "children": [
+          { "type": "label", "id": "taskName", "content": { "properties": { "text": "{{item.title}}" },
+            "layout": { "leading": 16, "trailing": -56, "centerY": 0 } } },
+          { "type": "icon", "id": "taskGrip", "content": { "properties": { "type": "symbol", "name": "line.3.horizontal" },
+            "layout": { "width": 24, "height": 24, "trailing": -16, "centerY": 0 } } }
+        ]
+      }
+    }
+  }
+}
+```
+
+A collection with several sections (`sectionDefinitions`, `groupBy`) reorders only with `acrossSections`; one
+with sections side by side in rows does not reorder. The web renderer has no haptics.
+
+### Across sections
+
+With `reorder.acrossSections: true` an item can be dropped in another section (a board of columns as a list, tasks
+moved from "To do" to "Done"). A section refuses the item with `accepts`, an expression over the dragged `item`
+(and `section`: `key`, `$index`, `items`): on a section definition, or `reorder.accepts` for all sections. A refused
+section does not open a place for the item, and a drop there puts it back.
+
+- A section definition whose `data` reads one variable (`"{{todo}}"`) has that variable written the moment the item
+  is dropped, both the one it left and the one it joined. `onReorder` only saves them.
+- With `groupBy` (one variable, split by a property) the list shows the new place until its data changes;
+  `onReorder` sets the property that puts the item in its new group (`reorder.toSection` is the group's value).
+- An empty section has no place to drop on; give it a placeholder item or a header.
+
+```json
+"properties": {
+  "sectionDefinitions": [
+    { "key": "todo", "data": "{{todo}}", "templateName": "task" },
+    { "key": "done", "data": "{{done}}", "templateName": "task", "accepts": "{{item.locked != true}}" }
+  ],
+  "reorder": {
+    "acrossSections": true,
+    "onReorder": [
+      { "type": "runOperation", "operation": "moveTask",
+        "params": { "id": "{{reorder.id}}", "list": "{{reorder.toSection}}", "position": "{{reorder.to}}" } }
+    ]
+  }
+}
+```
+
+Engines up to 0.7.26 do not reorder a collection with several sections.
+
+## The keyboard
+
+A vertical collection that scrolls itself keeps the focused field above the keyboard, as a scroll view
+does ([scroll-view.md, "The keyboard"](components/scroll-view.md#the-keyboard)): a field in a cell or a
+section header comes into view with the gap to the next field, and the covered part is added to the
+bottom inset while the field has the focus. The collection's own `contentInsets` are padding around the
+content, not covered: the field may stand in front of them, right above the keyboard. A collection the
+app's layout lifts above the keyboard (`system.keyboard.height`) is not covered and is not moved again.
+A horizontal collection, or one that sizes to its content inside a scroll view, leaves it to the scroll
+view around it. `keyboardScroll` in the collection's `properties` chooses where the field comes to rest,
+as on a scroll view ([Where the field comes to rest](components/scroll-view.md#where-the-field-comes-to-rest)).
+Since 0.7.27; before, iOS did nothing for collections.
 
 ## Nested Collections
 
@@ -1028,6 +1480,15 @@ A collection inside a collection template. The inner collection's `data` binds t
 }
 ```
 
+An inner collection with no height of its own (no `height`, no `height` constraint) sizes to
+its content when its row takes its height from its content: in a vertical, grid, flow or masonry
+collection without a fixed `itemHeight` (not a page, not `itemHeight: "fill"`). It lays out all its
+items and does not scroll itself; the outer collection scrolls. In such a row, pins to the row's top and
+bottom give it no height. This is the rule of a collection in a vertical
+[scroll view](components/scroll-view.md#content-size). A horizontal inner collection keeps its
+`itemHeight`. `layout.scrollEnabled` set on the inner collection wins. Before 0.7.27 such a collection
+had no height and drew nothing (iOS and web); write `"scrollEnabled": false` on it for older engines.
+
 ---
 
 ## Complete Examples
@@ -1066,7 +1527,7 @@ A collection inside a collection template. The inner collection's `data` binds t
           {
             "type": "icon",
             "content": {
-              "properties": { "name": "chevron.right" },
+              "properties": { "type": "symbol", "name": "chevron.right" },
               "style": { "tintColor": "#C7C7CC" },
               "layout": { "trailing": 16, "centerY": 0 }
             }

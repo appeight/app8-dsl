@@ -25,7 +25,7 @@ behaviors, timing controls (`startDelay` / `startTime` / `rate`), per-clip audio
 | `properties.type` | string | Source type: `localAsset`, `remoteAsset`, or `none`. Optional: inferred from `name` / `id` / `url` (see Sources) |
 | `properties.name` | string | For `localAsset`: bundle resource name (`"intro"` / `"intro.mp4"`). For `remoteAsset`: the asset's name/filename as listed by the host (e.g. `assets.json`). |
 | `properties.id` | string | `remoteAsset` only — the backend asset id. The data source resolves by `id` first, then `name`. |
-| `properties.url` | string | `remoteAsset` only — an explicit URL to stream when the asset isn't in the data source. A value that is not an absolute URL is an asset name (as for `image`) and resolves through the data source by name. |
+| `properties.url` | string | `remoteAsset` only — an explicit URL to stream when the asset isn't in the data source. A value that is not an absolute URL is an asset name (as for `image`) and resolves through the data source by name. A `video://` reference of [`captureVideo`](../photos.md#capturevideo) plays the stored video (since 0.7.27); one that does not exist draws nothing. |
 | `properties.autoplay` | boolean | Start playing when on-screen. Default `true` |
 | `properties.loop` | boolean | Seamlessly loop playback. Default `true` |
 | `properties.muted` | boolean | Mute audio. Default `true` |
@@ -37,6 +37,8 @@ behaviors, timing controls (`startDelay` / `startTime` / `rate`), per-clip audio
 | `properties.poster` | PosterSource | Still shown before the first frame paints (and during `startDelay`). See [Posters](#posters). |
 | `properties.endPoster` | PosterSource | Still shown after completion when `endBehavior` is `showPoster` (falls back to `poster`). |
 | `properties.marks` | Mark[] | Named time points that fire `onTimeMark` as playback crosses them. See [Time marks](#time-marks). |
+| `properties.isPlaying` | [boolean](../variables.md#boolean-coercion)/expression | When given, it decides playback instead of `autoplay`: `true` plays (while on screen and the app is in the foreground), `false` pauses and the position stays. Followed while it changes. See [Position and control](#position-and-control). Since 0.7.27 |
+| `properties.outputVariables` | object | Variables the player writes: `position`, `duration`, `progress`, `isPlaying`. See [Position and control](#position-and-control). Since 0.7.27 |
 | `style` | VideoStyle | Video styling |
 | `layout` | Layout | Position and size |
 
@@ -127,6 +129,46 @@ out when the first frame begins to play. `endPoster` is shown after completion u
 - `startDelay` — keep the poster up for N seconds before playback begins.
 - `startTime` — begin playback partway into the clip (seek offset).
 - `rate` — play slower/faster than real time (`0.5`–`2.0` are typical).
+
+## Position and control
+
+Since 0.7.27. `outputVariables` names variables the player writes (each key optional; the
+variables must exist, as for any variable an action writes):
+
+| Key | Value | Type |
+|-----|-------|------|
+| `position` | Seconds played into the clip (back to `0` when a loop starts again) | number |
+| `duration` | The clip's length in seconds, once it is known (`0` before) | number |
+| `progress` | `position / duration`, `0` to `1` | number |
+| `isPlaying` | Whether the clip is playing now (not while paused, stalled for data, finished, or off screen) | boolean |
+
+`position` and `progress` are written at the display's rate while the clip plays, and once
+after a pause or a seek; nothing is written while nothing changes. Only the keys named are
+written.
+
+`isPlaying` as a property plays and pauses the clip; the action
+[`seekVideo`](../actions.md#seek-video) (`component`, `to` in seconds) moves it. Together
+they draw a progress ring around a round player and pause it while a finger holds it:
+
+<!-- @dsl-type: Component -->
+```json
+{
+  "type": "video",
+  "id": "clip",
+  "content": {
+    "properties": {
+      "url": "{{clipUrl}}",
+      "loop": false,
+      "isPlaying": "{{!holding}}",
+      "outputVariables": { "progress": "clipProgress", "isPlaying": "clipPlaying" }
+    },
+    "layout": { "centerX": 0, "top": 120, "width": 240, "height": 240 }
+  }
+}
+```
+
+A finished clip (`loop` false) stays at its end; `seekVideo` to `0` with `isPlaying` true
+plays it again.
 
 ## Time marks
 

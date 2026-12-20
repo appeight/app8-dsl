@@ -56,6 +56,15 @@ State-driven animations always run with `beginFromCurrentState` and `allowUserIn
 
 Most authors only need `damping` and `velocity`. The standard recipe for a settle is `{ damping: 0.8, velocity: 0.9 }`.
 
+A `damping` spring (no `mass` / `stiffness`) settles within `duration`, as
+`UIView.animate(withDuration:usingSpringWithDamping:)` picks it: the stiffness puts the motion within
+0.001 of its end when the duration runs out. With ω the spring's angular frequency and ζ the damping,
+that is `e^(-ζωt) / √(1 - ζ²) = 0.001` below damping 1 and `(1 + ωt)·e^(-ωt) = 0.001` at 1
+(`ωt = 9.23`). A 0.4 s spring with damping 1 is half way at 73 ms and 90 % there at 168 ms; 0.5 s
+with damping 0.9 at 92 and 198 ms. Measured on iOS 26.5 (a 0.4 s, damping 1 transition: ω 23-25). The
+web renderer before 0.7.27 used `ζωt = 7.82` for every damping, which made damping-1 springs about
+20 % slow (90 % at 199 ms for the 0.4 s one).
+
 ## State Transitions
 
 Each `state.animation` describes how the component animates **into** that state. Pair `pressed` with a snappy ease-out and `normal` with a longer settle so the press feels reactive but the release feels smooth:
@@ -95,6 +104,11 @@ What animates during a state transition:
 - `cornerRadius`
 
 All run under one duration so the visual change reads as a single coordinated event. See [states.md](states.md) for the trigger / child-state model.
+
+A state without `animation` applies at once (no transition). Going back to the base look,
+when no state is in force (the state's name is cleared, or names a state that `states` does
+not have), runs 0.2 s easeInOut. This holds for touch triggers, `childStates` and a
+`defaultStateName` expression alike (iOS `StateManager`; web since 0.7.27 for alpha).
 
 ## Reusable Registry
 
@@ -168,6 +182,8 @@ Property values that drive animatable view properties accept an optional `animat
 | Component | Animatable expression-driven properties |
 |---|---|
 | `view` | `transformScale`, `transformTranslateX`, `transformTranslateY`, `transformRotation`, `alpha`, `backgroundColor` |
+| `image` | `transformScale`, `transformTranslateX`, `transformTranslateY`, `transformRotation`, as on a `view` (since 0.7.27 on the web renderer; iOS planned, where an image ignores them) |
+| every component (`label`, `button`, `icon`, `image`, `stackView`, `scrollView`, `collection`, …) | `alpha`, `transformScale`, `transformTranslateX`, `transformTranslateY`, `transformRotation`, as on a `view`: bare or wrapped with an `animation`, the same legacy timings, `repeat` loops (since 0.7.27 on the web renderer; iOS and Android planned, where only a `view` reads them) |
 | every component | `isHidden` (see [Animated visibility](#animated-visibility)) |
 | `label` | `backgroundColor` |
 | `icon` | `tintColor`, `backgroundColor` |
@@ -185,6 +201,25 @@ When a variable change fires and the property is animatable, the runtime picks a
    - `shape.progress`: derived from the legacy `animationDuration` + `animationCurve` siblings on the same Properties object
    - All other color/visual properties: instantaneous (matches what they did before)
 
+So a label, an icon or a stack that fades and slides in with a spring (the `UIView.animate` of a
+label's `alpha` and `transform` in a source app) takes the properties itself, with no wrapper view:
+
+```json
+{
+  "type": "label",
+  "content": {
+    "properties": {
+      "text": "Saved",
+      "alpha": { "value": "{{shown ? 1 : 0}}", "animation": { "duration": 0.5, "spring": { "damping": 0.8, "velocity": 0 } } },
+      "transformTranslateY": { "value": "{{shown ? 0 : 12}}", "animation": { "duration": 0.5, "spring": { "damping": 0.8, "velocity": 0 } } }
+    }
+  }
+}
+```
+
+The component's box takes them: a stack fades with everything in it. When a component has both
+`properties.alpha` and `style.alpha`, the property wins, as on a view.
+
 Per-property animation also takes precedence over the active state animation. Rationale: an author who attached a descriptor to *this property* expects it to win over a generic state transition.
 
 ### First apply
@@ -194,6 +229,13 @@ The first time a property gets a value (component initialization, or first time 
 ### Notes
 
 - A bare `isHidden` (no `animation`) still applies at once.
+- `delay` counts on every per-property animation: the change waits that long, then moves
+  (`transformTranslateX`, `alpha`, `isHidden`, live layout constants, `shape.progress`). The web
+  renderer ignored it before 0.7.27 except on state animations and `shape.progress`.
+- A `style` value (`style.alpha`, a colour) that changes because a variable changed applies at once
+  unless a state's animation drives it (App8 iOS `bindStyle(_:animation:)`). The web renderer before
+  0.7.27 faded every other `style.alpha` change over 0.6 s, so a row's alpha read from a scroll
+  offset lagged the scroll and a value set by `appear` faded in.
 - Layout-driving expressions (`width` / `height`) are not animatable through this path — they need a separate layout-transition API.
 
 ### transformRotation
@@ -248,6 +290,10 @@ property keeps that value. With `autoreverse` it goes back and forth instead.
 - **Stopping.** A change to a value without `repeat` (or to a bare value) stops
   the loop and animates (or jumps) to the new value. A rest-value loop (`0 → 0`)
   does nothing.
+- **A number or an expression.** `"value": -820` and `"value": "-820"` are the
+  same, wrapped or bare, for every property here. (iOS up to 0.7.26 dropped a
+  number for `transformTranslateX`, `transformTranslateY`, `transformScale` and
+  `alpha`, so a constant loop written with a number stood still.)
 - Repeat applies to the per-property `animation` of `transformRotation`,
   `transformTranslateX`, `transformTranslateY`, `transformScale` and `alpha`.
   State transitions ignore `repeat`.
@@ -303,6 +349,84 @@ Shared by all renderers:
 - Scroll position: the content above the component does not move; a scroll view that would be scrolled past its new end (the last section closing at the bottom) animates its offset back inside on the same curve, without a bounce.
 
 For a disclosure row, give the body, the chevron and anything else that follows the same state one shared descriptor, usually a cubic ease-out of about 0.3 s (`"cubicBezier": [0.33, 1, 0.68, 1]`): the content below, the body's fade and the chevron's turn then move as one.
+
+## Flight
+
+A `flight` action lifts a picture of a component off the screen and animates it, above
+everything else on the screen, to another component's frame, or in place (a tilt, a lift, a
+fade); then the picture is removed. It is how an app shows a card's cover flying into a tab,
+or a fulfilled card's cover lifting off a grid, without a screen change. The fields are in
+[actions.md](actions.md#flight).
+
+<!-- @dsl-skip: iOS planned (0.7.27) -->
+```json
+{
+  "type": "flight",
+  "from": "wishCover",
+  "to": "profileTabIcon",
+  "duration": 0.6,
+  "curve": "easeIn",
+  "scaleTo": 0.5,
+  "rotateTo": { "min": -8, "max": 8 },
+  "opacityTo": 0.4,
+  "hideSource": true,
+  "onComplete": [{ "type": "updateVariable", "variableName": "badge", "value": "{{badge + 1}}" }]
+}
+```
+
+- **The picture** is the component as drawn at the moment the action runs (iOS
+  `snapshotView(afterScreenUpdates: false)`), at its frame on the screen (iOS
+  `convert(bounds, to: window)`), in a layer above the screen, its bars and its sheets
+  (iOS: the window). Its own alpha is not part of it: the picture starts at full opacity
+  (a stand-in at alpha 0 flies as it would look shown) and ends at `opacityTo`. It takes no
+  touches; the screen under it keeps working.
+- **Inside a list** `from` is the instance in the item that ran the action: the tapped
+  card's own cover, not the first cover of the list. Elsewhere it is the one component with
+  that `id` drawn on the screen. A `to` component is looked up the same way, nearest `from`.
+  A hidden instance is skipped: one under `isHidden` (also while it fades out), inside a
+  hidden view, or a copy a list keeps out of sight. An instance at alpha 0 (itself or a view
+  around it) is laid out and counts, after the seen ones: with a seen instance of the same
+  `id` that one is used, else the alpha 0 one. So an invisible stand-in can be a waypoint:
+  one flight lands on it, and another, run from its `onComplete`, lifts off from it.
+- **Under a sheet**: `from` and `to` are looked up on the screen that runs the action, then
+  on the screens drawn under it, the nearest first: a sheet's button can fly a card of the
+  screen the sheet was presented from. There the instance is the one in the item last
+  touched on that screen (the card whose menu opened the sheet).
+- **Where it lands**: with `to` a component, the picture's centre moves onto that
+  component's centre and it scales to fit inside its frame with its aspect kept (a 160 × 200
+  cover flying to a 40 × 40 icon ends 32 × 40); `scaleTo` multiplies that. With `to` a frame
+  (`{ x, y, width, height }` in screen points) the same. Without `to` it stays at its own
+  frame and only `scaleTo`, `rotateTo` and `opacityTo` change.
+- **Corners**: the picture is drawn with the source's corner radius and lands with
+  `cornerRadiusTo` (points, as drawn on the screen); without it, with `to` a component, with
+  that component's corner radius, else its own. The radius changes on the same curve as the
+  rest (a square cover landing on a round avatar rounds as it shrinks).
+- **Path**: straight by default. `path: { "control": { "x", "y" } }` flies along a curve
+  (a quadratic Bézier) whose control point is that offset, in points, from the midpoint of
+  the straight path: `{ "x": 0, "y": -120 }` arcs up on the way.
+- **Timing**: `duration` (seconds, default `0.4`), `delay`, and `curve`, `cubicBezier` or
+  `spring` as in [Anatomy](#anatomy), on the action itself or as an `animation` descriptor
+  (inline or `{ "id" }` from the [registry](#reusable-registry)). Transform and opacity run
+  on one curve.
+- **Ranges**: `scaleTo` and `rotateTo` take a number or `{ "min", "max" }`; a range is drawn
+  once per run (a decimal between them). With `seed` (an integer) the draws come from the
+  same seeded generator as [`random`](variables.md#random), so every run looks the same;
+  without it they come from the system's generator (or the host's fixed seed for tests).
+  An expression such as `"{{random(-8, 8)}}"` works too.
+- **The source**: `hideSource: true` hides the component itself while its picture flies (it
+  keeps its space and takes no touches) and shows it again when the picture is removed.
+  Without it both are seen.
+- **After it lands** the picture is removed and `onComplete` runs. The rest of the action
+  list does not wait for the flight; put what must follow it in `onComplete`. When the screen
+  leaves during the flight, the picture still lands and is removed, and `onComplete` does
+  not run.
+- Reduce Motion: the picture goes straight to its end and is removed after `delay`.
+- A `from` that is not laid out on the screen, or hidden: nothing flies (a warning) and
+  `onComplete` does not run. A `to` component that is not drawn: it flies in place.
+
+Platforms: web since 0.7.27; iOS and Android planned (iOS: a snapshot view in the window,
+`UIView.animate` of its center, bounds-fitted transform and alpha, removed in the
+completion). Earlier engines skip the action.
 
 ## Defaults
 

@@ -125,6 +125,8 @@ A minimal app with one screen and a button:
 | `screens` | Screen definitions by ID |
 | `templates` | Reusable component templates |
 | `prefabs` | Feature packages expanded into screens at bundle build time ([prefabs.md](prefabs.md)) |
+| `routes`, `linkHosts` | Links into the app: paths mapped to tabs, screens and actions ([routes.md](routes.md)) |
+| `flows` | Flows of ordered steps by id ([flows.md](flows.md)) |
 
 ## Component Types
 
@@ -170,6 +172,7 @@ A minimal app with one screen and a button:
 | `textView` | Multi-line text input | [components/text-view.md](components/text-view.md) |
 | `toggle` | On/off switch | [components/toggle.md](components/toggle.md) |
 | `slider` | Numeric slider | [components/slider.md](components/slider.md) |
+| `webView` | A web page inside the screen (0.7.27) | [components/web-view.md](components/web-view.md) |
 | `picker` | Single-choice menu / segmented control | [components/picker.md](components/picker.md) |
 | `datePicker` | Date / time selector | [components/date-picker.md](components/date-picker.md) |
 
@@ -179,6 +182,8 @@ A minimal app with one screen and a button:
 |------|-------------|-----|
 | `activityIndicator` | Spinner for indeterminate waits | [components/activity-indicator.md](components/activity-indicator.md) |
 | `shimmer` | Skeleton loading placeholder | [components/shimmer.md](components/shimmer.md) |
+| `emitter` | Particle bursts and streams (confetti, snow) (0.7.27) | [components/emitter.md](components/emitter.md) |
+| `camera` | The live camera, children over it (0.7.27) | [components/camera.md](components/camera.md) |
 | `pageControl` | Page-indicator dots | [components/page-control.md](components/page-control.md) |
 
 ## Style Types
@@ -203,6 +208,7 @@ A minimal app with one screen and a button:
 | `dismiss` | Close modal | [actions.md](actions.md#dismiss-modal) |
 | `completeFlow` | Finish flow, go to destination | [actions.md](actions.md#complete-flow) |
 | `selectTab` | Switch tab | [actions.md](actions.md#select-tab) |
+| `setSheetDetents` | Change the detents of the sheet the screen is in, while it is shown | [actions.md](actions.md#change-a-sheets-detents) |
 | `updateVariable` | Set variable value | [actions.md](actions.md#variable-actions) |
 | `incrementVariable` | Add to number | [actions.md](actions.md#increment-number) |
 | `toggleArrayValue` | Add/remove from array | [actions.md](actions.md#toggle-array-value) |
@@ -215,6 +221,9 @@ A minimal app with one screen and a button:
 | `loadMore` | Load a query's next page | [operations.md](operations.md#loadmore) |
 | `executeFunction` | Call backend function | [actions.md](actions.md#function-actions) |
 | `setState` | Change component state | [actions.md](actions.md#state-actions) |
+| `seekVideo` | Move a `video` component to a time | [actions.md](actions.md#seek-video) |
+| `scrollTo` | Scroll a `scrollView` or `collection` to its start, end, an offset or an item | [actions.md](actions.md#scroll-to) |
+| `flight` | Fly a picture of a component to another component's frame, or tilt and lift it in place | [actions.md](actions.md#flight) |
 | `focus` | Focus component | [actions.md](actions.md#focus-actions) |
 | `focusNext` | Focus next focusable | [actions.md](actions.md#focus-actions) |
 | `focusPrevious` | Focus previous focusable | [actions.md](actions.md#focus-actions) |
@@ -222,8 +231,11 @@ A minimal app with one screen and a button:
 | `showAlert` | Present a native alert | [actions.md](actions.md#show-alert) |
 | `haptic` | Trigger haptic feedback | [actions.md](actions.md#haptic) |
 | `openURL` | Open a URL | [actions.md](actions.md#open-url) |
+| `openRoute` | Navigate by one of the app's routes | [routes.md](routes.md#openroute) |
+| `flow` | Show the first step of a flow whose condition holds | [flows.md](flows.md) |
 | `capturePhoto` | Take or pick a photo and store it on the device | [photos.md](photos.md#capturephoto) |
 | `deletePhoto` | Remove a stored photo | [photos.md](photos.md#deletephoto) |
+| `takePhoto`, `startRecording`, `stopRecording` | Take a photo or record a video with a `camera` component | [camera.md](components/camera.md#actions) |
 | `emit` | Fire typed event to the host event bus | [events.md](events.md) |
 
 ## Expression Syntax
@@ -251,9 +263,11 @@ See [variables.md](variables.md) for full expression documentation.
 - [variables.md](variables.md) - Variables and expression syntax
 - [actions.md](actions.md) - Actions and event triggers
 - [photos.md](photos.md) - Capture, store and show photos on the device
-- [gestures.md](gestures.md) - Continuous gesture → variable bindings (`pan`), and composing custom controls
+- [gestures.md](gestures.md) - Continuous gesture → variable bindings (`pan`, `pinch` with in-place zoom), and composing custom controls
 - [context-menu.md](context-menu.md) - Long-press preview and actions (iOS context menu, Android quick-view sheet)
 - [navigation.md](navigation.md) - Navigation and flow system
+- [routes.md](routes.md) - Links into the app: routes, `openRoute`, host links, what a link may do
+- [flows.md](flows.md) - Flows of ordered steps: the first step whose condition holds is shown
 - [transitions.md](transitions.md) - Screen transitions (presets, custom keyframes, registry, interactive), sized modal popups / sheets, and shared-element / hero / composite morphs
 
 **Building interfaces**

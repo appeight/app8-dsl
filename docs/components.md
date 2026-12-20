@@ -155,8 +155,8 @@ z-ordering on **any** component. All fields accept a literal (`"true"`, `"2"`) o
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `enabled` | [boolean](variables.md#boolean-coercion)/expression | Explicit `isUserInteractionEnabled`. By default a component only handles touches when it declares `actions` / `triggers` / `gestures`; set this to force-enable a passive container or force-disable an otherwise-interactive subtree. |
-| `clipsToBounds` | [boolean](variables.md#boolean-coercion)/expression | Clip children to the component's bounds. |
+| `enabled` | [boolean](variables.md#boolean-coercion)/expression | Explicit `isUserInteractionEnabled`. By default a component only handles touches when it declares `actions` / `triggers` / `gestures`; set this to force-enable a passive container or force-disable an otherwise-interactive subtree. `false` on a collection stops taps in its cells and its scrolling; a touch on it reaches what lies under it (a collection inside a cell: the outer cell, which still selects). iOS read `interaction` on collections from 0.7.27 on. When `enabled` turns false on a focused text field or any container above it, the field loses focus and the keyboard goes, as UIKit resigns the first responder inside a view whose touches are turned off (web from 0.7.27; iOS does this natively). |
+| `clipsToBounds` | [boolean](variables.md#boolean-coercion)/expression | Clip children to the component's bounds. On a collection or scroll view, `false` also reaches its scroll views (a horizontal section's included), so shadows of cards in a rail show past its edges; scrolling and touches stay inside it (0.7.27). |
 | `zIndex` | number/expression | Raise/lower the component among its siblings (maps to `layer.zPosition`) without reordering the hierarchy. |
 
 ```json
@@ -215,6 +215,7 @@ Each component type has its own reference doc with its `properties`, styling, an
 | `textView` | Multi-line text input | [components/text-view.md](components/text-view.md) |
 | `toggle` | On/off switch | [components/toggle.md](components/toggle.md) |
 | `slider` | Numeric slider | [components/slider.md](components/slider.md) |
+| `webView` | A web page inside the screen (0.7.27) | [components/web-view.md](components/web-view.md) |
 | `picker` | Single-choice menu / segmented control | [components/picker.md](components/picker.md) |
 | `datePicker` | Date / time selector | [components/date-picker.md](components/date-picker.md) |
 | `scrollView` | Scrollable container | [components/scroll-view.md](components/scroll-view.md) |
@@ -226,6 +227,8 @@ Each component type has its own reference doc with its `properties`, styling, an
 | `shape` | Arc rings, bars, circles, dividers | [components/shape.md](components/shape.md) |
 | `activityIndicator` | Spinner for indeterminate waits | [components/activity-indicator.md](components/activity-indicator.md) |
 | `shimmer` | Skeleton loading placeholder | [components/shimmer.md](components/shimmer.md) |
+| `emitter` | Particle bursts and streams (confetti, snow) (0.7.27) | [components/emitter.md](components/emitter.md) |
+| `camera` | The live camera, children over it; `takePhoto`, `startRecording`, `stopRecording`; reads codes (0.7.27) | [components/camera.md](components/camera.md) |
 | `pageControl` | Page-indicator dots | [components/page-control.md](components/page-control.md) |
 | `native` | Host-registered native view with props, events and a DSL fallback | [components/native.md](components/native.md) |
 

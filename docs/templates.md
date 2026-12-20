@@ -627,7 +627,7 @@ Usage inherits states:
       {
         "type": "icon",
         "content": {
-          "properties": { "name": "chevron.right" },
+          "properties": { "type": "symbol", "name": "chevron.right" },
           "style": { "tintColor": "#C7C7CC" },
           "layout": { "trailing": 16, "centerY": 0 }
         }

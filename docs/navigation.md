@@ -55,9 +55,113 @@ of a section layout's `background` without `padding`: a `style` with a
   not black.
 - A screen that presents a modal keeps it behind. A modal draws its own copy
   behind its screens, which moves with the modal.
+- `"appBackground": false` on a `navigation` action that presents a screen (a
+  sheet, full screen or popup) leaves that copy out: behind screens without a
+  background of their own the system's sheet background shows (white, or the
+  elevated dark grey in dark appearance; black behind a full-screen modal). The
+  default is `true`. On a push it does nothing. Since 0.7.27; earlier engines
+  draw the copy.
+
+```json
+{ "type": "navigation", "nextScreen": "filters", "presentation": "sheet", "detents": ["medium"], "appBackground": false }
+```
+- Clear screens over the app background suit [composite parts](transitions.md#composite-parts):
+  with no screen background moving, only the keyed parts slide and fade over the
+  one background that stays put. Give the `shared` transition
+  `"to": { "begin": {}, "end": {} }` so the arriving screen is not faded as a whole.
+- Blurs and glass on a clear screen (a `visualEffect` blur or glass, a glass
+  button, the tab bar over it) blur the app background behind the screen and
+  take their look from it, as they would from a picture the screen drew itself.
+  The web renderer read nothing there before 0.7.27 (light-tinted glass came out
+  plain white over the picture).
 - A screen drawn alone, as in a preview, shows the app background behind it.
 - Without `background` nothing changes. Since 0.7.26; earlier engines leave it
   out.
+
+---
+
+## App overlay
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier
+> engines ignore the key.
+
+`overlay` in `app.json` names a component in `components/` that is drawn above
+everything the app shows: every screen, the tab bar, sheets and other modals.
+Use it for something that floats over the whole app, such as a tip that points
+at a tab, a banner or a small player.
+
+```json
+{
+  "title": "Tasks",
+  "overlay": "tipLayer",
+  "variables": {
+    "showTip": { "type": "boolean", "initialValue": true, "persist": true }
+  }
+}
+```
+
+```json
+{
+  "id": "tipLayer",
+  "type": "view",
+  "content": {
+    "properties": { "isHidden": "{{!showTip}}" },
+    "children": [
+      {
+        "type": "label",
+        "id": "tipText",
+        "content": {
+          "properties": { "text": "Swipe along the bar to switch lists" },
+          "layout": { "bottom": -110, "leading": 24, "trailing": -72 }
+        }
+      },
+      {
+        "type": "view",
+        "id": "tipClose",
+        "content": {
+          "layout": { "bottom": -104, "trailing": -16, "width": 44, "height": 44 },
+          "actions": { "tap": [{ "type": "updateVariable", "variableName": "showTip", "value": false }] }
+        }
+      }
+    ]
+  }
+}
+```
+
+- The component fills the window; its layout is relative to the window and
+  its safe area. A component without layout fills it.
+- Its expressions read the app's variables. Set `isHidden` to show it only
+  when it is needed.
+- Touches pass through it to what is under it, except on its parts that react
+  to touches: a part with a `tap` or `longPress` action, a `gestures.pan`, a
+  button, a text field or a scroll view. Text, images and empty space let the
+  touch through.
+- It stays in place while screens push, tabs change and modals open and
+  close. System alerts and the keyboard are drawn above it.
+- `{ "component": "tipLayer" }` is the same as `"tipLayer"`. Any other value is
+  no overlay.
+
+### Overlay level
+
+> Since 0.7.27 on iOS and the web renderer.
+
+By default the overlay is drawn above modals too. With `"level": "belowModals"`
+it lies under popups, sheets and their dimming, and still above every screen
+and the tab bar: a banner or a small player that a sheet may cover.
+
+```json
+{
+  "title": "Tasks",
+  "overlay": { "component": "playerBar", "level": "belowModals" }
+}
+```
+
+| `level` | Drawn |
+|---------|-------|
+| `top` (default) | Above every screen, the tab bar and modals |
+| `belowModals` | Above every screen and the tab bar, under modals and their dimming |
+
+Any other value is `top`.
 
 ---
 
@@ -90,6 +194,7 @@ Flows are navigation containers with independent stacks.
 |----------|------|-------------|
 | `id` | string | Unique flow identifier |
 | `startScreen` | string | Initial screen for this flow |
+| `transition` | Transition | How the flow comes in when `completeFlow` starts it (see [Flow transitions](#flow-transitions)). Since 0.7.27 |
 
 ### Switching Flows
 
@@ -99,6 +204,49 @@ Use `completeFlow` to finish current flow and switch:
 {
   "type": "completeFlow",
   "destination": "main"
+}
+```
+
+`completeFlow` takes an optional `transition` for this call:
+
+```json
+{ "type": "completeFlow", "destination": "main", "transition": { "id": "riseIn" } }
+```
+
+### Flow transitions
+
+A flow that starts replaces the whole stack with its start screen. How the new
+start screen comes in, in order of precedence:
+
+1. the `transition` of the `completeFlow` action;
+2. the `transition` of the destination flow in `navigation.flows`;
+3. otherwise a cross-dissolve: the new flow fades in while the old one fades
+   out, 0.3 s ease-in-out (iOS `App8RootViewController.transitionToFlow`).
+   Android swaps the flow without animation.
+
+The transition is any [transition](transitions.md) in any of its four forms
+and plays as a push from the old flow's top screen (the screen below) to the
+new start screen: its `from` keyframes move the old screen, its `to` keyframes
+the new one, and a `shared` transition morphs the keys both screens have and
+plays their [composite parts](transitions.md#composite-parts). The old flow's
+screens go once it has played. A flow transition cannot be swiped back
+(`interactive` does nothing), and a `mode: "modal"` transition plays its
+keyframes without a card or dimming. Over an [app background](#app-background)
+both screens may be clear, so only their parts move over the one shared
+background. The app's first flow at launch has no transition. Since 0.7.27;
+earlier engines always cross-dissolve.
+
+```json
+{
+  "navigation": {
+    "startFlow": "welcome",
+    "flows": [
+      { "id": "welcome", "startScreen": "intro" },
+      { "id": "main", "startScreen": "home",
+        "transition": { "preset": "shared", "animation": { "duration": 0.4, "spring": { "damping": 1 } },
+                        "parts": { "stagger": 0.015, "outPhase": 0.5, "distance": 50 } } }
+    ]
+  }
 }
 ```
 
@@ -209,10 +357,32 @@ Standard navigation push with back button.
 }
 ```
 
+### The keyboard across a navigation
+
+A field keeps the focus through navigation as UIKit's first responder does:
+
+- A push or a pop that leaves a field focused on the screen going away drops that keyboard
+  in one frame as the transition starts; it does not slide down. A keyboard an action closed
+  first (`dismissKeyboard` before the `navigation`) slides down on its own curve. A field
+  the arriving screen focuses keeps the focus.
+- A modal (a sheet, a popup, any presented screen) takes the focus from the field under it,
+  whose keyboard slides down as the modal comes in, and gives it back as its dismissal
+  starts: the keyboard rises again alongside the dismissal. A field the modal itself
+  focused, or one focused since, is left alone.
+
 ### Sheet
 
 iOS-style bottom sheet (native `UISheetPresentationController`), with a grabber and
-swipe-to-dismiss.
+swipe-to-dismiss. The swipe may begin on the sheet or on the dimming above it: a finger
+pressed on the dimming and moved drags the sheet by the same amount (UIKit's sheet pan
+takes touches anywhere in the presentation); pressed and lifted without moving, it is a
+tap on the dimming and closes the sheet.
+
+On iOS 26 a sheet below its full height floats, and it lifts while a finger is down on
+it, anywhere, its buttons included: the whole sheet grows about its centre by 5 pt on
+its diagonal (about 1% for a medium sheet) in about 0.17 s and settles back when the
+finger lifts; controls inside keep their own pressed looks. A sheet at its full height
+does not lift. Since 0.7.27 on the web renderer (iOS draws it as the system does).
 
 ```json
 {
@@ -232,6 +402,8 @@ drag between them. Each entry is one of:
 | `"large"` | System full-height detent. |
 | a number, e.g. `320` | Custom detent at a fixed height in points. |
 | `"NN%"`, e.g. `"60%"` | Custom detent at a fraction of the largest available height. |
+| `"content"` | As tall as the screen's content, up to the largest height; it follows the content while open. See [Sheet as tall as its content](#sheet-as-tall-as-its-content). |
+| an expression, e.g. `"{{ screen.height * 0.45 }}"` | Custom detent at the height it works out to, in points. It may read only `screen` and app variables computed from it ([numbers that follow the screen](variables.md#numbers-that-follow-the-screen)). Since 0.7.27 on the web renderer; iOS planned. |
 
 ```json
 { "type": "navigation", "nextScreen": "peer", "presentation": "pageSheet",
@@ -240,10 +412,30 @@ drag between them. Each entry is one of:
 
 Omitting `detents` defaults to a single `large` detent. Scrolling the content past
 its top grows the sheet to the next detent. Set **`grabber: false`** to hide the
-drag indicator (it's shown by default). For a fully custom-styled bottom card (your
+drag indicator (it's shown by default). An action changes the detents while the sheet is
+shown: [`setSheetDetents`](actions.md#change-a-sheets-detents). For a fully custom-styled bottom card (your
 own size, corner radius, shadow, and dismiss animation) use the engine-driven
 [`sheet` transition preset](transitions.md#sized-modal-presentation-popups--sheets)
 instead.
+
+### Sheet as tall as its content
+
+`"content"` in `detents` makes the sheet as tall as the presented screen's content,
+measured as a popup with `height: "content"` measures it
+([height from the content](transitions.md#height-from-the-content)): the screen's children
+and their constraints to the bottom decide, a scroll view or a vertical list counts with its
+content, and the sheet stops at the largest height (the content then scrolls). While the
+sheet is open it follows its content: rows that appear or a text that grows move the sheet
+as it moves between detents. The bottom safe area is added below, as for every custom
+detent. With other detents (`["content", "large"]`) the content height is one of them.
+
+```json
+{ "type": "navigation", "nextScreen": "taskActions", "presentation": "sheet",
+  "detents": ["content"] }
+```
+
+The web renderer opens a sheet at its first detent in points, or at its content, as iOS
+does. Before 0.7.27 it opened a sheet with a number as its detent at the full height.
 
 ### Full Screen Modal
 
@@ -793,6 +985,7 @@ Tab-based navigation using TabBarScreen.
 | `screen` | string | Screen ID to display |
 | `badge` | string | System badge on the tab item; usually an expression over app variables, e.g. `"{{sum(map(cart, item.quantity))}}"`. Empty or `0` hides it |
 | `badgeColor` | Color | This tab's badge background. Overrides the bar's `badgeColor` |
+| `isHidden` | boolean / expression | Leaves the tab out of the bar while true, live ([hidden tabs](components/tab-bar-screen.md#hidden-tabs)). Since 0.7.27 |
 
 ### TabBarScreen Properties
 
@@ -804,6 +997,7 @@ Tab-based navigation using TabBarScreen.
 | `unselectedColor` | Color | Gray | Unselected tab color |
 | `badgeColor` | Color | System red | Badge background on every tab. iOS `UITabBarItem.badgeColor`; Android `Badge(containerColor)` |
 | `badgeTextColor` | Color | White | Badge text color. iOS `setBadgeTextAttributes(_:for:)` (normal and selected); Android `Badge(contentColor)` |
+| `tabTransition` | TabTransition | `none` | `fade` cross-fades the content on a tab change ([tab transition](components/tab-bar-screen.md#tab-transition)). Since 0.7.27 |
 
 ### Reselecting the selected tab
 
@@ -817,6 +1011,34 @@ Tapping the tab that is already selected follows each platform's convention:
 | iOS | `UITabBarControllerDelegate.tabBarController(_:shouldSelect:)` on the selected tab: `popToRootViewController(animated:)`, else `setContentOffset(-adjustedContentInset.top, animated: true)` |
 | Android | Navigation bar item tapped while selected: pop the tab's back stack to its root, else `animateScrollToItem(0)` / `animateScrollTo(0)` on the screen's main list |
 | Web | Same as Android: pop to root, else smooth `scrollTo({ top: 0 })` on the screen's main scroller |
+
+Bars the app draws itself (a [`barStyle.component`](components/tab-bar-screen.md#custom-bar-component))
+get the same behaviour with `selectTab` and `reselect: true` (since 0.7.27, see
+[select tab](actions.md#select-tab)). A text bar (`barStyle.variant: "text"`)
+reselects as the platform bar does.
+
+### Push above the tab bar
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned. Earlier
+> engines push on the tab's own stack.
+
+A push from a tab's screen goes on that tab's own stack: the tab bar stays, or
+slides away with a screen that has `hidesTabBar`. `"over": "tabs"` pushes on
+the flow's stack instead, the one that holds the tab bar screen: the new screen
+covers the tab bar and everything under it. Back returns to the tab bar screen
+with its tab, and that tab's own stack, as they were. Pushes from the covering
+screen stay on the flow's stack. Transitions are those of any push. Without a
+tab bar screen under the screen, `over` is ignored.
+
+```json
+{ "type": "navigation", "nextScreen": "player", "over": "tabs" }
+```
+
+| Property | Type | Default | Description |
+|----------|------|---------|-------------|
+| `over` | string | none | `"tabs"`: push on the flow's stack, over the tab bar screen. Pushes only |
+
+A route's `push` entry takes the same `over` ([routes.md](routes.md#push)).
 
 ### Programmatic Tab Selection
 
@@ -838,9 +1060,47 @@ Or by index:
 
 ---
 
+## Links (routes)
+
+`routes` in `app.json` maps paths to tabs, pushed and presented screens, so
+web links, notifications and the [`openRoute`](actions.md#open-route) action
+open a place in the app in one move. See [routes.md](routes.md).
+
+---
+
+## Modal over a modal
+
+A screen shown as a modal (a sheet, a full-screen modal, a popup or a sheet transition) can
+present another modal: a picker sheet over an editor, a confirmation popup over a sheet. The
+new one opens over the one on top and the one under it stays as it is. `dismiss` closes the
+top one only, and the screen under it takes the navigation that follows in the same action
+list. A route closes every modal, as it closes one ([what a route does](routes.md#what-a-route-does)).
+Pushes inside a modal stay in that modal. Before 0.7.27 iOS did not open a modal from a
+modal (nothing happened).
+
+```json
+{
+  "type": "button",
+  "id": "pickDate",
+  "content": {
+    "properties": { "text": "Due date" },
+    "layout": { "leading": 16, "trailing": -16, "height": 44 },
+    "actions": {
+      "tap": {
+        "type": "navigation",
+        "nextScreen": "dueDatePicker",
+        "presentation": "sheet",
+        "detents": ["content"]
+      }
+    }
+  }
+}
+```
+
 ## Dismissing Modals
 
-Close modal screens (sheet, fullScreen, formSheet, pageSheet).
+Close the modal on top (sheet, fullScreen, formSheet, pageSheet, popup); a modal under it
+stays open.
 
 ```json
 {
@@ -851,6 +1111,38 @@ Close modal screens (sheet, fullScreen, formSheet, pageSheet).
 A `navigation` that follows `dismiss` in the same action list waits until the modal
 is gone and then runs from the presenting screen's navigation stack. See
 [Dismiss, then navigate](actions.md#dismiss-then-navigate).
+
+## Result from a modal
+
+Since 0.7.27 a modal can hand a value back to the screen that opened it. The
+`navigation` that presents it takes `onResult`; the `dismiss` that closes it takes
+`result`, and `count` to close more than one level at once.
+
+| On | Field | Type | Description |
+|----|-------|------|-------------|
+| `navigation` (a modal presentation) | `onResult` | action list | Runs on the opening screen once the modal has gone, with `result` in scope |
+| `dismiss` | `result` | any (expression) | The value handed back; evaluated before the modal closes |
+| `dismiss` | `count` | integer | How many modals close, from the top (default 1; more than are open closes all of them) |
+
+```json
+{ "type": "navigation", "nextScreen": "colourPicker", "presentation": "sheet",
+  "onResult": [ { "type": "updateVariable", "variableName": "colour", "value": "{{result.colour}}" } ] }
+```
+
+```json
+{ "type": "dismiss", "result": { "colour": "{{selected}}" } }
+```
+
+- `onResult` runs once, after the modal has gone, in the scope of the action that
+  opened it (its `item`, its screen's variables).
+- When `count` closes several modals, only the opener of the lowest one hears the
+  result; the ones above it close without one.
+- Closed by the person (a sheet swiped down, back on the modal's root) or by
+  `dismiss` without `result`: `onResult` runs with `result` null. Write the
+  actions so null means "nothing chosen".
+- A route, `completeFlow` or a closed screen does not run `onResult`.
+- A push carries no result; pass a value back down a stack with a shared variable.
+- Engines up to 0.7.26 ignore all three: the modal closes one level and nothing runs.
 
 ---
 
@@ -868,6 +1160,16 @@ navigation-stack root ("back to list") by adding `toRoot`:
 ```
 
 ---
+
+## Swipe back
+
+A pushed or presented screen goes back with a drag from its leading edge.
+A drag toward the trailing side that starts within 20 points of the leading
+screen edge always belongs to the swipe back, even when it starts on content
+that pans sideways: a horizontal rail or pager, a horizontal scroll view, or
+a view with `gestures.pan`. Such content keeps every drag that starts further
+in, and every drag on a root screen. Before 0.7.27 that content took a drag
+that started a few points from the edge, and the screen did not go back.
 
 ## Disabling swipe-back
 
@@ -896,6 +1198,42 @@ screen can only be left programmatically (a button running
 `{ "type": "navigation", "isBack": true }`, `completeFlow`, etc.). It does not
 affect the push/pop **animation** — pair it with any `transition`. A back button
 in the `navigationBar` still works; only the gesture is suppressed.
+
+## A sheet that cannot be swiped away
+
+> Since 0.7.27 on iOS and the web renderer.
+
+A screen shown as a `sheet`, `pageSheet` or `formSheet` closes when the person
+swipes it down. Set `swipeToDismiss: false` on the screen's `content` to keep it
+open: the sheet follows the finger with the system's resistance and springs
+back. On iPad and the web a click beside the sheet does not close it either.
+Buttons and actions still close it (`dismiss`, `isBack`).
+
+The value is a boolean or an expression, and it is followed while the sheet is
+open, so a form can be swiped away once its changes are saved:
+
+```json
+{
+  "type": "screen",
+  "id": "editNote",
+  "content": {
+    "variables": { "saved": { "type": "boolean", "initialValue": true } },
+    "swipeToDismiss": "{{saved}}",
+    "children": [ ]
+  }
+}
+```
+
+- The front screen of the sheet counts. A screen pushed inside the sheet sets
+  its own value (absent: `true`), and the sheet's root takes over again when
+  the person goes back to it.
+- For a `transition` with `interactive` (a sized sheet, a cover), `false` also
+  switches off that drag and `dimming.dismissOnTap`.
+- On a pushed screen it has no effect: the back swipe has its own setting,
+  `swipeBackEnabled`.
+- Absent, or any value other than false: the sheet can be swiped away.
+
+On iOS this is `isModalInPresentation` on what was presented.
 
 ---
 

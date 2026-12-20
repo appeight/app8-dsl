@@ -86,6 +86,41 @@ Android's request type is a plain value: `data class App8HttpRequest(val method:
 
 Keep tokens out of the bundle: the DSL names the endpoint, the host adds credentials here. A host that should not allow DSL requests at all rejects every request in the hook.
 
+## Account change
+
+Since 0.7.27. When the signed-in account changes, the host tells the engine in two steps, so that no call goes out with the old account's credentials and no answer for one account reaches the next:
+
+| Step | iOS | Web | What happens |
+|------|-----|-----|--------------|
+| 1 | `App8.endSession()` | `endSession()` | Everything of the old session stops: running `request` calls (also app-scope ones), `runOperation` calls, query loads and [live subscriptions](operations.md#live-sources) end and write nothing. Persisted variables and stored [photos](photos.md#reset) of every app are removed. Queries on screen go back to `loading`, without data, and send nothing |
+| 2 | `App8.startSession()` | `startSession()` | The next session opens: calls that waited go out, queries on screen load again, live sources subscribe again |
+
+Between the two steps the session is closed. A `request`, `runOperation`, query or live source the DSL starts then waits and goes out once the session opens, through `prepareRequest` with the new credentials. A call the host was still preparing when the session ended is not sent. A call with `"session": "none"` does not wait: it is the sign-in itself. Use it for a [`request`](actions.md#request) or an [operation](operations.md#defining-operations) that needs no account:
+
+```json
+{
+  "type": "request",
+  "method": "POST",
+  "url": "https://api.example.com/sign-in",
+  "session": "none",
+  "body": { "email": "{{email}}", "code": "{{code}}" },
+  "onSuccess": { "type": "emit", "name": "signedIn", "payload": { "token": "{{response.body.token}}" } },
+  "onError": { "type": "updateVariable", "variableName": "signInError", "value": "{{response.status}}" }
+}
+```
+
+A host that changes accounts:
+
+```swift
+func switchAccount(to account: Account) async {
+    App8.endSession()                       // nothing goes out with the old token
+    await credentials.signIn(account)       // prepareRequest now adds the new token
+    App8.startSession()                     // waiting calls and queries go out
+}
+```
+
+`App8.clearPersistedData()` (web `clearPersistedData()`) is the short form of both steps. Call it only after the host has changed its credentials: queries on screen load again right away. Close running app instances first if the next account must start from initial values: they keep their values in memory and would write them back.
+
 ---
 
 ## Assets
@@ -160,6 +195,122 @@ Modules usually need data the engine does not have (an auth token, an upload end
 
 ---
 
+## Links
+
+An app with [`routes`](routes.md) opens links into its own screens. The host
+receives the link (a universal link, its URL scheme, a notification) and hands
+it to the engine, which matches it against the routes:
+
+| Platform | Call |
+|----------|------|
+| iOS | `let opened = app8.open(link: url)` |
+| Android | planned |
+| Web | `runtime.open(link)` |
+
+The result is `true` when a route matched. A link handed over before the app
+has started is kept and opened with the first screen. Links that the app's own
+buttons open (`openRoute`, an `openURL` to one of its `linkHosts`) need no host
+work. See [what a link may do](routes.md#what-a-link-may-do).
+
+### A host that shows several apps
+
+A host app that loads several App8 apps owns the URL scheme and the web links
+itself. It passes the app's own link as a query parameter:
+
+```
+host://open?app=<app id>&link=<percent-encoded path or URL>
+```
+
+For example `host://open?app=tasks&link=%2Fitems%2F42`. The host reads `app`,
+loads and starts that app, then calls `open(link:)` with the decoded `link`.
+Routes then work as in an app of its own; the app's `linkHosts` and routes are
+unchanged.
+
+```swift
+func handle(_ url: URL) async {
+    let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+    guard let appId = query.first(where: { $0.name == "app" })?.value else { return }
+    let app8 = try await showApp(appId)          // the host's own loading
+    if let link = query.first(where: { $0.name == "link" })?.value,
+       let target = URL(string: link) {
+        app8.open(link: target)
+    }
+}
+```
+
+---
+
+## Permissions from the host
+
+> Since 0.7.27 on iOS and the web renderer; Android is planned.
+
+The engine asks for notifications and the camera itself. Every other permission
+(`contacts`, `photos`, `microphone`, or a name of your own) is the host's: the engine
+links none of their system APIs, so an app store does not ask every host for their usage
+texts. A host that wants one adopts the permission hook; without it the permission is
+`unavailable` in [`system.permissions`](variables.md#system-values) and
+[`requestPermission`](actions.md#request-permission) answers `onError` at once.
+
+| Platform | Hook |
+|----------|------|
+| iOS | The data source conforms to `App8PermissionSource`: `func status(of permission: String) async -> App8PermissionStatus` and `func request(_ permission: String) async -> App8PermissionStatus` (`notDetermined`, `denied`, `authorized`, `unavailable`) |
+| Web renderer | `AppRuntime.permissionSource?: { status(name), request(name, { screenId }) }`, `status` answers at once, `request` a promise |
+
+The engine reads the statuses when the app starts, when it comes back to the foreground
+and after every `requestPermission`.
+
+An example host for contacts: the permission, and a [live source](operations.md#live-sources)
+that delivers them once they are allowed (`NSContactsUsageDescription` in `Info.plist`).
+
+```swift
+import App8Engine
+import Contacts
+
+final class Host: App8DataSource, App8PermissionSource, App8LiveSource {
+    // … the App8DataSource methods …
+
+    func status(of permission: String) async -> App8PermissionStatus {
+        guard permission == "contacts" else { return .unavailable }
+        switch CNContactStore.authorizationStatus(for: .contacts) {
+        case .notDetermined: return .notDetermined
+        case .denied, .restricted: return .denied
+        default: return .authorized
+        }
+    }
+
+    func request(_ permission: String) async -> App8PermissionStatus {
+        guard permission == "contacts" else { return .unavailable }
+        _ = try? await CNContactStore().requestAccess(for: .contacts)
+        return await status(of: permission)
+    }
+
+    func subscribe(name: String, params: [String: Any]) -> AsyncThrowingStream<Data, Error> {
+        AsyncThrowingStream { continuation in
+            guard name == "contacts" else { return continuation.finish() }
+            let keys = [CNContactGivenNameKey, CNContactFamilyNameKey] as [CNKeyDescriptor]
+            var people: [[String: String]] = []
+            try? CNContactStore().enumerateContacts(with: CNContactFetchRequest(keysToFetch: keys)) { c, _ in
+                people.append(["id": c.identifier, "name": "\(c.givenName) \(c.familyName)"])
+            }
+            continuation.yield(try! JSONSerialization.data(withJSONObject: ["items": people]))
+        }
+    }
+}
+```
+
+```json
+{
+  "app": {
+    "operations": {
+      "contacts": { "live": true, "source": "contacts", "result": "{{response.body.items}}" }
+    }
+  }
+}
+```
+
+A screen asks with `{ "type": "requestPermission", "permission": "contacts" }` and lists
+a query of `contacts` once `system.permissions.contacts` is `authorized`.
+
 ## Photos
 
 The [`capturePhoto`](photos.md) action uses the system camera and photo library. On
@@ -219,4 +370,5 @@ The host owns the active locale. `getTranslations()` supplies the bundle once at
 - [prefabs.md](prefabs.md) — feature packages and the native modules they require
 - [analytics.md](analytics.md) — analytics events and handler wiring
 - [localization.md](localization.md) — translation bundle and locale resolution
+- [routes.md](routes.md) — links into the app
 - [variables.md](variables.md) — `source` bindings and datasource-backed variables

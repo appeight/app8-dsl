@@ -10,6 +10,8 @@ Displays an icon — an SF Symbol, a bundled asset, or a remote image — with a
 | `properties.name` | string | | SF Symbol name (`type: "symbol"`) or asset name (`type: "asset"`) |
 | `properties.url` | string | | Image URL (`type: "remote"`) |
 | `properties.tintColor` | color/expression | | Tint color. Accepts an expression, e.g. `"{{item.iconColor}}"`, or the wrapped `{ value, animation }` form |
+| `properties.variableValue` | number/expression | | 0 to 1 for a variable symbol (`wifi`, `speaker.wave.3`, `chart.bar.fill`): the layers past the value are drawn faint, as `UIImage(systemName:variableValue:)`. Absent: every layer full. Since 0.7.27 (web; iOS planned) |
+| `properties.shadow` | Shadow layer | | A shadow that follows the symbol's or image's shape, as a text style's `shadow` (see [Text shadow](../styles.md#text-shadow)). Since 0.7.27 |
 | `properties.backgroundColor` | color/expression | | Background color. Accepts an expression or the wrapped `{ value, animation }` form |
 | `properties.isHidden` | [boolean](../variables.md#boolean-coercion)/expression | | Hide via expression, e.g. `"{{!isChecked}}"` |
 | `style` | IconStyle | | Icon styling — see [styles.md → IconStyle](../styles.md#iconstyle) |
@@ -26,7 +28,7 @@ Displays an icon — an SF Symbol, a bundled asset, or a remote image — with a
 | `remote` | Remote image | `url` |
 | `none` | Renders nothing | — |
 
-> SF Symbol **weight and scale** are set through the icon's [IconStyle](../styles.md#iconstyle) (`symbolFontSize`, `symbolWeight`, `renderingMode`, …), not as `properties`.
+> SF Symbol **weight and scale** are set through the icon's [IconStyle](../styles.md#iconstyle) (`symbolFontSize`, `symbolWeight`, `symbolScale`, `renderingMode`, …), not as `properties`. Its colours by layer (hierarchical, palette, multicolor) too: see [Symbol rendering modes](../styles.md#symbol-rendering-modes).
 
 ## Style: IconStyle
 
@@ -38,6 +40,7 @@ The most-used fields are below; see [styles.md → IconStyle](../styles.md#icons
 | `symbolFontSize` | number | SF Symbol point size |
 | `material` | Material | Background |
 | `alpha` | number | Opacity |
+| `contentMode` | `center` / `scaleAspectFit` / `scaleAspectFill` / `scaleToFill` | How a symbol sits in the icon's frame. Default `center`: drawn at `symbolFontSize`, centred, overflowing a smaller frame evenly. The scale modes scale the symbol's image (its whole box at `symbolFontSize`, with the room around the glyph) to fit, fill or stretch to the frame, as `UIImageView` does: `circlebadge.fill` fitted to a 9.67 pt frame shows a dot of about 7.9 pt. Web renderer since 0.7.27 (it drew the point size in every mode) |
 
 ## Example
 
