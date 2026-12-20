@@ -1275,6 +1275,7 @@ since 0.7.27; web, iOS planned): the template's root enters the `lift` state as 
 state (else its default) as it is let go. With `lift: false`, a lifted state that shows a white card behind the row
 (a child laid a few points outside it) gives the look of a table row raised onto a card, the content at its own size:
 
+<!-- @dsl-skip: iOS planned (0.7.27) -->
 ```json
 {
   "type": "view",

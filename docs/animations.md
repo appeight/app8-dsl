@@ -358,6 +358,7 @@ fade); then the picture is removed. It is how an app shows a card's cover flying
 or a fulfilled card's cover lifting off a grid, without a screen change. The fields are in
 [actions.md](actions.md#flight).
 
+<!-- @dsl-skip: iOS planned (0.7.27) -->
 ```json
 {
   "type": "flight",

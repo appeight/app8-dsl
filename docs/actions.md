@@ -174,6 +174,7 @@ moves it to one of them, as UIKit's `sheetPresentationController.animateChanges`
 `detents` and `selectedDetentIdentifier`. A sheet that shrinks to a receipt once the
 receipt is pushed inside it, or grows back for the next step:
 
+<!-- @dsl-skip: iOS planned (0.7.27) -->
 ```json
 { "type": "setSheetDetents", "detents": ["content"] }
 ```
@@ -594,6 +595,7 @@ Since 0.7.27; see [position and control](components/video.md#position-and-contro
 Moves a `scrollView` or a `collection` of the screen to its start, its end, an offset or
 (a collection) an item.
 
+<!-- @dsl-skip: iOS planned (0.7.27) -->
 ```json
 { "type": "scrollTo", "component": "linkList", "to": "end", "animated": true }
 ```
@@ -961,6 +963,7 @@ no item has a value.
 A picture of a component flies above the screen to another component's frame, or in place,
 then is removed. The behaviour is in [animations.md](animations.md#flight).
 
+<!-- @dsl-skip: iOS planned (0.7.27) -->
 ```json
 { "type": "flight", "from": "wishCover", "to": "profileTabIcon", "duration": 0.6, "curve": "easeIn", "hideSource": true }
 ```
@@ -990,6 +993,7 @@ Draws a component as it is now into a picture file: a card to share, a code to s
 > Since 0.7.27. iOS is planned; the web renderer and Android answer `onError` with
 > `reason: "unsupported"`.
 
+<!-- @dsl-skip: iOS planned (0.7.27) -->
 ```json
 {
   "type": "snapshot",

@@ -421,6 +421,7 @@ points: 0 on a screen with square corners (a home button phone). A card inset
 by `m` from the bottom and the sides of the screen looks concentric with the
 display when its bottom corners take the display's radius less the inset:
 
+<!-- @dsl-skip: styles.json fragment -->
 ```json
 { "id": "cardShape", "type": "material", "content": [
   { "id": "top", "type": "corner", "content": { "radius": 30, "corners": ["topLeft", "topRight"] } },
