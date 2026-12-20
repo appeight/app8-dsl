@@ -184,6 +184,7 @@ receipt is pushed inside it, or grows back for the next step:
 | `selected` | string / number / expression | | The detent the sheet moves to, one of `detents`. Default: the detent it rests at when that is still listed, else the first |
 | `animated` | boolean | `true` | `false`: the sheet takes its new height at once |
 | `grabber` | boolean / expression | | Shows (`true`) or hides (`false`) the sheet's grabber in the same change, as setting `prefersGrabberVisible` inside `animateChanges`: it fades with the sheet's move. Not written: the grabber stays as it is |
+| `contentOf` | string | | A screen id: a `content` detent is that screen's height instead of the height of the screen on top, while the screen that ran the action is still on top of the sheet. For a sheet that shrinks to the next screen before pushing it, as UIKit code that measures a view controller it has not shown yet (since 0.7.27). Once another screen is on top, or after a change without it, the top screen is measured again |
 
 - It acts on the native sheet (`presentation` `sheet`, `pageSheet` or `formSheet`) the
   screen is in: the sheet's own screen or a screen pushed inside it. On a screen that is in
@@ -202,6 +203,9 @@ receipt is pushed inside it, or grows back for the next step:
   content](navigation.md#sheet-as-tall-as-its-content).
 - The person can still drag the sheet between the new detents; a drag down past the
   lowest one dismisses it as before.
+- To shrink the sheet to a screen before it is pushed (the list fades out while the sheet
+  collapses to the receipt, then the receipt is pushed):
+  `[{ "type": "setSheetDetents", "detents": ["content"], "contentOf": "receipt" }, { "type": "wait", "seconds": 0.15, "then": [{ "type": "navigation", "nextScreen": "receipt" }] }]`.
 - To change the height for the screen under a pushed one, change it before the pop:
   `[{ "type": "setSheetDetents", "detents": ["large"] }, { "type": "navigation", "isBack": true }]`.
   Run after the pop, the action belongs to a screen that is no longer in the sheet and
