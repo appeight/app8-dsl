@@ -195,6 +195,7 @@ Flows are navigation containers with independent stacks.
 | `id` | string | Unique flow identifier |
 | `startScreen` | string | Initial screen for this flow |
 | `transition` | Transition | How the flow comes in when `completeFlow` starts it (see [Flow transitions](#flow-transitions)). Since 0.7.27 |
+| `title`, `screens`, `hidden` | | How tools show the flow; engines ignore them. See [Describing a flow](flows.md#describing-a-flow) |
 
 ### Switching Flows
 

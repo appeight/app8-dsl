@@ -41,6 +41,7 @@ These flows are not the navigation flows of `navigation.flows`
 | `done` | Action / Action[] | | Runs when no step is left (no `when` is true) |
 | `pending` | [boolean](variables.md#boolean-coercion)/expression | `false` | While true, the flow waits: a `flow` action runs once it turns false |
 | `history` | `push` / `replace` | `push` | `push`: each step is pushed (or presented) over the one before, so a person can go back to it. `replace`: a pushed step takes the place of the step under it, and a presented step closes the step presented before it |
+| `title`, `screens`, `hidden` | | | How tools show the flow; engines ignore them. See [Describing a flow](#describing-a-flow) |
 
 With `history: "replace"` the replaced step stays on screen until the new step's
 transition has played: the push animates **from the replaced step** (its keyed
@@ -110,6 +111,34 @@ step's `when` turns false once it is answered:
 ```
 
 An app variable named `flow` takes the place of these values.
+
+## Describing a flow
+
+Tools that show an app's structure (an editor's flow list, a map of every
+screen) group the screens by flow. Three optional keys tell them more than the
+steps do. Engines ignore them; they change nothing at runtime.
+
+| Property | Type | Description |
+|----------|------|-------------|
+| `title` | string | The flow's name for people, such as `"Sign in"`. Without it, tools make one from the id |
+| `screens` | string[] | Screens that belong to the flow besides its steps: the ones only its steps lead to, or ones a tool cannot find from the steps. A screen may be listed by several flows; each of them shows it |
+| `hidden` | boolean | Tools leave the flow out of the app's structure: a flow for testing, or one that only serves another flow (list its screens in that flow's `screens`) |
+
+```json
+{
+  "flows": {
+    "checkout": {
+      "title": "Checkout",
+      "steps": [ { "id": "address", "screen": "address" }, { "id": "pay", "screen": "payment" } ],
+      "screens": ["addressSearch", "orderPlaced"]
+    }
+  }
+}
+```
+
+A navigation flow (`navigation.flows`, [navigation.md](navigation.md#flows))
+takes the same three keys. A navigation flow and a flow of steps with one id
+are one flow to a tool.
 
 ## Example: a step screen's button
 
