@@ -56,6 +56,15 @@ State-driven animations always run with `beginFromCurrentState` and `allowUserIn
 
 Most authors only need `damping` and `velocity`. The standard recipe for a settle is `{ damping: 0.8, velocity: 0.9 }`.
 
+A `damping` spring (no `mass` / `stiffness`) settles within `duration`, as
+`UIView.animate(withDuration:usingSpringWithDamping:)` picks it: the stiffness puts the motion within
+0.001 of its end when the duration runs out. With ω the spring's angular frequency and ζ the damping,
+that is `e^(-ζωt) / √(1 - ζ²) = 0.001` below damping 1 and `(1 + ωt)·e^(-ωt) = 0.001` at 1
+(`ωt = 9.23`). A 0.4 s spring with damping 1 is half way at 73 ms and 90 % there at 168 ms; 0.5 s
+with damping 0.9 at 92 and 198 ms. Measured on iOS 26.5 (a 0.4 s, damping 1 transition: ω 23-25). The
+web renderer before 0.7.27 used `ζωt = 7.82` for every damping, which made damping-1 springs about
+20 % slow (90 % at 199 ms for the 0.4 s one).
+
 ## State Transitions
 
 Each `state.animation` describes how the component animates **into** that state. Pair `pressed` with a snappy ease-out and `normal` with a longer settle so the press feels reactive but the release feels smooth:

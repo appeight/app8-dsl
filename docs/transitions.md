@@ -666,6 +666,12 @@ had when the transition started, so a part shown during it stayed hidden.
 - Each part moves on the transition's curve or spring, fitted into its own time. The
   transition lasts until its last part lands.
 - An element's own `stagger` replaces its place in the order.
+- A part inside another part of the same screen rides that part: only the outer one
+  fades and slides, and what it contains goes with it, as UIKit moves the subviews of a
+  view it animates. Animated as well, the inner one would fade twice (its opacity times
+  its container's) and show late. A list that is a part keeps its keyed cells (keys for
+  another transition's match) still inside it. Since 0.7.27 on the web renderer; before,
+  both played.
 - The pop plays the same rules from the popped screen to the one below.
 
 **Declared order.** A screen can list its parts instead of leaving the order to
@@ -968,7 +974,7 @@ back, the way a photo leaves a full-screen viewer. It works on the pop of a
   A spring over a duration settles within it, as
   `UIView.animate(withDuration:usingSpringWithDamping:)` does: a
   `{ "duration": 0.25, "spring": { "damping": 1 } }` settle is about
-  two-thirds of the way after 75 ms and done at 0.25 s.
+  three-quarters of the way after 75 ms and done at 0.25 s.
 - The `from` and `to` keyframes do not play on a free pop: the card is the
   exit. A pop from a back button plays them as before.
 - While the finger is down the tab bar stays hidden if the popped screen
