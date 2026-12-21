@@ -150,6 +150,12 @@ One item per screen, swipe up for the next:
   automatic safe-area insets**: the page is the collection's own frame. Run the
   collection edge to edge (pin it to `superview`, under translucent bars) and keep text
   and buttons inside the template clear of the bars with `safeArea` anchors.
+  With `itemHeight: "fill"` a page's safe area is the part of the screen's that the page
+  reaches under at rest: status bar, navigation bar, tab bar, bottom bar, home indicator.
+  `{ "type": "bottom", "target": "safeArea", "constant": -20 }` in the template ends 20 pt
+  above the tab bar on every phone. It is the same for every page and does not change while
+  a page scrolls in or out. (After 0.7.28; Android up to 0.7.28 gives a page no safe area,
+  and on iOS up to 0.7.28 the pinned content slides as its page scrolls away.)
 - `currentPageVariable` updates when a swipe settles on another page, and writing the
   variable scrolls to that page (animated while on screen).
 - Applies to a plain vertical list. With `sectionLayouts`, `defaultSectionLayout`,
