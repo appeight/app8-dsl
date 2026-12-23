@@ -434,6 +434,22 @@ detent. With other detents (`["content", "large"]`) the content height is one of
   "detents": ["content"] }
 ```
 
+#### With a field in the sheet
+
+While the keyboard is up the sheet rises by the keyboard's height, and the sheet's own
+`safeArea` ends at the keyboard. Pin the last component to `safeArea` (or to the `keyboard`
+target, the same line here) and write nothing else for the keyboard:
+
+```json
+{ "type": "bottom", "target": "safeArea", "constant": -12 }
+```
+
+Do not make room for it by hand in a sheet: a constant such as
+`"{{-12 - system.keyboard.height}}"`, or a spacer as tall as `system.keyboard.height`, counts
+the keyboard twice. The sheet does not grow for it (its height is the one measured without the
+keyboard), so its own content is squeezed or pushed up. The same holds for the other detents.
+`system.keyboard.height` is for what is not laid out against the bottom safe area.
+
 The web renderer opens a sheet at its first detent in points, or at its content, as iOS
 does. Before 0.7.27 it opened a sheet with a number as its detent at the full height.
 
