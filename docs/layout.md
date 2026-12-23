@@ -506,6 +506,8 @@ This pins `self.height == safeCard.height @ required`. Combined with content-dri
 ```
 
 The component stays 16pt above the keyboard. When keyboard is hidden, it uses the view's bottom safe area.
+In a native sheet `safeArea` already ends at the keyboard while it is up; see
+[With a field in the sheet](navigation.md#with-a-field-in-the-sheet).
 This is UIKit's keyboard layout guide (`view.keyboardLayoutGuide.topAnchor`): a field's `inputAccessory` counts as
 keyboard, and the component moves with the keyboard on its own duration and curve, and with the finger when a scroll
 view dismisses the keyboard interactively. A layout the keyboard lifted comes down with it when the keyboard closes

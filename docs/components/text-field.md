@@ -57,6 +57,18 @@ Single-line text input.
 | `webSearch` | Web search keyboard |
 | `asciiCapableNumberPad` | ASCII number pad |
 
+### Which keyboard comes up
+
+The field's keyboard is UIKit's for the same properties:
+
+- Without `keyboardType` the letters come up, whatever `textContentType` says: an email, phone or
+  one-time-code field needs its `keyboardType` too. Only `creditCardNumber` brings the number pad by itself.
+- Without `autocapitalization` an empty field starts in capitals (`sentences`), with the `emailAddress` and
+  `URL` keyboards as well. Set `"autocapitalization": "none"` for email addresses, links, user names and codes.
+  `namePhonePad` and secure fields never capitalise.
+- The number pads have no return key and no prediction bar, and are lower than the letters.
+- A secure field, or one with `textContentType` `username` or `password`, offers saved passwords in the bar.
+
 ## TextContentType Values (Autofill)
 
 | Value | Autofill |
